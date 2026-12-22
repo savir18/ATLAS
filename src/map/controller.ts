@@ -373,7 +373,7 @@ export class MapController {
       this.opts.onClick({ kind: 'empty', lngLat });
       return;
     }
-    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['trip-stops', 'pins-cluster', 'pins-point', 'treks-line', 'admin1-fill', 'admin0-fill'] });
+    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['trip-stops', 'pins-cluster', 'pins-point', 'treks-line', 'admin1-fill', 'admin0-fill'].filter((id) => this.map.getLayer(id)) });
     const trek = hits.find((f) => f.layer.id === 'treks-line');
     if (trek && !hits.some((f) => f.layer.id === 'pins-point' || f.layer.id === 'trip-stops')) {
       this.opts.onClick({ kind: 'trek', id: trek.properties.trekId as string, lngLat });
@@ -413,7 +413,7 @@ export class MapController {
 
   private handleHover(e: maplibregl.MapMouseEvent): void {
     if (!this.styleReady) return;
-    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['pins-point', 'pins-cluster', 'trip-stops', 'treks-line'] });
+    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['pins-point', 'pins-cluster', 'trip-stops', 'treks-line'].filter((id) => this.map.getLayer(id)) });
     this.map.getCanvas().style.cursor = this.moving ? 'crosshair' : hits.length ? 'pointer' : '';
     const trek = hits.find((f) => f.layer.id === 'treks-line');
     this.opts.onTrackHover?.(trek ? (trek.properties.trekId as string) : null, trek ? { lat: e.lngLat.lat, lon: e.lngLat.lng } : null);

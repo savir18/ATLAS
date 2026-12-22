@@ -1,5 +1,7 @@
 <script lang="ts">
   import { formatArea, formatNumber } from '../core/format';
+  import { formatOffset, offsetRange, type CountryFacts } from '../core/facts';
+  import { assetBase } from '../data/bridge';
   import type { OverrideState } from '../core/types';
   import * as repo from '../data/repo';
   import { store, type Selection } from '../data/store.svelte';
@@ -12,6 +14,22 @@
   const region = $derived(selection.kind === 'region' ? store.regionByCode.get(selection.code) : undefined);
   const iso2 = $derived(selection.kind === 'country' ? selection.iso2 : (region?.iso2 ?? ''));
   const country = $derived(store.countryByIso.get(iso2));
+  let facts = $state<CountryFacts | null>(null);
+  $effect(() => {
+    const want = isCountry ? iso2 : '';
+    facts = null;
+    if (!want) return;
+    let live = true;
+    repo.countryFacts(want).then((f) => { if (live) facts = f; });
+    return () => { live = false; };
+  });
+  const nbrs = $derived((facts?.neighbors ?? []).map((iso2) => ({ iso2, name: store.countryName(iso2) })).sort((a, b) => a.name.localeCompare(b.name)));
+  const tz = $derived.by(() => {
+    if (!facts) return null;
+    const r = offsetRange(facts.timezones, new Date());
+    if (!r) return null;
+    return r.min === r.max ? formatOffset(r.min) : t('facts.tzRange', { from: formatOffset(r.min), to: formatOffset(r.max), n: r.count });
+  });
   const cState = $derived(store.status.countries.get(iso2));
   const rState = $derived(selection.kind === 'region' ? store.status.regions.get(selection.code) : undefined);
   const statusKey = $derived(isCountry ? (cState?.status ?? 'none') : (rState?.status ?? 'none'));
@@ -65,7 +83,7 @@
 
 <div class="card-body" data-testid="area-card">
   <p class="eyebrow">{isCountry ? t('type.country') : (region?.type ?? t('type.region'))}</p>
-  <h2>{isCountry ? (country?.name ?? code) : (region?.name ?? code)}</h2>
+  <h2 class="title-row">{#if isCountry && facts?.flag}<img class="flag" src="{assetBase()}/flags/{facts.flag}" alt="" width="32" height="24" />{/if}{isCountry ? (country?.name ?? code) : (region?.name ?? code)}</h2>
   {#if !isCountry}
     <nav class="crumbs"><button class="link" onclick={() => onOpen({ kind: 'country', iso2 })}>{store.countryName(iso2)}</button></nav>
   {:else if country?.official_name && country.official_name !== country.name}
@@ -105,14 +123,24 @@
       {#if country.continent}<dt>{t('facts.continent')}</dt><dd>{country.continent}{country.subregion && country.subregion !== country.continent ? ` · ${country.subregion}` : ''}</dd>{/if}
       {#if country.population}<dt>{t('facts.population')}</dt><dd>{formatNumber(country.population)}</dd>{/if}
       {#if country.area_km2}<dt>{t('facts.area')}</dt><dd>{formatArea(country.area_km2, store.settings.units === 'imperial' ? 'mi' : 'km')}</dd>{/if}
-      <dt>{t('facts.iso')}</dt><dd>{country.iso2}</dd>
+      <dt>{t('facts.iso')}</dt><dd>{country.iso2}{country.iso3 && country.iso3 !== '-99' ? ` · ${country.iso3}` : ''}</dd>
       <dt>{t('facts.un')}</dt><dd>{country.un_member ? t('common.yes') : country.un_observer ? t('facts.observer') : t('common.no')}</dd>
+      {#if facts?.capital}<dt>{t('facts.capital')}</dt><dd>{facts.capital}</dd>{/if}
+      {#if facts?.currency_code}<dt>{t('facts.currency')}</dt><dd>{facts.currency_name ?? facts.currency_code}{facts.currency_symbol && facts.currency_symbol !== facts.currency_code ? ` (${facts.currency_symbol}, ${facts.currency_code})` : ` (${facts.currency_code})`}</dd>{/if}
+      {#if facts?.languages.length}<dt>{t('facts.languages')}</dt><dd>{facts.languages.join(', ')}</dd>{/if}
+      {#if tz}<dt>{t('facts.timezone')}</dt><dd>{tz}</dd>{/if}
+      {#if facts?.driving_side}<dt>{t('facts.driving')}</dt><dd>{t(`facts.drive.${facts.driving_side}`)}</dd>{/if}
+      {#if facts?.plug_types}<dt>{t('facts.plugs')}</dt><dd>{t('facts.plugTypes', { types: facts.plug_types.split('').join(', ') })}{facts.voltage ? ` · ${facts.voltage} V` : ''}{facts.frequency ? ` · ${facts.frequency} Hz` : ''}</dd>{/if}
+      {#if facts}<dt>{t('facts.landlocked')}</dt><dd>{facts.landlocked ? t('common.yes') : t('common.no')}</dd>{/if}
+      {#if facts?.neighbors.length}<dt>{t('facts.neighbors')}</dt><dd class="nbrs">{#each nbrs as n, i (n.iso2)}<button class="link" onclick={() => onOpen({ kind: 'country', iso2: n.iso2 })}>{n.name}</button>{i < nbrs.length - 1 ? ', ' : ''}{/each}</dd>{/if}
+      {#if facts?.calling_code}<dt>{t('facts.calling')}</dt><dd>{facts.calling_code}</dd>{/if}
+      {#if facts?.tld}<dt>{t('facts.tld')}</dt><dd>{facts.tld}</dd>{/if}
       {#if cState}<dt>{t('facts.yourVisits')}</dt><dd>{cState.visits}</dd>{/if}
       {#if peaksHere}<dt>{t('facts.peaksBagged')}</dt><dd>{peaksHere}</dd>{/if}
       {#if firstLast}<dt>{t('facts.firstLast')}</dt><dd>{firstLast}</dd>{/if}
       {#if daysHere}<dt>{t('facts.daysSpent')}</dt><dd>{daysHere}</dd>{/if}
     </dl>
-    <p class="muted tiny">{t('facts.dataset', { date: store.ref.meta.built_on ?? '' })}</p>
+    <p class="muted tiny">{t('facts.dataset', { date: store.ref.meta.built_on ?? '' })}{facts && store.ref.meta.facts_sources ? ` · ${t('facts.sources', { sources: store.ref.meta.facts_sources })}` : ''}</p>
   {/if}
 
   <h3>{t('area.places', { n: places.length })}</h3>
@@ -135,3 +163,8 @@
     {/if}
   {/if}
 </div>
+
+<style>
+  .title-row { display: flex; align-items: center; gap: 10px; }
+  .flag { width: 32px; height: 24px; border-radius: 3px; box-shadow: 0 0 0 1px var(--border, rgba(0,0,0,.15)); flex: none; object-fit: cover; }
+</style>

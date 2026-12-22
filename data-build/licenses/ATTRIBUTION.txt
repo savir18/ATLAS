@@ -15,6 +15,13 @@ Cities and search
   GeoNames (https://www.geonames.org), cities15000, licensed under
   Creative Commons Attribution 4.0 (CC BY 4.0).
 
+Country facts and flags
+  Unicode CLDR 45 (currencies, official languages), Unicode License v3
+  (see CLDR-LICENSE.txt). IANA Time Zone Database, public domain.
+  Wikidata (calling codes, internet domains, driving side, plug types,
+  mains voltage), CC0. Capitals from Natural Earth.
+  Flags from flag-icons by Panayiotis Lipiridis, MIT (see flag-icons-LICENSE.txt).
+
 Terrain
   Mapterhorn (https://mapterhorn.com): open elevation data from many national
   mapping agencies, Copernicus DEM, USGS and others. The full list of sources and

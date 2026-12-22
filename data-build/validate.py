@@ -40,6 +40,26 @@ if "GeoNames" in dict(q("select key,value from meta")).get("peaks_source", ""):
 everest = q("select elevation_m from peaks p join peak_list_items i on i.peak_id = p.id where i.list_id='eight-thousanders' and i.position=0")
 check(everest and abs(everest[0][0] - 8849) <= 10, f"Everest elevation {everest}")
 
+# Country facts.
+if q("select count(*) from sqlite_master where name='country_facts'")[0][0]:
+    facts = {r[0]: r for r in q("select iso2, currency_code, driving_side, calling_code, plug_types, flag, capital from country_facts")}
+    for iso, cur, side in [("IN", "INR", "left"), ("GB", "GBP", "left"), ("JP", "JPY", "left"), ("US", "USD", "right"), ("DE", "EUR", "right"), ("BR", "BRL", "right")]:
+        check(facts.get(iso) and facts[iso][1] == cur and facts[iso][2] == side, f"{iso} facts {facts.get(iso)}")
+    check(sum(1 for r in facts.values() if r[5]) >= 230, "flags for nearly every country")
+    check(sum(1 for r in facts.values() if r[1]) >= 230, "currencies for nearly every country")
+    check(facts["IN"][6] == "New Delhi" and facts["FR"][6] == "Paris", "capitals")
+    nbrs = dict(q("select iso2, neighbors from country_facts"))
+    check(json.loads(nbrs["IN"]) == ["BD", "BT", "CN", "MM", "NP", "PK"], f"India's neighbours {nbrs['IN']}")
+    check(json.loads(nbrs["AU"]) == [] and "ZA" in json.loads(nbrs["LS"]), "island and enclave neighbours")
+    check(q("select count(*) from country_facts where landlocked=1")[0][0] == 45 and q("select landlocked from country_facts where iso2='NP'")[0][0] == 1, "landlocked states")
+    if "Wikidata" in dict(q("select key,value from meta")).get("facts_sources", ""):
+        check(facts["IN"][3] == "+91" and (facts["US"][3] or "").startswith("+1"), f"calling codes IN {facts['IN'][3]} US {facts['US'][3]}")
+        check("G" in (facts["GB"][4] or "") and "A" in (facts["US"][4] or "") and "D" in (facts["IN"][4] or ""), f"plugs GB {facts['GB'][4]} US {facts['US'][4]} IN {facts['IN'][4]}")
+        check(sum(1 for r in facts.values() if r[3]) >= 200, "calling codes for most countries")
+        check(sum(1 for r in facts.values() if r[4]) >= 150, "plug types for most countries")
+else:
+    check(False, "country_facts table present")
+
 # Display features agree with reference ids.
 for name, table in [("admin1", "admin1"), ("admin0", "country_features")]:
     with open(os.path.join(a.assets, "data", f"{name}.geojson"), encoding="utf-8") as f:

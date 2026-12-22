@@ -545,5 +545,20 @@
   "demo.banner": "You are looking at sample data. Your own travels are safe and untouched.",
   "demo.leave": "Back to my data",
   "demo.try": "Explore with sample data",
-  "demo.offer": "Just looking around?"
+  "demo.offer": "Just looking around?",
+  "facts.capital": "Capital",
+  "facts.currency": "Currency",
+  "facts.languages": "Official languages",
+  "facts.timezone": "Time zone",
+  "facts.tzRange": "{from} to {to} ({n} offsets)",
+  "facts.driving": "Drives on the",
+  "facts.drive.left": "Left",
+  "facts.drive.right": "Right",
+  "facts.plugs": "Plugs",
+  "facts.plugTypes": "Type {types}",
+  "facts.calling": "Calling code",
+  "facts.tld": "Internet domain",
+  "facts.sources": "Facts: {sources}",
+  "facts.landlocked": "Landlocked",
+  "facts.neighbors": "Neighbours"
 }

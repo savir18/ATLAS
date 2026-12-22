@@ -18,6 +18,7 @@ page.on('request', (r) => {
 });
 page.on('console', (m) => { if (m.type() === 'error') consoleErrors.push(m.text()); });
 page.on('pageerror', (e) => consoleErrors.push(String(e)));
+page.on('response', (r) => { if (r.status() >= 400) consoleErrors.push(`HTTP ${r.status()} ${r.url()}`); });
 
 const step = async (name, fn) => {
   process.stdout.write(`- ${name} … `);
@@ -71,6 +72,13 @@ try {
     await page.locator('#palette-list li').filter({ hasText: 'Brazil' }).filter({ hasText: 'Country' }).first().click();
     await page.getByTestId('area-card').getByText('Partly visited').waitFor();
     await page.getByText('1 of 27 regions visited').waitFor();
+    const card = page.getByTestId('area-card');
+    await card.getByText('Brazilian Real (R$, BRL)').waitFor();
+    await card.getByText('Brasília').waitFor();
+    await card.getByText('Portuguese').waitFor();
+    await card.getByText('BR · BRA').waitFor();
+    await card.getByRole('button', { name: 'Paraguay' }).waitFor();
+    await card.locator('img.flag').evaluate((img) => (img.complete && img.naturalWidth > 0) || new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('flag did not load')); }));
   });
   await page.waitForTimeout(1500);
   await shot('03-country');

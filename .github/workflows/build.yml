@@ -91,6 +91,7 @@ jobs:
         if: always() && github.event_name == 'push'
         run: |
           mkdir -p "$RUNNER_TEMP/shots" && cp test-results/*.png "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          cp data-build/countries/wikidata-snapshot.json "$RUNNER_TEMP/shots/" 2>/dev/null || true
           cd "$RUNNER_TEMP/shots" && ls *.png >/dev/null 2>&1 || exit 0
           git init -q && git checkout -q -b ci-artifacts
           git -c user.name=ci -c user.email=ci@users.noreply.github.com add -A

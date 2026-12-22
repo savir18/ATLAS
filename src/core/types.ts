@@ -59,6 +59,7 @@ export interface CountryRef {
   lon: number | null;
   population?: number | null;
   official_name?: string | null;
+  iso3?: string | null;
   bbox?: string | null;
 }
 

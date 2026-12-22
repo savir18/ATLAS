@@ -11,8 +11,19 @@ import { prefixQuery, rankCities, trigramQuery } from '../core/search/normalize'
 import type { Admin1Ref, CountryRef, OverrideRow, OverrideState, PlaceRow, PlaceType, Precision, VisitRow } from '../core/types';
 import { bridge, type SqlValue, type Stmt } from './bridge';
 import { emitChange, type Table } from './events';
+import { parseFactsRow, type CountryFacts } from '../core/facts';
 
 // ---------- reference data ----------
+
+/** Practical facts for one country; null when the reference build has no facts table or no row. */
+export async function countryFacts(iso2: string): Promise<CountryFacts | null> {
+  try {
+    const rows = await bridge.select<Record<string, unknown>>('SELECT * FROM ref.country_facts WHERE iso2 = ?', [iso2]);
+    return rows[0] ? parseFactsRow(rows[0]) : null;
+  } catch {
+    return null;
+  }
+}
 
 export interface RefData {
   countries: CountryRef[];
@@ -26,7 +37,7 @@ export async function loadRef(): Promise<RefData> {
   try {
     const [countries, admin1, features, meta] = await Promise.all([
       bridge.select<CountryRef>(
-        'SELECT iso2, name, official_name, continent, subregion, area_km2, region_count, un_member, un_observer, lat, lon, population, bbox FROM ref.countries ORDER BY name',
+        'SELECT iso2, iso3, name, official_name, continent, subregion, area_km2, region_count, un_member, un_observer, lat, lon, population, bbox FROM ref.countries ORDER BY name',
       ),
       bridge.select<Admin1Ref & { lon: number; lat: number }>('SELECT code, fid, iso2, name, type, area_km2, lon, lat FROM ref.admin1'),
       bridge.select<{ fid: number; iso2: string | null }>('SELECT fid, iso2 FROM ref.country_features'),

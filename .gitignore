@@ -8,3 +8,4 @@ data-build/build/
 src-tauri/gen/
 *.tmp
 test-results/
+__pycache__/

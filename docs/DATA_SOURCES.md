@@ -13,6 +13,8 @@ sources. `data-build/manifest.json` records sizes and hashes after each build;
 | Peak lists | Curated in `data-build/peaks/lists/*.json`; generated country high points and Alpine 4000ers | CC BY 4.0 (positions from GeoNames) | matched by name and distance; disagreements over 50 m reported and kept curated |
 | `terrain.pmtiles` (81 MB) | Mapterhorn `planet.pmtiles`, zoom 0–5, Terrarium WebP | Open sources: CC BY, CC0, public domain, national open-government licences, Copernicus DEM; full list in `licenses/terrain-sources.json` | `terrain/fetch_coarse.sh` |
 | Terrain packs | Mapterhorn by bounding box | as above | `terrain/make-pack.sh <name> <bbox> <maxzoom>` |
+| Country facts (239) | Unicode CLDR 45 (currency, official languages), IANA tz `zone1970.tab` at tag 2026f, Natural Earth (capitals, ISO3), Wikidata (calling code, TLD, driving side, plugs, voltage, frequency) | Unicode License v3; public domain; CC0 | `build_countries.py`: Wikidata queried in CI and saved to `countries/wikidata-snapshot.json`; reviewed corrections in `countries/overrides.json`; driving side cross-checked against a second list of left-hand-traffic countries; neighbours from shared Natural Earth boundary vertices; landlocked from the standard list of 44 states plus Kosovo, cross-checked against the geometry |
+| Flags (239 SVG) | flag-icons 7, 4:3 | MIT | copied by `build_countries.py` |
 | Glyphs | Noto Sans (Regular, Medium, Italic, Devanagari) via protomaps/basemaps-assets | SIL OFL 1.1 | copied at a pinned commit |
 | Sprites | protomaps/basemaps-assets | MIT (from tangrams/icons) | copied |
 | Map style | `@protomaps/basemaps` | BSD-3-Clause | generated at runtime |

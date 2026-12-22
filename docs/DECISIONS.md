@@ -2,6 +2,8 @@
 
 One dated line per departure from SPEC.md or PLAN.md, newest first.
 
+- 2026-12-22: Phase 4 completed after the fact: country cards now carry capital, currency, official languages, time-zone offsets, driving side, landlocked, neighbours, calling code, TLD, plugs/voltage and a flag. Wikidata cannot be reached from the workspace, so CI runs the SPARQL query on every data build and publishes the response next to the screenshots for committing as the snapshot. Neighbours come from shared Natural Earth boundary vertices rather than Wikidata P47, which lists maritime neighbours too. Ethiopia shows as coastal in the geometry check because Natural Earth's Somaliland has no ISO code; the landlocked list wins.
+
 - 2026-12-22: Phase 10 task 1 done. Mapterhorn's attribution.json lists only open terms: CC BY 2.5–4.0, CC0, public domain (USGS, ASTER), Datenlizenz Deutschland, UK/Canada/France/Taiwan/Romania/Estonia open government licences, the Copernicus DEM licence and Japan GSI terms; none is non-commercial or no-redistribution. Terrain stays on Mapterhorn, with the full source list shipped in About & Licenses.
 - 2026-12-22: Five themes (Light, Dark, Vintage, Minimal, High contrast) plus a colour-blind-safe option using Okabe–Ito colours. Every theme is unit-tested for WCAG AA text contrast and for wishlist/partial/visited separation under protanopia, deuteranopia and tritanopia.
 - 2026-12-22: Peak list matching rejects a same-name GeoNames feature whose height differs by more than 50 m and keeps the curated entry (Black Mesa, OK matched a different 1,597 m mesa).

@@ -17,12 +17,12 @@ MAPSHAPER ?= npx --no-install mapshaper
 
 NE_FILES := ne_10m_admin_0_countries ne_10m_admin_0_countries_ind ne_10m_admin_1_states_provinces ne_10m_populated_places_simple ne_10m_geography_regions_elevation_points
 
-.PHONY: all reference peaks borders glyphs basemap terrain packs licenses size-report clean dev
+.PHONY: all reference peaks facts borders glyphs basemap terrain packs licenses size-report clean dev
 
-all: reference peaks borders glyphs licenses basemap terrain size-report
+all: reference peaks facts borders glyphs licenses basemap terrain size-report
 
 # Everything except the large basemap download: enough to run the app.
-dev: reference peaks borders glyphs licenses size-report
+dev: reference peaks facts borders glyphs licenses size-report
 
 $(CACHE)/%.geojson:
 	@mkdir -p $(CACHE)
@@ -50,6 +50,18 @@ PEAK_DEP := $(if $(filter geonames,$(PEAKS)),$(CACHE)/allCountries.zip,)
 # Runs after reference: adds peaks and lists to reference.sqlite.
 peaks: reference $(PEAK_DEP)
 	$(PYTHON) build_peaks.py --assets $(ASSETS) --cache $(CACHE) $(if $(PEAK_DEP),--geonames $(CACHE)/allCountries.zip,)
+
+TZ_REF ?= 2026f
+FETCH_WIKIDATA ?= 1
+
+$(CACHE)/zone1970.tab:
+	@mkdir -p $(CACHE)
+	curl -sfL --retry 3 -o $@.tmp https://raw.githubusercontent.com/eggert/tz/$(TZ_REF)/zone1970.tab && mv $@.tmp $@
+
+# Runs after reference: country facts (CLDR, IANA tz, Natural Earth, Wikidata) and flags.
+# Needs `npm ci` first for the CLDR and flag-icons packages.
+facts: reference $(CACHE)/zone1970.tab
+	$(PYTHON) build_countries.py --assets $(ASSETS) --cache $(CACHE) --build $(BUILD) $(if $(filter 1,$(FETCH_WIKIDATA)),--fetch,)
 
 borders: reference
 	@mkdir -p $(ASSETS)/data

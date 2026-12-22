@@ -4,7 +4,7 @@ import math, struct, sys, zlib, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from pmtiles_write import write
 
-SIZE = 256
+SIZE = 512  # the same as the real packs; mixed sizes break the seams between tiles
 PEAK = (-3.0758, 37.3533)
 
 
@@ -18,7 +18,7 @@ def png(rgb_rows):
 
 def elev(lat, lon):
     d = math.hypot(lat - PEAK[0], (lon - PEAK[1]) * math.cos(math.radians(lat)))
-    return max(0.0, 5895 * math.exp(-(d / 0.35) ** 2) + 900 * math.exp(-(d / 2.5) ** 2))
+    return max(0.0, 4995 * math.exp(-(d / 0.35) ** 2) + 900 * math.exp(-(d / 2.5) ** 2))
 
 
 def tile(z, x, y):
@@ -29,7 +29,7 @@ def tile(z, x, y):
         row = bytearray()
         for px in range(SIZE):
             lon = (x + (px + 0.5) / SIZE) / n * 360 - 180
-            v = elev(lat, lon) + 32768
+            v = round(elev(lat, lon)) + 32768
             r = int(v // 256)
             g = int(v % 256)
             b = int((v - math.floor(v)) * 256)
@@ -39,7 +39,7 @@ def tile(z, x, y):
 
 
 def main(out):
-    bounds = [35.0, -5.5, 40.0, -0.5]
+    bounds = [36.2, -4.2, 38.6, -2.0]
     tiles = {}
     for z in range(0, 9):
         n = 2 ** z

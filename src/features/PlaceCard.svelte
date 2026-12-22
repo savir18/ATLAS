@@ -13,7 +13,12 @@
   import * as plan from '../data/planRepo';
   import * as tripsRepo from '../data/tripsRepo';
 
-  let { id, onFly }: { id: string; onFly: () => void } = $props();
+  let props: { id: string; onFly: () => void } = $props();
+  // The card is rebuilt for each place, so the id is fixed for its lifetime. Reading the prop later
+  // would give null once the card starts closing, and a last-moment save would be lost.
+  // svelte-ignore state_referenced_locally
+  const { id } = props;
+  const onFly = () => props.onFly();
 
   const place = $derived(store.placeById.get(id));
   const visits = $derived(store.visitsByPlace.get(id) ?? []);
@@ -57,7 +62,8 @@
   }
 
   async function saveNotes(): Promise<void> {
-    if ((place?.notes ?? '') !== notes) await repo.updatePlace(id, { notes: notes.trim() || null });
+    const saved = store.placeById.get(id);
+    if (saved && (saved.notes ?? '') !== notes) await repo.updatePlace(id, { notes: notes.trim() || null });
   }
 
   const months = $derived(parseMonths(place?.best_months));

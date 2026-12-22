@@ -93,6 +93,12 @@ jobs:
           ATLAS_DATA_DIR=$RUNNER_TEMP/features PORT=8788 ./target/debug/atlas-devserver &
           sleep 2
           BASE=http://127.0.0.1:8788 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/features.mjs
+      - name: Random-action test
+        if: ${{ !cancelled() }}
+        run: |
+          ATLAS_DATA_DIR=$RUNNER_TEMP/monkey PORT=8790 ./target/debug/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8790 SHOTS=test-results ACTIONS=600 SEED=${{ github.run_number }} CHROME_PATH=$(which google-chrome) node tests/e2e/monkey.mjs
       - name: Full-scale test (5,000 places, 30,000 visits)
         if: ${{ !cancelled() }}
         run: |

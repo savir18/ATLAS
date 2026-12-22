@@ -333,6 +333,8 @@
       e.preventDefault();
       store.paletteOpen = !store.paletteOpen;
     } else if (e.key === 'Escape') {
+      // Leaving a field saves it; do that before anything closes.
+      if (typing) (e.target as HTMLElement).blur();
       if (store.poster) store.poster = false;
       else if (store.paletteOpen) store.paletteOpen = false;
       else if (store.movingPlaceId) store.movingPlaceId = null;

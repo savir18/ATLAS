@@ -19,6 +19,7 @@ New
 - Trips can be restored from the trash
 
 Fixed
+- Notes typed just before pressing Escape were lost; they are now saved first
 - The JSON export left out treks, GPX files, summits and peak lists. It now carries everything
 - The JSON export no longer includes the backup passphrase
 - Importing a file from someone with a companion of the same name failed; files now merge without duplicates

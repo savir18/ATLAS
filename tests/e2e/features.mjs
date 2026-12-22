@@ -142,6 +142,19 @@ await step('best months are kept and clash with trip dates', async () => {
   await page.getByText('Tokyo: these dates are outside the months you marked as best.').waitFor();
 });
 
+await step('text typed just before pressing Escape is kept', async () => {
+  const id = await page.evaluate(() => { const s = window.__atlas.store; const x = s.livePlaces.find((p) => p.name === 'Tokyo').id; s.selection = { kind: 'place', id: x }; return x; });
+  await page.getByTestId('place-card').getByLabel('Notes').fill('Ramen near the station');
+  await page.keyboard.press('Escape');
+  await page.getByTestId('place-card').waitFor({ state: 'detached' });
+  await page.evaluate((t) => { const s = window.__atlas.store; s.focusTripId = t; s.screen = 'trips'; }, tripId);
+  await page.getByTestId('trip-detail').waitFor();
+  await page.locator('.panel').getByLabel('Notes', { exact: true }).fill('Bring cash');
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(500);
+  eq(await page.evaluate(async ([p, t]) => { const b = window.__atlas.bridge; return [(await b.select('SELECT notes FROM places WHERE id = ?1', [p]))[0].notes, (await b.select('SELECT notes FROM trips WHERE id = ?1', [t]))[0].notes]; }, [id, tripId]), ['Ramen near the station', 'Bring cash'], 'saved notes');
+});
+
 await step('insights: on this day, review, goals, gaps and companions', async () => {
   await page.evaluate(async () => {
     const { repo, store } = window.__atlas;
@@ -209,14 +222,13 @@ await step('trek planner splits days and compares two treks', async () => {
 await step('trash: a trek comes back whole, and emptying it leaves no broken links', async () => {
   const r = await page.evaluate(async () => {
     const { repo, tripsRepo, bridge, store } = window.__atlas;
-    const wait = () => new Promise((x) => setTimeout(x, 300));
+    // Real map data makes redraws slower, so wait for the change itself rather than a fixed time.
+    const wait = async (ok) => { for (let i = 0; i < 100 && !ok(); i++) await new Promise((x) => setTimeout(x, 100)); return ok(); };
     const trek = store.liveTreks[0];
     await repo.deletePlace(trek.place_id);
-    await wait();
-    const gone = !store.liveTreks.some((x) => x.id === trek.id);
+    const gone = await wait(() => !store.liveTreks.some((x) => x.id === trek.id));
     await repo.restorePlace(trek.place_id);
-    await wait();
-    const back = store.liveTreks.some((x) => x.id === trek.id);
+    const back = await wait(() => store.liveTreks.some((x) => x.id === trek.id));
     // Delete a place used in a trip, a trek with a file, and a trip with packing and expenses; then purge.
     await repo.deletePlace(trek.place_id);
     const trip = store.liveTrips.find((x) => x.name === 'Spring in Japan');

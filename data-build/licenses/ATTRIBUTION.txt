@@ -41,5 +41,5 @@ Map style
   @protomaps/basemaps style layers (BSD-3-Clause).
 
 Software
-  MapLibre GL JS (BSD-3-Clause), Tauri (MIT/Apache-2.0), Svelte (MIT),
+  MapLibre GL JS and maplibre-contour (BSD-3-Clause), Tauri (MIT/Apache-2.0), Svelte (MIT),
   SQLite (public domain), Turf (MIT), rusqlite (MIT), flate2 (MIT/Apache-2.0).

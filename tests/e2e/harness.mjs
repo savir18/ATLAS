@@ -12,6 +12,9 @@ export async function start({ width = 1400, height = 880 } = {}) {
   const page = await browser.newPage({ viewport: { width, height }, acceptDownloads: true });
   page.setDefaultTimeout(30000);
   const external = [];
+  const open = new Set();
+  page.on('request', (r) => open.add(r));
+  for (const ev of ['requestfinished', 'requestfailed']) page.on(ev, (r) => open.delete(r));
   const errors = [];
   let failed = false;
   page.on('request', (r) => {
@@ -50,7 +53,7 @@ export async function start({ width = 1400, height = 880 } = {}) {
       } catch (e) {
         await page.screenshot({ path: `${SHOTS}/failure-start.png` }).catch(() => {});
         const state = await page.evaluate(() => ({ store: { ready: window.__atlas?.store.ready, error: window.__atlas?.store.error }, visible: document.visibilityState, canvas: !!document.querySelector('canvas'), notes: document.body.innerText.slice(0, 300) })).catch((x) => String(x));
-        console.error('start stalled:', JSON.stringify(state), errors.slice(0, 5));
+        console.error('start stalled:', JSON.stringify(state), errors.slice(0, 5), 'unanswered:', [...open].map((r) => `${r.url()} ${(r.postData() ?? '').slice(0, 120)}`));
         throw e;
       }
     },

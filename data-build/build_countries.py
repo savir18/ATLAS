@@ -15,7 +15,7 @@ Sources, all open:
 Driving side is cross-checked against an independent list of left-hand-traffic
 countries; disagreements are printed for review.
 """
-import argparse, json, os, shutil, sqlite3, sys, urllib.parse, urllib.request
+import argparse, json, os, shutil, sqlite3, sys, urllib.error, urllib.parse, urllib.request
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -74,8 +74,18 @@ def load(p):
 def fetch_wikidata(snapshot):
     url = "https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(SPARQL)
     req = urllib.request.Request(url, headers={"User-Agent": "Atlas data build (offline travel atlas; github.com/savir18/ATLAS)", "Accept": "application/sparql-results+json"})
-    with urllib.request.urlopen(req, timeout=180) as r:
-        data = json.loads(r.read())
+    import time
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = json.loads(r.read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or attempt == 4:
+                raise
+            wait = min(int(e.headers.get("Retry-After") or 0) or 65 * (attempt + 1), 300)
+            print(f"Wikidata HTTP {e.code}; retrying in {wait} s", file=sys.stderr)
+            time.sleep(wait)
     out = {}
     for b in data["results"]["bindings"]:
         iso = b["iso"]["value"].upper()

@@ -88,11 +88,13 @@ jobs:
           sleep 2
           SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/smoke.mjs
       - name: Planning, insights, photos, studio, trash and merge flows
+        if: ${{ !cancelled() }}
         run: |
           ATLAS_DATA_DIR=$RUNNER_TEMP/features PORT=8788 ./target/debug/atlas-devserver &
           sleep 2
           BASE=http://127.0.0.1:8788 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/features.mjs
       - name: Full-scale test (5,000 places, 30,000 visits)
+        if: ${{ !cancelled() }}
         run: |
           CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --release -p atlas-devserver
           ATLAS_DATA_DIR=$RUNNER_TEMP/scale PORT=8789 ./target/release/atlas-devserver &

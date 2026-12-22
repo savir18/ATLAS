@@ -111,6 +111,9 @@ A coarse world terrain is built in. For detailed mountains, download a pack
 from the Releases page and install it in **Settings → Terrain packs**. Press `T`
 for 3D; right-drag or `Ctrl`-drag to tilt and turn.
 
+Tick **Contour lines** in the 3D panel and zoom in over an installed pack. They are for
+orientation, not navigation: the terrain data is coarse.
+
 ## Stats and badges
 
 **Stats** shows the share of the world's countries you have visited (against

@@ -2,7 +2,9 @@
 
 One dated line per departure from SPEC.md or PLAN.md, newest first.
 
-- 2026-12-23: The owner asked for as many features as possible, so SPEC section 12 (stretch backlog, "do NOT build now") is now in scope. Built: nearby wishes, season tags, time zones, packing, budget, itinerary and calendar export, stage planner, trek comparison, photos, on this day, companions, year in review, goals, gap finder, posters, replay video, Google Takeout, merging files. Not built: climate-derived seasons (no suitable openly licensed grid checked yet), district packs, contour lines.
+- 2026-12-23: Contour lines are computed in the app by maplibre-contour (BSD-3-Clause, no dependencies) from the terrain packs, instead of a separate contour pack. No extra download, and lines match the 3D surface. Detail follows the packs (zoom 9 to 10).
+
+- 2026-12-23: The owner asked for as many features as possible, so SPEC section 12 (stretch backlog, "do NOT build now") is now in scope. Built: nearby wishes, season tags, time zones, packing, budget, itinerary and calendar export, stage planner, trek comparison, photos, on this day, companions, year in review, goals, gap finder, posters, replay video, Google Takeout, merging files. Not built: climate-derived seasons (no suitable openly licensed grid checked yet), district packs.
 - 2026-12-23: The itinerary is exported as a self-contained HTML page to print or save as PDF, not as a PDF directly. Generating PDF text in Indian and other complex scripts would need an embedded shaping engine; the browser already has one.
 - 2026-12-23: Photos store only a 480 px preview in the user database. Originals are never copied, moved or changed, so backups stay small.
 - 2026-12-23: Exchange rates are typed by the user. A bundled rate table would be wrong within weeks and the app never goes online.

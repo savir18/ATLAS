@@ -11,6 +11,7 @@ New
 - Insights: on this day, year in review, yearly goals, closest countries to complete, travel companions
 - Create: travel posters (world or one country, five themes, PNG or SVG) and a recorded replay video
 - Treks: day stages with walking times, altitude hints, side-by-side comparison of two treks
+- Contour lines in 3D view, worked out on your computer from the installed terrain packs
 - Photos: find visits from the place and time in your pictures, previews on place cards
 - Google location history import (phone Timeline export and older Takeout files)
 - Place cards show the local time there and your best months
@@ -25,6 +26,7 @@ Fixed
 - Bursts of edits no longer reload all data after each one
 - A damaged terrain pack is refused instead of possibly crashing the app
 - Arcs between points on the 180° meridian, and visits whose end date is before their start
+- The map's scale bar follows the miles setting
 - Dark themes stay dark with the colour-blind-safe option; status labels meet text contrast in every theme
 
 ## 1.0.0

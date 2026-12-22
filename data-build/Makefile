@@ -52,7 +52,8 @@ peaks: reference $(PEAK_DEP)
 	$(PYTHON) build_peaks.py --assets $(ASSETS) --cache $(CACHE) $(if $(PEAK_DEP),--geonames $(CACHE)/allCountries.zip,)
 
 TZ_REF ?= 2026f
-FETCH_WIKIDATA ?= 1
+# The committed snapshot is reviewed; set to 1 to refresh it, then check the diff before committing.
+FETCH_WIKIDATA ?= 0
 
 $(CACHE)/zone1970.tab:
 	@mkdir -p $(CACHE)

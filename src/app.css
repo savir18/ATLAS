@@ -393,3 +393,5 @@ label.button.primary { background: var(--accent); color: var(--accentText); bord
 input[type='password'] { font: inherit; color: var(--text); background: var(--panelAlt); border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; width: 100%; }
 input[type='file']::file-selector-button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; margin-right: 10px; cursor: pointer; }
 .inline button { white-space: nowrap; }
+.goal-form { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.goal-form select { grid-column: 1 / 3; }

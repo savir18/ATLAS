@@ -95,7 +95,7 @@
         <div class="bar" role="progressbar" aria-label={t(`goal.${g.metric}`)} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(p.percent)}><span style="width:{p.percent}%"></span></div>
       </div>
     {/each}
-    <form class="inline" onsubmit={addGoal}>
+    <form class="goal-form" onsubmit={addGoal}>
       <select bind:value={metric} aria-label={t('goals.metric')} data-testid="goal-metric">{#each GOAL_METRICS as m}<option value={m}>{t(`goal.${m}`)}</option>{/each}</select>
       <input type="number" min="1" bind:value={target} placeholder={t('goals.target')} aria-label={t('goals.target')} data-testid="goal-target" />
       <button type="submit" disabled={!(Number(target) > 0)} data-testid="goal-add">{t('goals.set')}</button>

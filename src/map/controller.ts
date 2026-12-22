@@ -4,10 +4,11 @@
  * survive. Shading is feature state keyed by stable fids.
  */
 import * as maplibregl from 'maplibre-gl';
+import mlcontour from 'maplibre-contour';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FeatureCollection, Point } from 'geojson';
-import type { ThemeDef } from '../themes';
+import { isDarkTheme, type ThemeDef } from '../themes';
 import { buildStyle, fillOpacity, SCRATCH_KEEP, SHADING_LAYERS, type MapMode } from './style';
 
 maplibregl.setWorkerUrl(workerUrl);
@@ -49,7 +50,7 @@ export class MapController {
   private globe: boolean;
   private heat = new Map<number, number>();
   private spinning = false;
-  private terrain: { on: boolean; exaggeration: number; hillshade: boolean } = { on: false, exaggeration: 1.5, hillshade: true };
+  private terrain: { on: boolean; exaggeration: number; hillshade: boolean; contours: boolean } = { on: false, exaggeration: 1.5, hillshade: true, contours: false };
   private lastInteraction = Date.now();
   private states0 = new Map<number, AreaState>();
   private states1 = new Map<number, AreaState>();
@@ -62,6 +63,9 @@ export class MapController {
   private hoverPt: FeatureCollection = { type: 'FeatureCollection', features: [] };
   private peakPts: FeatureCollection = { type: 'FeatureCollection', features: [] };
   private styleReady = false;
+  private scale: maplibregl.ScaleControl;
+  private imperial = false;
+  private demSource: InstanceType<typeof mlcontour.DemSource> | null = null;
   private hoverPopup: maplibregl.Popup;
   moving = false;
 
@@ -85,7 +89,8 @@ export class MapController {
     });
     this.map.touchZoomRotate.disableRotation();
     this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
-    this.map.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-left');
+    this.scale = new maplibregl.ScaleControl({ unit: 'metric' });
+    this.map.addControl(this.scale, 'bottom-left');
     this.hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'atlas-tooltip' });
 
     this.map.on('style.load', () => {
@@ -160,12 +165,13 @@ export class MapController {
   }
 
   /** 3D terrain from the DEM source, with optional hillshade. Terrain opens in Mercator. */
-  setTerrain(t: { on: boolean; exaggeration: number; hillshade: boolean }): void {
+  setTerrain(t: { on: boolean; exaggeration: number; hillshade: boolean; contours: boolean }): void {
     const was = this.terrain.on;
     this.terrain = t;
     if (!this.styleReady || !this.map.getSource('dem')) return;
     this.map.setTerrain(t.on ? { source: 'dem', exaggeration: t.exaggeration } : null);
     if (this.map.getLayer('hillshade')) this.map.setLayoutProperty('hillshade', 'visibility', t.on && t.hillshade ? 'visible' : 'none');
+    this.applyContours();
     if (t.on && !was) {
       this.map.dragRotate.enable();
       this.map.touchZoomRotate.enableRotation();
@@ -174,6 +180,45 @@ export class MapController {
       this.map.easeTo({ pitch: 0, bearing: 0, duration: 600 });
       this.map.dragRotate.disable();
     }
+  }
+
+  setUnits(imperial: boolean): void {
+    if (imperial === this.imperial) return;
+    this.imperial = imperial;
+    this.scale.setUnit(imperial ? 'imperial' : 'metric');
+    // Contour heights are baked into their tiles, so build them again in the new unit.
+    if (this.styleReady) {
+      this.removeContours();
+      this.applyContours();
+    }
+  }
+
+  private removeContours(): void {
+    for (const id of ['contour-labels', 'contour-lines']) if (this.map.getLayer(id)) this.map.removeLayer(id);
+    if (this.map.getSource('contours')) this.map.removeSource('contours');
+  }
+
+  /** Contour lines are worked out on this computer from the installed terrain packs. */
+  private applyContours(): void {
+    if (!this.terrain.on || !this.terrain.contours || !this.opts.dem) return this.removeContours();
+    if (this.map.getSource('contours')) return;
+    if (!this.demSource) {
+      this.demSource = new mlcontour.DemSource({ id: 'atlasdem', url: `${this.opts.base}/demc/{z}/{x}/{y}`, encoding: 'terrarium', maxzoom: this.opts.dem.maxzoom, minzoom: 7, sparse: true, worker: true, cacheSize: 60 });
+      this.demSource.setupMaplibre(maplibregl);
+    }
+    const ft = this.imperial;
+    this.map.addSource('contours', {
+      type: 'vector', maxzoom: 13, minzoom: 8,
+      tiles: [this.demSource.contourProtocolUrl({ multiplier: ft ? 3.28084 : 1, thresholds: ft ? { 8: [1000, 5000], 10: [500, 2500], 12: [200, 1000] } : { 8: [500, 2000], 10: [200, 1000], 12: [100, 500] }, overzoom: 1 })],
+    });
+    const dark = isDarkTheme(this.theme);
+    const before = this.map.getLayer('admin1-line') ? 'admin1-line' : undefined;
+    this.map.addLayer({ id: 'contour-lines', type: 'line', source: 'contours', 'source-layer': 'contours', paint: { 'line-color': dark ? '#e8dcc0' : '#6b4a1f', 'line-opacity': 0.55, 'line-width': ['match', ['get', 'level'], 1, 1.3, 0.6] } }, before);
+    this.map.addLayer({
+      id: 'contour-labels', type: 'symbol', source: 'contours', 'source-layer': 'contours', minzoom: 10, filter: ['>', ['get', 'level'], 0],
+      layout: { 'symbol-placement': 'line', 'text-size': 10, 'text-field': ['concat', ['get', 'ele'], ft ? ' ft' : ' m'], 'text-font': ['Noto Sans Regular'] },
+      paint: { 'text-color': this.theme.map.label, 'text-halo-color': this.theme.map.labelHalo, 'text-halo-width': 1.2 },
+    });
   }
 
   setPitch(p: number): void {
@@ -297,6 +342,11 @@ export class MapController {
     this.setMode(this.mode);
     this.setHeat(this.heat);
     this.setTerrain(this.terrain);
+  }
+
+  /** For tests in the browser build. */
+  raw(): maplibregl.Map {
+    return this.map;
   }
 
   canvas(): HTMLCanvasElement {

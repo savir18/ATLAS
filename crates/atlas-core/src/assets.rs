@@ -221,14 +221,18 @@ impl Assets {
             }
             "archives" => Response::ok("application/json", self.archives_json().into_bytes()),
             "packs" => Response::ok("application/json", self.packs_json().into_bytes()),
-            "dem" => {
+            // "demc" is the same data for the contour builder, which needs a plain 404 where there is none.
+            "dem" | "demc" => {
                 let seg: Vec<&str> = rest.split('/').collect();
                 if seg.len() != 3 {
                     return Response::status(400);
                 }
                 let y = seg[2].split('.').next().unwrap_or("");
                 match (seg[0].parse::<u8>(), seg[1].parse::<u32>(), y.parse::<u32>()) {
-                    (Ok(z), Ok(x), Ok(y)) => self.dem_tile(z, x, y),
+                    (Ok(z), Ok(x), Ok(y)) => match self.dem_tile(z, x, y) {
+                        r if r.status == 204 && kind == "demc" => Response::status(404),
+                        r => r,
+                    },
                     _ => Response::status(400),
                 }
             }
@@ -285,6 +289,7 @@ mod tests {
         let d = tempfile::tempdir().unwrap();
         let a = Assets::new(d.path().to_path_buf()).with_packs(d.path().join("packs"));
         assert_eq!(a.handle("/dem/3/4/2").status, 204);
+        assert_eq!(a.handle("/demc/3/4/2").status, 404);
         assert_eq!(a.handle("/packs").body, b"[]");
     }
 

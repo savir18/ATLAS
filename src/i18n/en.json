@@ -795,5 +795,6 @@
   "zones.count.one": "1 change",
   "zones.count.other": "{n} changes",
   "pack.added.one": "1 item added",
-  "pack.added.other": "{n} items added"
+  "pack.added.other": "{n} items added",
+  "terrain.contours": "Contour lines (zoom in)"
 }

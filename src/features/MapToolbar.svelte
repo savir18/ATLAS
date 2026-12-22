@@ -16,7 +16,7 @@
 </script>
 
 <div class="toolbar">
-  <button class="search-btn" onclick={onOpenPalette} aria-label={t('toolbar.search')} data-testid="open-search"><Icon name="search" size={17} /> <span>{t('toolbar.search')}</span> <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd></button>
+  <button class="search-btn" onclick={onOpenPalette} title={t('toolbar.search')} data-testid="open-search"><Icon name="search" size={17} /> <span>{t('toolbar.search')}</span> <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd></button>
   <div class="seg modes" role="radiogroup" aria-label={t('toolbar.mode')}>
     {#each [['explore', 'E'], ['status', 'S'], ['scratch', 'C'], ['heatmap', 'H']] as const as [m, key]}
       <button role="radio" aria-checked={store.settings.mode === m} class:on={store.settings.mode === m} onclick={() => store.setSetting('mode', m)} title="{t(`mode.${m}`)} ({key})">{t(`mode.${m}`)}</button>

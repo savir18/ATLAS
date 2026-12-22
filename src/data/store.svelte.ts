@@ -139,7 +139,7 @@ class AppStore {
   recording = $state(false);
   stopRecording: (() => void) | null = null;
   poster = $state(false);
-  terrain = $state({ on: false, exaggeration: 1.5, hillshade: true });
+  terrain = $state({ on: false, exaggeration: 1.5, hillshade: true, contours: false });
   packs = $state.raw<{ name: string; bundled: boolean; size: number; header: { min_zoom: number; max_zoom: number; bounds: [number, number, number, number] } }[]>([]);
   settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));
   info = $state.raw<Record<string, unknown>>({});

@@ -21,6 +21,7 @@
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@turf/boolean-point-in-polygon": "^7.5.1",
     "@turf/helpers": "^7.5.1",
+    "maplibre-contour": "^0.2.0",
     "maplibre-gl": "^6.23.1",
     "uplot": "^1.6.32"
   },

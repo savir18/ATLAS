@@ -133,6 +133,10 @@
       });
     })();
   });
+  $effect(() => {
+    const hooks = (window as unknown as { __atlas?: Record<string, unknown> }).__atlas; // browser build only
+    if (hooks && ctl) hooks.map = () => ctl!.raw();
+  });
   let cameraTimer: ReturnType<typeof setTimeout>;
   let achTimer: ReturnType<typeof setTimeout>;
   $effect(() => {
@@ -150,7 +154,7 @@
   );
   $effect(() => {
     const t = store.terrain;
-    ctl?.setTerrain({ on: t.on && store.packs.length > 0, exaggeration: t.exaggeration, hillshade: t.hillshade });
+    ctl?.setTerrain({ on: t.on && store.packs.length > 0, exaggeration: t.exaggeration, hillshade: t.hillshade, contours: t.contours });
   });
   $effect(() => {
     // Terrain opens in Mercator; globe with terrain is a manual choice.
@@ -162,6 +166,9 @@
   });
   $effect(() => {
     ctl?.setMode(store.poster && store.settings.mode === 'explore' ? 'poster' : store.settings.mode);
+  });
+  $effect(() => {
+    ctl?.setUnits(store.settings.units === 'imperial');
   });
   $effect(() => {
     ctl?.setGlobe(store.settings.globe);

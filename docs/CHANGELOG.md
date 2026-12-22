@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.3.0 (in progress)
+## 0.4.0 (in progress)
+
+Phases 10 and 11: 3D terrain and achievements.
+
+- 3D terrain (T) from Mapterhorn elevation data: a coarse world layer built in,
+  regional packs (Himalaya, Alps, Western Ghats) published next to the installers;
+  exaggeration, tilt and hillshade controls; a hint where no detailed terrain exists;
+  pack manager in Settings validates files before installing
+- 39 achievements across bronze, silver and gold, computed from your data and
+  revoked if the qualifying data is deleted; unlock dates come from the qualifying
+  trip, visit, trek or ascent, and are marked approximate when the date is fuzzy
+- Fix: adding trip stops quickly no longer loses the next search
+
+## 0.3.0
 
 Phase 9: globe, map modes, themes.
 

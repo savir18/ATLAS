@@ -24,6 +24,8 @@
   import TreksPanel from './features/TreksPanel.svelte';
   import PeaksPanel from './features/PeaksPanel.svelte';
   import { baggedSet } from './core/peaks';
+  import TerrainControls from './features/TerrainControls.svelte';
+  import AchievementsPanel from './features/AchievementsPanel.svelte';
   import type { ProcessedTrack } from './core/gpx/gpx';
   import ReplayBar from './features/ReplayBar.svelte';
   import { buildTimeline, frameAt } from './core/replay';
@@ -61,6 +63,7 @@
     { id: 'timeline', icon: 'clock', label: 'nav.timeline', key: '' },
     { id: 'countries', icon: 'globe', label: 'nav.countries', key: '' },
     { id: 'stats', icon: 'stats', label: 'nav.stats', key: '' },
+    { id: 'achievements', icon: 'trophy', label: 'nav.achievements', key: '' },
     { id: 'trash', icon: 'trash', label: 'nav.trash', key: '' },
     { id: 'settings', icon: 'settings', label: 'nav.settings', key: '' },
     { id: 'about', icon: 'info', label: 'nav.about', key: '' },
@@ -98,6 +101,12 @@
         basemap = null;
       }
       basemapMissing = !basemap;
+      try {
+        store.packs = await (await fetch(`${base}/packs`)).json();
+      } catch {
+        store.packs = [];
+      }
+      const dem = store.packs.length ? { maxzoom: Math.max(...store.packs.map((p) => p.header.max_zoom)) } : null;
       ctl = new MapController({
         container: mapEl,
         base,
@@ -105,9 +114,11 @@
         theme,
         mode: store.settings.mode,
         globe: store.settings.globe,
+        dem,
         camera: store.settings.camera,
         onClick: handleMapClick,
         onMove: (camera) => {
+          view = { lat: camera.center[1], lon: camera.center[0], zoom: camera.zoom };
           clearTimeout(cameraTimer);
           cameraTimer = setTimeout(() => void store.setSetting('camera', camera), 800);
         },
@@ -119,6 +130,28 @@
     })();
   });
   let cameraTimer: ReturnType<typeof setTimeout>;
+  let achTimer: ReturnType<typeof setTimeout>;
+  $effect(() => {
+    void store.achievementResults;
+    if (!store.ready) return;
+    clearTimeout(achTimer);
+    achTimer = setTimeout(() => void store.syncAchievements(), 250);
+  });
+  let view = $state<{ lat: number; lon: number; zoom: number }>({ lat: 0, lon: 0, zoom: 1 });
+  const terrainCovered = $derived(
+    store.packs.some((p) => {
+      const [x0, y0, x1, y1] = p.header.bounds;
+      return view.lon >= x0 && view.lon <= x1 && view.lat >= y0 && view.lat <= y1 && view.zoom <= p.header.max_zoom + 3;
+    }),
+  );
+  $effect(() => {
+    const t = store.terrain;
+    ctl?.setTerrain({ on: t.on && store.packs.length > 0, exaggeration: t.exaggeration, hillshade: t.hillshade });
+  });
+  $effect(() => {
+    // Terrain opens in Mercator; globe with terrain is a manual choice.
+    if (store.terrain.on && store.settings.globe) void store.setSetting('globe', false);
+  });
 
   $effect(() => {
     ctl?.setTheme(theme);
@@ -311,6 +344,7 @@
       else if (e.key === 'h') void store.setSetting('mode', 'heatmap');
       else if (e.key === 'g') void store.setSetting('globe', !store.settings.globe);
       else if (e.key === 'p') store.poster = !store.poster;
+      else if (e.key === 't' && store.packs.length) store.terrain.on = !store.terrain.on;
     }
   }
 
@@ -380,6 +414,7 @@
       {:else if store.screen === 'timeline'}<TimelinePanel onOpen={openFromPanel} onPlay={startReplay} />
       {:else if store.screen === 'countries'}<CountriesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'stats'}<StatsPanel onOpen={openFromPanel} />
+      {:else if store.screen === 'achievements'}<AchievementsPanel />
       {:else if store.screen === 'settings'}<SettingsPanel />
       {:else if store.screen === 'about'}<AboutPanel />
       {:else if store.screen === 'trash'}<TrashPanel />{/if}
@@ -390,6 +425,9 @@
     <div class="map" class:globe={store.settings.globe} bind:this={mapEl} data-testid="map" data-ready={mapReady ? 'true' : 'false'}></div>
     {#if store.ready && !store.poster}
       <MapToolbar {basemapMissing} onOpenPalette={() => (store.paletteOpen = true)} />
+    {/if}
+    {#if store.terrain.on && !store.poster}
+      <TerrainControls covered={terrainCovered} onPitch={(p) => ctl?.setPitch(p)} onNorth={() => ctl?.setBearing(0)} />
     {/if}
     {#if store.replay.active && timeline}
       <ReplayBar {timeline} />

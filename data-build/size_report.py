@@ -2,7 +2,7 @@
 """Print asset sizes, write manifest.json, and fail if over budget."""
 import argparse, hashlib, json, os, sys
 
-BUDGET_MB = {"basemap.pmtiles": 800, "reference.sqlite": 140, "data": 40, "glyphs": 25, "sprites": 2, "licenses": 1}
+BUDGET_MB = {"basemap.pmtiles": 800, "terrain.pmtiles": 150, "reference.sqlite": 140, "data": 40, "glyphs": 25, "sprites": 2, "licenses": 1}
 TOTAL_MB = 1000
 
 def size(p):

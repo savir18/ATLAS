@@ -306,3 +306,26 @@ label.button.primary { background: var(--accent); color: var(--accentText); bord
 .toolbar .seg.modes button { padding: 5px 9px; }
 .map.globe { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--map-water) 35%, #0d1524) 0%, #070b14 70%); }
 [data-theme='vintage'] .map.globe, [data-theme='light'] .map.globe, [data-theme='minimal'] .map.globe { background: radial-gradient(circle at 50% 50%, #dbe8ef 0%, #b9cbd6 75%); }
+
+/* Terrain */
+.terrain-panel { position: absolute; right: 56px; bottom: 30px; z-index: 3; width: 240px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px; }
+.terrain-panel label { margin: 6px 0; }
+.terrain-panel input[type=range] { accent-color: var(--accent); }
+.terrain-head { display: flex; justify-content: space-between; align-items: center; }
+.terrain-panel .hint { background: var(--panelAlt); border-left: 3px solid var(--map-wishlist); padding: 6px 8px; border-radius: 6px; font-size: 0.82rem; }
+.packs .row { padding: 6px 0; }
+
+/* Badges */
+.badges { list-style: none; margin: 0; padding: 0 12px 20px; display: flex; flex-direction: column; gap: 6px; }
+.badge { display: flex; gap: 12px; align-items: flex-start; padding: 10px; border-radius: 10px; background: var(--panelAlt); }
+.badge .grow > * { display: block; }
+.badge .medal { width: 40px; height: 40px; flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; }
+.badge.tier-bronze .medal { background: linear-gradient(135deg, #c98a4b, #8c5523); }
+.badge.tier-silver .medal { background: linear-gradient(135deg, #c9ced4, #7d858e); }
+.badge.tier-gold .medal { background: linear-gradient(135deg, #f2c94c, #b8860b); }
+.badge.locked { opacity: 0.72; }
+.badge.locked .medal { background: var(--border); color: var(--muted); }
+.badge .when { color: var(--map-visited); font-weight: 600; }
+.mini-bar.wide { width: 100%; margin: 6px 0 2px; }
+.rail { gap: 0; }
+.rail-btn { padding: 6px 2px; }

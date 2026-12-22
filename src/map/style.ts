@@ -14,6 +14,7 @@ export interface StyleOptions {
   basemap: { maxzoom: number } | null;
   mode: MapMode;
   globe: boolean;
+  dem: { maxzoom: number } | null;
 }
 
 /** Basemap layers that stay visible in scratch mode. */
@@ -96,6 +97,15 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
         paint: { 'text-color': theme.map.label, 'text-halo-color': theme.map.labelHalo, 'text-halo-width': 1.4 },
       },
     ];
+  }
+
+  if (o.dem) {
+    sources.dem = { type: 'raster-dem', tiles: [`${base}/dem/{z}/{x}/{y}`], tileSize: 512, encoding: 'terrarium', maxzoom: o.dem.maxzoom, attribution: 'Terrain: Mapterhorn' };
+    sources.hillshade = { type: 'raster-dem', tiles: [`${base}/dem/{z}/{x}/{y}`], tileSize: 512, encoding: 'terrarium', maxzoom: o.dem.maxzoom };
+    below.push({
+      id: 'hillshade', type: 'hillshade', source: 'hillshade', layout: { visibility: 'none' },
+      paint: { 'hillshade-exaggeration': 0.45, 'hillshade-shadow-color': /dark|black/.test(theme.flavor) ? '#000000' : '#5a5346', 'hillshade-highlight-color': '#ffffff', 'hillshade-accent-color': '#000000' },
+    });
   }
 
   const shading: LayerSpecification[] = [

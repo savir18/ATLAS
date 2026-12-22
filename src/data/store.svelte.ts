@@ -9,6 +9,8 @@ import { DEFAULT_SPEEDS, plannedPlaceIds, type LegMode, type LegRow, type StopRo
 import * as tripsRepo from './tripsRepo';
 import * as treksRepo from './treksRepo';
 import * as peaksRepo from './peaksRepo';
+import * as achievementsRepo from './achievementsRepo';
+import { DEFINITIONS, evaluate, type Result } from '../core/achievements';
 import type { AscentRow, PeakRow } from '../core/peaks';
 import type { OverrideRow, PlaceRow, VisitRow } from '../core/types';
 import { onChange, type Table } from './events';
@@ -98,8 +100,34 @@ class AppStore {
   ascents = $state.raw<AscentRow[]>([]);
   ascentPeaks = $state.raw<Map<string, PeakRow>>(new Map());
   peakOverlay = $state.raw<{ peaks: PeakRow[]; listName: string } | null>(null);
+  unlocked = $state.raw<achievementsRepo.Unlocked[]>([]);
+  listMembership = $state.raw<Map<string, string[]>>(new Map());
+  trekTracks = $derived(
+    new Map(
+      this.treks.map((t) => {
+        if (!t.track_geojson) return [t.id, undefined] as const;
+        const g = JSON.parse(t.track_geojson) as { coordinates: [number, number][][] };
+        const all = g.coordinates.flat();
+        const step = Math.max(1, Math.floor(all.length / 200));
+        return [t.id, all.filter((_, i) => i % step === 0).map(([lon, lat]) => [lon, lat] as [number, number])] as const;
+      }),
+    ),
+  );
+  achievementResults = $derived.by(() => {
+    const snap = {
+      places: this.places, visits: this.visits, status: this.status, countries: this.countryByIso as Map<string, import('../core/types').CountryRef>,
+      trips: this.trips, treks: this.treks.map((t) => ({ ...t, track: this.trekTracks.get(t.id) })), ascents: this.ascents,
+      peakElevation: new Map([...this.ascentPeaks].map(([k, v]) => [k, v.elevation_m])), lists: this.listMembership,
+      distanceKm: this.stats.distance.km, today: new Date().toISOString().slice(0, 10),
+    };
+    const out = new Map<string, Result>();
+    for (const d of DEFINITIONS) out.set(d.id, evaluate(d, snap));
+    return out;
+  });
   replay = $state({ active: false, playing: false, t: 0, speed: 90 });
   poster = $state(false);
+  terrain = $state({ on: false, exaggeration: 1.5, hillshade: true });
+  packs = $state.raw<{ name: string; bundled: boolean; size: number; header: { min_zoom: number; max_zoom: number; bounds: [number, number, number, number] } }[]>([]);
   settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));
   info = $state.raw<Record<string, unknown>>({});
 
@@ -173,6 +201,8 @@ class AppStore {
       const s = await repo.loadSettings();
       this.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(s as Partial<Settings>), filters: { ...DEFAULT_SETTINGS.filters, ...((s.filters as Partial<Filters>) ?? {}) }, speeds: { ...DEFAULT_SPEEDS, ...((s.speeds as Partial<Record<LegMode, number>>) ?? {}) } };
       await this.reload(new Set<Table>(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks']));
+      this.unlocked = await achievementsRepo.loadUnlocked();
+      this.listMembership = await achievementsRepo.loadListMembership();
       onChange((t) => void this.reload(t));
       this.ready = true;
     } catch (e) {
@@ -209,6 +239,7 @@ class AppStore {
         }),
       );
     await Promise.all(jobs);
+    if (tables.has('peaks')) this.listMembership = await achievementsRepo.loadListMembership();
     this.version++;
   }
 
@@ -225,6 +256,22 @@ class AppStore {
 
   dismiss(id: number): void {
     this.toasts = this.toasts.filter((t) => t.id !== id);
+  }
+
+  private syncing = false;
+  /** Records unlocks and revocations; called (debounced) after data changes. */
+  async syncAchievements(): Promise<void> {
+    if (this.syncing || !this.ready) return;
+    this.syncing = true;
+    try {
+      const { added } = await achievementsRepo.sync(this.achievementResults, this.unlocked);
+      this.unlocked = await achievementsRepo.loadUnlocked();
+      const names = new Map(DEFINITIONS.map((d) => [d.id, d.name]));
+      // The first sync after install would announce everything at once: stay quiet then.
+      if (this.version > 1) for (const id of added.slice(0, 3)) this.toast(`🏅 ${names.get(id)}`);
+    } finally {
+      this.syncing = false;
+    }
   }
 
   locatedWith(): string {

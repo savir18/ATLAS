@@ -1,6 +1,6 @@
 <script lang="ts">
   import { placesCsv, placesGeoJson, visitsCsv } from '../core/export';
-  import { bridge } from '../data/bridge';
+  import { assetBase, bridge } from '../data/bridge';
   import { pickBackupPath, saveText, stamp } from '../data/files';
   import * as repo from '../data/repo';
   import { store } from '../data/store.svelte';
@@ -34,6 +34,28 @@
     if (!f) return;
     await run(async () => repo.importAll(JSON.parse(await f.text())), (n) => t('toast.imported', { n: String(n) }));
     fileInput.value = '';
+  }
+
+  let confirmRemove = $state(false);
+  async function refreshPacks(): Promise<void> {
+    try {
+      store.packs = await (await fetch(`${assetBase()}/packs`)).json();
+    } catch {
+      /* keep the old list */
+    }
+  }
+  async function installPack(): Promise<void> {
+    const { open } = await import('@tauri-apps/plugin-dialog');
+    const path = await open({ multiple: false, filters: [{ name: 'Terrain pack', extensions: ['pmtiles'] }] });
+    if (!path || Array.isArray(path)) return;
+    await run(async () => bridge.installPack(path as string), () => t('packs.installed'));
+    await refreshPacks();
+    confirmRemove = true;
+  }
+  async function removePack(name: string): Promise<void> {
+    await run(() => bridge.removePack(name), () => t('packs.removed'));
+    await refreshPacks();
+    confirmRemove = true;
   }
 
   const info = $derived(store.info as { dataDir?: string; db?: { user_db?: string; schema_version?: number }; version?: string });
@@ -75,6 +97,21 @@
     <h2>{t('settings.home')}</h2>
     <p class="muted small">{store.settings.home ? t('settings.homeIs', { name: store.settings.home.name }) : t('settings.noHome')}</p>
     <HomePicker />
+  </section>
+  <section>
+    <h2>{t('packs.title')}</h2>
+    <p class="muted small">{t('packs.help')}</p>
+    <ul class="list compact packs">
+      {#each store.packs as p (p.name)}
+        <li class="row static">
+          <span class="grow"><strong>{p.bundled ? t('packs.bundled') : p.name}</strong><span class="muted small">{t('packs.detail', { z0: p.header.min_zoom, z1: p.header.max_zoom, mb: (p.size / 1e6).toFixed(0), bbox: p.header.bounds.map((v) => v.toFixed(1)).join(', ') })}</span></span>
+          {#if !p.bundled}<button class="danger small-btn" onclick={() => removePack(p.name)}>{t('packs.remove')}</button>{/if}
+        </li>
+      {/each}
+    </ul>
+    {#if !store.packs.length}<p class="muted small">{t('packs.none')}</p>{/if}
+    {#if bridge.isTauri}<button onclick={installPack} disabled={busy}>{t('packs.install')}</button>{/if}
+    {#if confirmRemove}<p class="small">{t('packs.restart')}</p>{/if}
   </section>
   <section>
     <h2>{t('settings.export')}</h2>

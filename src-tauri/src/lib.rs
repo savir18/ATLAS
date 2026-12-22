@@ -42,6 +42,22 @@ fn trek_file_read(state: tauri::State<'_, AppState>, trek_id: String) -> CmdResu
 }
 
 #[tauri::command]
+fn pack_install(state: tauri::State<'_, AppState>, path: String) -> CmdResult<String> {
+    let dir = state.assets.packs_dir().ok_or("no packs folder")?.to_path_buf();
+    let p = atlas_core::packs::install(std::path::Path::new(&path), &dir)?;
+    state.assets.reload_dem();
+    Ok(p.to_string_lossy().to_string())
+}
+
+#[tauri::command]
+fn pack_remove(state: tauri::State<'_, AppState>, name: String) -> CmdResult<()> {
+    let dir = state.assets.packs_dir().ok_or("no packs folder")?.to_path_buf();
+    atlas_core::packs::remove(&name, &dir)?;
+    state.assets.reload_dem();
+    Ok(())
+}
+
+#[tauri::command]
 fn app_info(state: tauri::State<'_, AppState>, app: tauri::AppHandle) -> Value {
     json!({
         "db": state.db.info,
@@ -120,7 +136,8 @@ pub fn run() {
                 &data_dir.join("backups"),
             )
             .map_err(|e| Box::new(e) as Box<dyn std::error::Error>)?;
-            app.manage(AppState { db, assets: Arc::new(Assets::new(assets_dir)), data_dir });
+            let packs = data_dir.join("packs");
+            app.manage(AppState { db, assets: Arc::new(Assets::new(assets_dir).with_packs(packs)), data_dir });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -132,7 +149,9 @@ pub fn run() {
             read_text_file,
             backup_database,
             trek_file_save,
-            trek_file_read
+            trek_file_read,
+            pack_install,
+            pack_remove
         ])
         .run(tauri::generate_context!())
         .expect("error while running Atlas");

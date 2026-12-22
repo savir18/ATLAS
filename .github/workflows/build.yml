@@ -10,6 +10,10 @@ on:
         description: "Also build the macOS app"
         type: boolean
         default: false
+      packs:
+        description: "Build the regional terrain packs and attach them to the release"
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -99,6 +103,27 @@ jobs:
           path: test-results/*.png
           retention-days: 7
           if-no-files-found: ignore
+
+  packs:
+    if: github.ref_type == 'tag' || inputs.packs
+    needs: [data]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pmtiles CLI
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O pmtiles.tgz
+          tar -xzf pmtiles.tgz pmtiles && sudo mv pmtiles /usr/local/bin/
+      - name: Build packs
+        run: make -C data-build packs PACKS_OUT=packs
+      - name: Attach to the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        shell: bash
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then TAG="${{ github.ref_name }}"; else BR="${{ github.ref_name }}"; TAG="latest-${BR//\//-}"; fi
+          for f in data-build/packs/*.pmtiles; do cp "$f" "pack-$(basename "$f")"; done
+          gh release upload "$TAG" pack-*.pmtiles --clobber
 
   bundle:
     needs: [check, data]

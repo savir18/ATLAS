@@ -17,9 +17,9 @@ MAPSHAPER ?= npx --no-install mapshaper
 
 NE_FILES := ne_10m_admin_0_countries ne_10m_admin_0_countries_ind ne_10m_admin_1_states_provinces ne_10m_populated_places_simple ne_10m_geography_regions_elevation_points
 
-.PHONY: all reference peaks borders glyphs basemap licenses size-report clean dev
+.PHONY: all reference peaks borders glyphs basemap terrain packs licenses size-report clean dev
 
-all: reference peaks borders glyphs licenses basemap size-report
+all: reference peaks borders glyphs licenses basemap terrain size-report
 
 # Everything except the large basemap download: enough to run the app.
 dev: reference peaks borders glyphs licenses size-report
@@ -77,6 +77,16 @@ licenses: $(CACHE)/basemaps-assets
 
 basemap:
 	ASSETS=$(ASSETS) MAXZOOM=$(BASEMAP_MAXZOOM) ./fetch_basemap.sh
+
+terrain:
+	cd terrain && ASSETS=../$(ASSETS) ./fetch_coarse.sh
+
+# Regional packs, published next to the installers (not bundled).
+PACKS_OUT ?= ../packs
+packs:
+	cd terrain && ./make-pack.sh himalaya 72,26,97,37 9 ../$(PACKS_OUT)
+	cd terrain && ./make-pack.sh alps 5,43.5,16.5,48.5 10 ../$(PACKS_OUT)
+	cd terrain && ./make-pack.sh western-ghats 72.5,8,77.5,21.5 10 ../$(PACKS_OUT)
 
 size-report:
 	$(PYTHON) size_report.py --assets $(ASSETS)

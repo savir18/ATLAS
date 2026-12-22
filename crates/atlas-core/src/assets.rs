@@ -24,7 +24,21 @@ impl Response {
 
 pub struct Assets {
     root: PathBuf,
+    packs: Option<PathBuf>,
     archives: Mutex<HashMap<String, Arc<Archive>>>,
+    dem: Mutex<Option<Vec<(String, Arc<Archive>)>>>,
+}
+
+/// Lon/lat bounds of a web-mercator tile.
+pub fn tile_bounds(z: u8, x: u32, y: u32) -> [f64; 4] {
+    let n = (1u64 << z) as f64;
+    let lon = |x: f64| x / n * 360.0 - 180.0;
+    let lat = |y: f64| (std::f64::consts::PI * (1.0 - 2.0 * y / n)).sinh().atan().to_degrees();
+    [lon(x as f64), lat(y as f64 + 1.0), lon(x as f64 + 1.0), lat(y as f64)]
+}
+
+fn overlaps(a: [f64; 4], b: [f64; 4]) -> bool {
+    a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]
 }
 
 fn percent_decode(s: &str) -> String {
@@ -67,7 +81,78 @@ fn mime_for(path: &Path) -> &'static str {
 
 impl Assets {
     pub fn new(root: PathBuf) -> Self {
-        Assets { root, archives: Mutex::new(HashMap::new()) }
+        Assets { root, packs: None, archives: Mutex::new(HashMap::new()), dem: Mutex::new(None) }
+    }
+
+    /// Adds a folder of user-installed terrain packs (`*.pmtiles`).
+    pub fn with_packs(mut self, packs: PathBuf) -> Self {
+        let _ = std::fs::create_dir_all(&packs);
+        self.packs = Some(packs);
+        self
+    }
+
+    pub fn packs_dir(&self) -> Option<&Path> {
+        self.packs.as_deref()
+    }
+
+    /// Forget cached terrain sources after a pack is installed or removed.
+    pub fn reload_dem(&self) {
+        *self.dem.lock().unwrap() = None;
+    }
+
+    /// Terrain sources, most detailed first: user packs, then the bundled coarse `terrain.pmtiles`.
+    fn dem_sources(&self) -> Vec<(String, Arc<Archive>)> {
+        let mut guard = self.dem.lock().unwrap();
+        if let Some(v) = guard.as_ref() {
+            return v.clone();
+        }
+        let mut out: Vec<(String, Arc<Archive>)> = Vec::new();
+        if let Some(dir) = &self.packs {
+            if let Ok(rd) = std::fs::read_dir(dir) {
+                for e in rd.flatten() {
+                    let p = e.path();
+                    if p.extension().and_then(|x| x.to_str()) == Some("pmtiles") {
+                        if let Ok(a) = Archive::open(&p) {
+                            if matches!(a.header.tile_type, 2 | 4) {
+                                out.push((p.file_stem().unwrap().to_string_lossy().to_string(), Arc::new(a)));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        out.sort_by(|a, b| b.1.header.max_zoom.cmp(&a.1.header.max_zoom));
+        if let Ok(a) = Archive::open(&self.root.join("terrain.pmtiles")) {
+            out.push(("terrain".into(), Arc::new(a)));
+        }
+        *guard = Some(out.clone());
+        out
+    }
+
+    pub fn packs_json(&self) -> String {
+        let list: Vec<serde_json::Value> = self
+            .dem_sources()
+            .iter()
+            .map(|(name, a)| {
+                let path = if name == "terrain" { self.root.join("terrain.pmtiles") } else { self.packs.as_ref().unwrap().join(format!("{name}.pmtiles")) };
+                let size = std::fs::metadata(&path).map(|m| m.len()).unwrap_or(0);
+                serde_json::json!({ "name": name, "bundled": name == "terrain", "size": size, "header": a.header })
+            })
+            .collect();
+        serde_json::Value::Array(list).to_string()
+    }
+
+    fn dem_tile(&self, z: u8, x: u32, y: u32) -> Response {
+        let tb = tile_bounds(z, x, y);
+        for (_, a) in self.dem_sources() {
+            if z < a.header.min_zoom || z > a.header.max_zoom || !overlaps(tb, a.header.bounds) {
+                continue;
+            }
+            if let Ok(Some(b)) = a.tile(z, x, y) {
+                return Response::ok(a.content_type(), b);
+            }
+        }
+        Response::status(204)
     }
 
     pub fn root(&self) -> &Path {
@@ -135,6 +220,18 @@ impl Assets {
                 }
             }
             "archives" => Response::ok("application/json", self.archives_json().into_bytes()),
+            "packs" => Response::ok("application/json", self.packs_json().into_bytes()),
+            "dem" => {
+                let seg: Vec<&str> = rest.split('/').collect();
+                if seg.len() != 3 {
+                    return Response::status(400);
+                }
+                let y = seg[2].split('.').next().unwrap_or("");
+                match (seg[0].parse::<u8>(), seg[1].parse::<u32>(), y.parse::<u32>()) {
+                    (Ok(z), Ok(x), Ok(y)) => self.dem_tile(z, x, y),
+                    _ => Response::status(400),
+                }
+            }
             "metadata" => match self.archive(rest) {
                 Some(a) => match a.metadata() {
                     Ok(m) => Response::ok("application/json", m.into_bytes()),
@@ -172,6 +269,23 @@ mod tests {
         assert_eq!(a.handle("/data/a.json").status, 200);
         assert!(a.handle("/tiles/../../x/1/1/1").status >= 400);
         assert_eq!(a.handle("/glyphs/Noto%20Sans%20Regular/0-255.pbf").status, 204);
+    }
+
+    #[test]
+    fn tile_bounds_are_right() {
+        let b = tile_bounds(0, 0, 0);
+        assert!((b[0] + 180.0).abs() < 1e-9 && (b[2] - 180.0).abs() < 1e-9);
+        assert!((b[3] - 85.0511).abs() < 1e-3);
+        let k = tile_bounds(10, 731, 427); // around Delhi
+        assert!(k[0] < 77.2 && k[2] > 77.0 && k[1] < 28.7 && k[3] > 28.4, "{k:?}");
+    }
+
+    #[test]
+    fn dem_answers_empty_without_packs() {
+        let d = tempfile::tempdir().unwrap();
+        let a = Assets::new(d.path().to_path_buf()).with_packs(d.path().join("packs"));
+        assert_eq!(a.handle("/dem/3/4/2").status, 204);
+        assert_eq!(a.handle("/packs").body, b"[]");
     }
 
     #[test]

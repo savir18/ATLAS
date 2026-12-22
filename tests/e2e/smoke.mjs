@@ -87,11 +87,11 @@ try {
     await page.getByTestId('new-trip').fill('Japan and Brazil');
     await page.getByRole('button', { name: 'New trip' }).click();
     await page.getByTestId('trip-detail').waitFor();
-    for (const q of ['Tokyo', 'Kyoto']) {
+    for (const [i, q] of ['Tokyo', 'Kyoto'].entries()) {
       await page.getByTestId('add-stop').fill(q);
       await page.locator('.add-stop .row').filter({ hasText: q }).first().click();
+      await page.locator('.stops .n').nth(i).waitFor();
     }
-    await page.locator('.stops .n').nth(1).waitFor();
     await page.getByTestId('complete-trip').click();
     await page.getByTestId('complete-preview').getByText('This will log 2 visits').waitFor();
     await page.getByTestId('confirm-complete').click();
@@ -148,6 +148,28 @@ try {
     await page.waitForTimeout(2500);
     await shot('12-globe-vintage');
     await page.keyboard.press('g');
+  });
+  await step('badges unlock from the data entered so far', async () => {
+    await page.getByRole('button', { name: 'Badges' }).click();
+    await page.getByTestId('badges').locator('.badge:not(.locked)').filter({ hasText: 'First pin' }).waitFor();
+    await page.getByTestId('badges').locator('.badge:not(.locked)').filter({ hasText: 'Summiteer' }).waitFor();
+    await shot('14-badges');
+  });
+  await step('install a terrain pack and view it in 3D', async () => {
+    const path = new URL('../fixtures/test-kilimanjaro.pmtiles', import.meta.url).pathname;
+    const r = await page.evaluate(async (p) => (await fetch('/api/pack_install', { method: 'POST', body: JSON.stringify({ path: p }) })).status, path);
+    if (r !== 200) throw new Error(`pack_install returned ${r}`);
+    await page.reload();
+    await page.waitForSelector('[data-testid=map][data-ready=true]', { timeout: 30000 });
+    await page.keyboard.press('Control+k');
+    await page.getByTestId('search-input').fill('Moshi');
+    await page.locator('#palette-list li').filter({ hasText: 'Moshi' }).first().click();
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('t');
+    await page.getByTestId('terrain-panel').waitFor();
+    await page.waitForTimeout(3500);
+    await shot('13-terrain');
+    await page.keyboard.press('t');
   });
 } catch (e) {
   await shot('failure');

@@ -29,6 +29,7 @@ export interface ControllerOptions {
   theme: ThemeDef;
   mode: MapMode;
   globe: boolean;
+  dem: { maxzoom: number } | null;
   camera: { center: [number, number]; zoom: number } | null;
   onClick: (t: ClickTarget) => void;
   onMove: (camera: { center: [number, number]; zoom: number }) => void;
@@ -48,6 +49,7 @@ export class MapController {
   private globe: boolean;
   private heat = new Map<number, number>();
   private spinning = false;
+  private terrain: { on: boolean; exaggeration: number; hillshade: boolean } = { on: false, exaggeration: 1.5, hillshade: true };
   private lastInteraction = Date.now();
   private states0 = new Map<number, AreaState>();
   private states1 = new Map<number, AreaState>();
@@ -125,7 +127,7 @@ export class MapController {
   }
 
   private style() {
-    const s = buildStyle({ theme: this.theme, base: this.opts.base, basemap: this.opts.basemap, mode: this.mode, globe: this.globe });
+    const s = buildStyle({ theme: this.theme, base: this.opts.base, basemap: this.opts.basemap, mode: this.mode, globe: this.globe, dem: this.opts.dem });
     if (!s.sprite) delete (s as { sprite?: unknown }).sprite;
     return s;
   }
@@ -155,6 +157,36 @@ export class MapController {
   setGlobe(on: boolean): void {
     this.globe = on;
     if (this.styleReady) this.map.setProjection({ type: on ? 'globe' : 'mercator' });
+  }
+
+  /** 3D terrain from the DEM source, with optional hillshade. Terrain opens in Mercator. */
+  setTerrain(t: { on: boolean; exaggeration: number; hillshade: boolean }): void {
+    const was = this.terrain.on;
+    this.terrain = t;
+    if (!this.styleReady || !this.map.getSource('dem')) return;
+    this.map.setTerrain(t.on ? { source: 'dem', exaggeration: t.exaggeration } : null);
+    if (this.map.getLayer('hillshade')) this.map.setLayoutProperty('hillshade', 'visibility', t.on && t.hillshade ? 'visible' : 'none');
+    if (t.on && !was) {
+      this.map.dragRotate.enable();
+      this.map.touchZoomRotate.enableRotation();
+      this.map.easeTo({ pitch: 60, duration: 900 });
+    } else if (!t.on && was) {
+      this.map.easeTo({ pitch: 0, bearing: 0, duration: 600 });
+      this.map.dragRotate.disable();
+    }
+  }
+
+  setPitch(p: number): void {
+    this.map.easeTo({ pitch: p, duration: 300 });
+  }
+
+  setBearing(b: number): void {
+    this.map.easeTo({ bearing: b, duration: 300 });
+  }
+
+  view(): { lat: number; lon: number; zoom: number } {
+    const c = this.map.getCenter();
+    return { lat: c.lat, lon: c.lng, zoom: this.map.getZoom() };
   }
 
   /** Heatmap values per admin-1 fid, already scaled to 0..1. */
@@ -264,6 +296,7 @@ export class MapController {
     this.setDimmed(this.dimmed);
     this.setMode(this.mode);
     this.setHeat(this.heat);
+    this.setTerrain(this.terrain);
   }
 
   flyTo(lon: number, lat: number, zoom?: number): void {

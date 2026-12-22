@@ -15,6 +15,14 @@ Cities and search
   GeoNames (https://www.geonames.org), cities15000, licensed under
   Creative Commons Attribution 4.0 (CC BY 4.0).
 
+Terrain
+  Mapterhorn (https://mapterhorn.com): open elevation data from many national
+  mapping agencies, Copernicus DEM, USGS and others. The full list of sources and
+  their licences is in TERRAIN.txt and terrain-sources.json.
+
+Peaks
+  GeoNames (CC BY 4.0) and Natural Earth (public domain), with lists curated for Atlas.
+
 Fonts
   Noto Sans, (c) Google, SIL Open Font License 1.1 (see Noto-Sans-OFL.txt).
   Glyph files from protomaps/basemaps-assets.

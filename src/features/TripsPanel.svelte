@@ -103,11 +103,13 @@
 
   async function addStop(run: () => Promise<string>): Promise<void> {
     if (!trip) return;
+    // Clear first, so typing the next stop is never wiped by this one finishing.
+    addQ = '';
+    addResults = [];
+    seq++;
     const placeId = await run();
     await tripsRepo.addStops(trip.id, [placeId]);
     setTimeout(() => trip && onFit(trip.id), 300);
-    addQ = '';
-    addResults = [];
   }
 
   async function complete(): Promise<void> {

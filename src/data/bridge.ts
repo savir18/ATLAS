@@ -60,6 +60,12 @@ export const bridge = {
   readTrekFile(trekId: string): Promise<string | null> {
     return call('trek_file_read', { trekId });
   },
+  installPack(path: string): Promise<string> {
+    return call('pack_install', { path });
+  },
+  removePack(name: string): Promise<void> {
+    return call('pack_remove', { name });
+  },
   async backup(path?: string): Promise<string> {
     return call('backup_database', { path: path ?? null });
   },

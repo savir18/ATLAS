@@ -1,0 +1,432 @@
+[
+ {
+  "id": "first-pin",
+  "name": "First pin",
+  "description": "Add your first place.",
+  "tier": "bronze",
+  "rule": "places_count",
+  "params": {
+   "n": 1
+  },
+  "icon": "pin"
+ },
+ {
+  "id": "first-visit",
+  "name": "First visit",
+  "description": "Log your first visit.",
+  "tier": "bronze",
+  "rule": "visits_count",
+  "params": {
+   "n": 1
+  },
+  "icon": "check"
+ },
+ {
+  "id": "first-wish",
+  "name": "Dreamer",
+  "description": "Put a place on your wishlist.",
+  "tier": "bronze",
+  "rule": "wishlist_count",
+  "params": {
+   "n": 1
+  },
+  "icon": "heart"
+ },
+ {
+  "id": "first-trip-planned",
+  "name": "Planner",
+  "description": "Plan your first trip.",
+  "tier": "bronze",
+  "rule": "trips_planned",
+  "params": {
+   "n": 1
+  },
+  "icon": "route"
+ },
+ {
+  "id": "first-trip-done",
+  "name": "Been there",
+  "description": "Complete your first trip.",
+  "tier": "bronze",
+  "rule": "trips_completed",
+  "params": {
+   "n": 1
+  },
+  "icon": "route"
+ },
+ {
+  "id": "countries-5",
+  "name": "5 countries",
+  "description": "Visit 5 countries.",
+  "tier": "bronze",
+  "rule": "countries_visited",
+  "params": {
+   "n": 5
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "countries-10",
+  "name": "10 countries",
+  "description": "Visit 10 countries.",
+  "tier": "bronze",
+  "rule": "countries_visited",
+  "params": {
+   "n": 10
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "countries-25",
+  "name": "25 countries",
+  "description": "Visit 25 countries.",
+  "tier": "silver",
+  "rule": "countries_visited",
+  "params": {
+   "n": 25
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "countries-50",
+  "name": "50 countries",
+  "description": "Visit 50 countries.",
+  "tier": "gold",
+  "rule": "countries_visited",
+  "params": {
+   "n": 50
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "countries-100",
+  "name": "100 countries",
+  "description": "Visit 100 countries.",
+  "tier": "gold",
+  "rule": "countries_visited",
+  "params": {
+   "n": 100
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "continents-3",
+  "name": "Three continents",
+  "description": "Visit countries on 3 inhabited continents.",
+  "tier": "bronze",
+  "rule": "continents",
+  "params": {
+   "n": 3
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "continents-5",
+  "name": "Five continents",
+  "description": "Visit countries on 5 inhabited continents.",
+  "tier": "silver",
+  "rule": "continents",
+  "params": {
+   "n": 5
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "continents-6",
+  "name": "All six inhabited continents",
+  "description": "Visit countries on 6 inhabited continents.",
+  "tier": "gold",
+  "rule": "continents",
+  "params": {
+   "n": 6
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "complete-country",
+  "name": "Completist",
+  "description": "Visit every region of one country.",
+  "tier": "silver",
+  "rule": "countries_complete",
+  "params": {
+   "n": 1
+  },
+  "icon": "flag"
+ },
+ {
+  "id": "complete-3-countries",
+  "name": "Thorough",
+  "description": "Visit every region of three countries.",
+  "tier": "gold",
+  "rule": "countries_complete",
+  "params": {
+   "n": 3
+  },
+  "icon": "flag"
+ },
+ {
+  "id": "first-trek",
+  "name": "First trek",
+  "description": "Import or log your first trek.",
+  "tier": "bronze",
+  "rule": "treks_count",
+  "params": {
+   "n": 1
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "trek-100",
+  "name": "100 km on foot",
+  "description": "Trek 100 km in total.",
+  "tier": "silver",
+  "rule": "trek_km",
+  "params": {
+   "km": 100
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "trek-500",
+  "name": "500 km on foot",
+  "description": "Trek 500 km in total.",
+  "tier": "gold",
+  "rule": "trek_km",
+  "params": {
+   "km": 500
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "ascent-10000",
+  "name": "Ten thousand metres",
+  "description": "Climb 10,000 m in total on treks.",
+  "tier": "silver",
+  "rule": "trek_ascent",
+  "params": {
+   "m": 10000
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "altitude-3000",
+  "name": "3 000 m",
+  "description": "Reach 3,000 m above sea level.",
+  "tier": "bronze",
+  "rule": "altitude_reached",
+  "params": {
+   "m": 3000
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "altitude-4000",
+  "name": "4 000 m",
+  "description": "Reach 4,000 m above sea level.",
+  "tier": "bronze",
+  "rule": "altitude_reached",
+  "params": {
+   "m": 4000
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "altitude-5000",
+  "name": "5 000 m",
+  "description": "Reach 5,000 m above sea level.",
+  "tier": "silver",
+  "rule": "altitude_reached",
+  "params": {
+   "m": 5000
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "altitude-6000",
+  "name": "6 000 m",
+  "description": "Reach 6,000 m above sea level.",
+  "tier": "gold",
+  "rule": "altitude_reached",
+  "params": {
+   "m": 6000
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "altitude-8000",
+  "name": "8 000 m",
+  "description": "Reach 8,000 m above sea level.",
+  "tier": "gold",
+  "rule": "altitude_reached",
+  "params": {
+   "m": 8000
+  },
+  "icon": "mountain"
+ },
+ {
+  "id": "first-peak",
+  "name": "Summiteer",
+  "description": "Bag your first peak.",
+  "tier": "bronze",
+  "rule": "peaks_bagged",
+  "params": {
+   "n": 1
+  },
+  "icon": "flag"
+ },
+ {
+  "id": "finished-list",
+  "name": "List finisher",
+  "description": "Finish any peak list.",
+  "tier": "silver",
+  "rule": "list_finished",
+  "params": {
+   "list": "*"
+  },
+  "icon": "trophy"
+ },
+ {
+  "id": "seven-summits",
+  "name": "Seven Summits",
+  "description": "Finish the Seven Summits (either list).",
+  "tier": "gold",
+  "rule": "list_finished",
+  "params": {
+   "list": "seven-summits-bass|seven-summits-messner"
+  },
+  "icon": "trophy"
+ },
+ {
+  "id": "eight-thousanders",
+  "name": "All 14 eight-thousanders",
+  "description": "Bag all fourteen 8,000 m peaks.",
+  "tier": "gold",
+  "rule": "list_finished",
+  "params": {
+   "list": "eight-thousanders"
+  },
+  "icon": "trophy"
+ },
+ {
+  "id": "crossed-equator",
+  "name": "Crossed the equator",
+  "description": "Visit places on both sides of the equator.",
+  "tier": "bronze",
+  "rule": "crossed_latitude",
+  "params": {
+   "deg": 0
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "crossed-arctic",
+  "name": "Arctic Circle",
+  "description": "Visit places on both sides of the Arctic Circle.",
+  "tier": "gold",
+  "rule": "crossed_latitude",
+  "params": {
+   "deg": 66.5634
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "crossed-antarctic",
+  "name": "Antarctic Circle",
+  "description": "Visit places on both sides of the Antarctic Circle.",
+  "tier": "gold",
+  "rule": "crossed_latitude",
+  "params": {
+   "deg": -66.5634
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "crossed-cancer",
+  "name": "Tropic of Cancer",
+  "description": "Visit places on both sides of the Tropic of Cancer.",
+  "tier": "bronze",
+  "rule": "crossed_latitude",
+  "params": {
+   "deg": 23.4362
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "crossed-capricorn",
+  "name": "Tropic of Capricorn",
+  "description": "Visit places on both sides of the Tropic of Capricorn.",
+  "tier": "bronze",
+  "rule": "crossed_latitude",
+  "params": {
+   "deg": -23.4362
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "regular",
+  "name": "Regular",
+  "description": "Visit the same place five times.",
+  "tier": "silver",
+  "rule": "same_place",
+  "params": {
+   "n": 5
+  },
+  "icon": "home"
+ },
+ {
+  "id": "around-the-world",
+  "name": "Around the world",
+  "description": "Travel 40,075 km in total.",
+  "tier": "gold",
+  "rule": "distance_km",
+  "params": {
+   "km": 40075
+  },
+  "icon": "plane"
+ },
+ {
+  "id": "world-in-a-year",
+  "name": "World in a year",
+  "description": "Visit a country on every inhabited continent in one calendar year.",
+  "tier": "gold",
+  "rule": "continents_in_year",
+  "params": {
+   "n": 6
+  },
+  "icon": "globe"
+ },
+ {
+  "id": "long-trip",
+  "name": "The long way",
+  "description": "Take a trip of 30 days or more.",
+  "tier": "silver",
+  "rule": "long_trip",
+  "params": {
+   "days": 30
+  },
+  "icon": "route"
+ },
+ {
+  "id": "micro-trip",
+  "name": "Weekender",
+  "description": "Take a trip of two or three days.",
+  "tier": "bronze",
+  "rule": "short_trip",
+  "params": {
+   "min": 2,
+   "max": 3
+  },
+  "icon": "route"
+ },
+ {
+  "id": "wishlist-10",
+  "name": "Dreams come true",
+  "description": "Visit 10 places from your wishlist.",
+  "tier": "silver",
+  "rule": "wishlist_converted",
+  "params": {
+   "n": 10
+  },
+  "icon": "heart"
+ }
+]

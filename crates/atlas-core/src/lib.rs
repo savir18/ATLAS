@@ -3,6 +3,7 @@
 
 pub mod assets;
 pub mod db;
+pub mod packs;
 pub mod pmtiles;
 
 pub use assets::{Assets, Response};

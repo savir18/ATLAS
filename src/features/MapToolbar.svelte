@@ -23,6 +23,7 @@
     {/each}
   </div>
   <button class="tool-btn" class:on={store.settings.globe} onclick={() => store.setSetting('globe', !store.settings.globe)} aria-pressed={store.settings.globe} title="{t('toolbar.globe')} (G)"><Icon name="globe" size={17} /> <span class="lbl">{t('toolbar.globe')}</span></button>
+  <button class="tool-btn" class:on={store.terrain.on} disabled={!store.packs.length} onclick={() => (store.terrain.on = !store.terrain.on)} aria-pressed={store.terrain.on} title={store.packs.length ? `${t('toolbar.terrain')} (T)` : t('terrain.noPacks')}><Icon name="mountain" size={17} /> <span class="lbl">3D</span></button>
   <button class="tool-btn" onclick={() => (store.poster = true)} title="{t('toolbar.poster')} (P)" aria-label={t('toolbar.poster')}><Icon name="frame" size={17} /></button>
   <button class="tool-btn" class:on={active} onclick={() => (showFilters = !showFilters)} aria-expanded={showFilters}><Icon name="layers" size={17} /> {t('toolbar.filters')}</button>
 </div>

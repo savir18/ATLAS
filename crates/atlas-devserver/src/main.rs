@@ -24,7 +24,7 @@ fn main() {
         &data_dir.join("backups"),
     )
     .expect("open database");
-    let assets = Assets::new(assets_dir);
+    let assets = Assets::new(assets_dir).with_packs(data_dir.join("packs"));
     let server = Server::http(("127.0.0.1", port)).expect("bind");
     eprintln!("atlas-devserver on http://127.0.0.1:{port}");
 
@@ -50,6 +50,15 @@ fn main() {
                     .map(|_| Value::Null)
                     .map_err(|e| e.0),
                 "trek_file_read" => db.read_trek_file(v["trekId"].as_str().unwrap_or("")).map(|r| json!(r)).map_err(|e| e.0),
+                "pack_install" => atlas_core::packs::install(std::path::Path::new(v["path"].as_str().unwrap_or("")), assets.packs_dir().unwrap())
+                    .map(|p| {
+                        assets.reload_dem();
+                        json!(p)
+                    }),
+                "pack_remove" => atlas_core::packs::remove(v["name"].as_str().unwrap_or(""), assets.packs_dir().unwrap()).map(|_| {
+                    assets.reload_dem();
+                    Value::Null
+                }),
                 "app_info" => Ok(json!({ "db": db.info, "assets": assets.root(), "version": env!("CARGO_PKG_VERSION"), "dev": true })),
                 _ => Err("unknown command".into()),
             };

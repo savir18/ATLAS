@@ -29,6 +29,12 @@ describe('i18n', () => {
     for (const p of ['day', 'month', 'year', 'unknown']) expect(dict[`precision.${p}`]).toBeTruthy();
     for (const s of ['none', 'visited', 'partial', 'wishlist', 'planned']) expect(dict[`status.${s}`]).toBeTruthy();
     for (const ty of ['country', 'region', 'district', 'town', 'trek', 'peak', 'custom']) expect(dict[`type.${ty}`]).toBeTruthy();
-    for (const s of ['map', 'places', 'countries', 'stats', 'trash', 'settings', 'about']) expect(dict[`nav.${s}`]).toBeTruthy();
+    for (const s of ['map', 'places', 'trips', 'treks', 'peaks', 'timeline', 'countries', 'stats', 'achievements', 'trash', 'settings', 'about']) expect(dict[`nav.${s}`]).toBeTruthy();
+    for (const k of ['all', 'unlocked', 'locked']) expect(dict[`badges.tab.${k}`]).toBeTruthy();
+    for (const m of ['explore', 'status', 'scratch', 'heatmap']) expect(dict[`mode.${m}`]).toBeTruthy();
+    for (const m of ['flight', 'train', 'road', 'bus', 'ferry', 'trek', 'other']) expect(dict[`legMode.${m}`]).toBeTruthy();
+    for (const m of ['idea', 'planned', 'ongoing', 'completed']) expect(dict[`tripStatus.${m}`]).toBeTruthy();
+    for (const m of ['camp', 'pass', 'summit', 'village', 'other']) expect(dict[`stopType.${m}`]).toBeTruthy();
+    for (const m of ['system', 'light', 'dark', 'vintage', 'minimal', 'high-contrast']) expect(dict[`theme.${m}`]).toBeTruthy();
   });
 });

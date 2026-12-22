@@ -27,7 +27,7 @@ LEFT = set("""AG AI AU BB BD BM BN BS BT BW CK CY DM FJ FK GB GD GG GY HK IE IM 
 LS MO MS MT MU MV MW MY MZ NA NP NR NU NZ PG PK PN SB SC SG SH SR SZ TC TH TL TO TT TV TZ UG VC VG VI WS ZA ZM ZW""".split())
 
 SPARQL = """
-SELECT ?iso ?calling ?tld ?drive ?plugLabel ?volt ?freq WHERE {
+SELECT ?iso ?calling ?tld ?driveLabel ?plugLabel ?volt ?freq WHERE {
   ?c wdt:P297 ?iso .
   OPTIONAL { ?c wdt:P474 ?calling . }
   OPTIONAL { ?c wdt:P78 ?tldItem . ?tldItem rdfs:label ?tld . FILTER(LANG(?tld) = "en") }
@@ -46,7 +46,7 @@ UNINHABITED = {"AQ", "BV", "GS", "HM", "TF", "UM"}
 PLUG_NAMES = {
     "nema 1-15": "A", "nema 5-15": "B", "europlug": "C", "cee 7/16": "C", "bs 546": "D", "cee 7/5": "E",
     "schuko": "F", "cee 7/4": "F", "bs 1363": "G", "si 32": "H", "as/nzs 3112": "I", "as 3112": "I",
-    "sev 1011": "J", "ds 60884-2-d1": "K", "cei 23-50": "L", "iec 60906-1": "N", "nbr 14136": "N",
+    "sev 1011": "J", "sn 441011": "J", "ds 60884-2-d1": "K", "cei 23-50": "L", "iec 60906-1": "N", "nbr 14136": "N",
 }
 
 
@@ -62,8 +62,6 @@ def plug_letter(label):
     return None
 
 
-LEFT_Q ="http://www.wikidata.org/entity/Q13196750"
-RIGHT_Q = "http://www.wikidata.org/entity/Q14565199"
 
 
 def load(p):
@@ -92,7 +90,13 @@ def fetch_wikidata(snapshot):
         e = out.setdefault(iso, {"calling": set(), "tld": set(), "drive": set(), "plugs": set(), "volt": set(), "freq": set()})
         if "calling" in b: e["calling"].add(b["calling"]["value"])
         if "tld" in b: e["tld"].add(b["tld"]["value"])
-        if "drive" in b: e["drive"].add("left" if b["drive"]["value"] == LEFT_Q else "right" if b["drive"]["value"] == RIGHT_Q else "other")
+        if "driveLabel" in b:
+            lab = b["driveLabel"]["value"].lower()
+            side = "left" if "left" in lab else "right" if "right" in lab else None
+            if side:
+                e["drive"].add(side)
+            else:
+                UNMATCHED.add("drive: " + b["driveLabel"]["value"])
         if "plugLabel" in b:
             t = plug_letter(b["plugLabel"]["value"])
             if t:
@@ -156,7 +160,7 @@ def main():
     if a.fetch:
         try:
             wd = fetch_wikidata(snap_path)["countries"]
-            print(f"Wikidata: {len(wd)} countries fetched; unmatched plug labels: {sorted(UNMATCHED)}")
+            print(f"Wikidata: {len(wd)} countries fetched; unmatched labels: {sorted(UNMATCHED)}")
         except Exception as e:  # keep the committed snapshot if the live query fails
             print(f"Wikidata fetch failed ({e}); using the snapshot", file=sys.stderr)
     if not wd and os.path.exists(snap_path):
@@ -217,7 +221,8 @@ def main():
         w = wd.get(iso2, {})
         calling = ", ".join(f"+{c.lstrip('+')}" for c in w.get("calling", [])[:3]) or None
         tld = ", ".join(t if t.startswith(".") else f".{t}" for t in w.get("tld", [])[:2]) or (".uk" if iso2 == "GB" else f".{iso2.lower()}")
-        drive = (w.get("drive") or [None])[0] if len(w.get("drive", [])) == 1 else None
+        sides = [d for d in w.get("drive", []) if d in ("left", "right")]
+        drive = sides[0] if len(sides) == 1 else None
         if drive is None and iso2 not in UNINHABITED:
             drive = "left" if iso2 in LEFT else "right"
         if drive and (drive == "left") != (iso2 in LEFT):

@@ -11,6 +11,7 @@
   import { t } from '../i18n';
   import ElevationChart from '../ui/ElevationChart.svelte';
   import Icon from '../ui/Icon.svelte';
+  import TrekPlanner from './TrekPlanner.svelte';
 
   let { onOpen, onFit, onDetectPeaks }: { onOpen: (s: Selection) => void; onFit: (bbox: [number, number, number, number]) => void; onDetectPeaks: (trekId: string, track: ProcessedTrack) => void } = $props();
 
@@ -194,6 +195,8 @@
       </table>
     </div>
   {/if}
+
+  {#if detail}<TrekPlanner {trek} {detail} />{/if}
 
   <div class="pad-x">
     <h3>{t('treks.waypoints')}</h3>

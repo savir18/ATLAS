@@ -90,6 +90,16 @@ fn write_text_file(path: String, contents: String) -> CmdResult<()> {
     std::fs::rename(&tmp, &path).map_err(|e| e.to_string())
 }
 
+/// Writes an exported image or video to a path the user picked.
+#[tauri::command]
+fn write_binary_file(path: String, base64: String) -> CmdResult<()> {
+    use base64::Engine;
+    let bytes = base64::engine::general_purpose::STANDARD.decode(base64).map_err(|e| e.to_string())?;
+    let tmp = format!("{path}.tmp");
+    std::fs::write(&tmp, bytes).map_err(|e| e.to_string())?;
+    std::fs::rename(&tmp, &path).map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 fn read_text_file(path: String) -> CmdResult<String> {
     std::fs::read_to_string(&path).map_err(|e| e.to_string())
@@ -186,6 +196,7 @@ pub fn run() {
             db_batch,
             app_info,
             write_text_file,
+            write_binary_file,
             read_text_file,
             backup_database,
             backup_rolling,

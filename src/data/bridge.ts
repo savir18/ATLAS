@@ -51,6 +51,9 @@ export const bridge = {
   async writeTextFile(path: string, contents: string): Promise<void> {
     return call('write_text_file', { path, contents });
   },
+  async writeBinaryFile(path: string, base64: string): Promise<void> {
+    return call('write_binary_file', { path, base64 });
+  },
   async readTextFile(path: string): Promise<string> {
     return call('read_text_file', { path });
   },

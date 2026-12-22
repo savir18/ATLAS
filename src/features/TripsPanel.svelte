@@ -6,6 +6,7 @@
   import * as repo from '../data/repo';
   import { store, type Selection } from '../data/store.svelte';
   import * as tripsRepo from '../data/tripsRepo';
+  import TripTools from './TripTools.svelte';
   import { t } from '../i18n';
   import Icon from '../ui/Icon.svelte';
 
@@ -189,6 +190,7 @@
             <input type="date" value={s.arrive_date ?? ''} onchange={(e) => tripsRepo.updateStop(s.id, { arrive_date: e.currentTarget.value || null })} aria-label={t('trips.arrive')} title={t('trips.arrive')} />
             <input type="date" value={s.depart_date ?? ''} onchange={(e) => tripsRepo.updateStop(s.id, { depart_date: e.currentTarget.value || null })} aria-label={t('trips.depart')} title={t('trips.depart')} />
           </div>
+          <input class="stop-note" value={s.notes ?? ''} placeholder={t('trips.stopNote')} aria-label={t('trips.stopNote')} onchange={(e) => tripsRepo.updateStop(s.id, { notes: e.currentTarget.value.trim() || null })} />
         </div>
         <div class="row-actions col">
           <button class="icon-btn" onclick={() => move(i, -1)} disabled={i === 0} aria-label={t('trips.moveUp')}><Icon name="up" size={15} /></button>
@@ -217,6 +219,8 @@
       </ul>
     {/if}
   </div>
+
+  {#if summary}{#key trip.id}<TripTools {trip} {stops} {summary} />{/key}{/if}
 
   <div class="pad-x">
     <label>{t('place.notes')}<textarea rows="2" value={trip.notes ?? ''} onchange={(e) => tripsRepo.updateTrip(trip.id, { notes: e.currentTarget.value || null })}></textarea></label>

@@ -10,6 +10,8 @@ import * as tripsRepo from './tripsRepo';
 import * as treksRepo from './treksRepo';
 import * as peaksRepo from './peaksRepo';
 import * as achievementsRepo from './achievementsRepo';
+import * as planRepo from './planRepo';
+import type { GoalRow } from '../core/insights';
 import { DEFINITIONS, evaluate, type Result } from '../core/achievements';
 import type { AscentRow, PeakRow } from '../core/peaks';
 import type { OverrideRow, PlaceRow, VisitRow } from '../core/types';
@@ -20,7 +22,7 @@ import { bridge } from './bridge';
 export type Theme = 'system' | 'light' | 'dark' | 'vintage' | 'minimal' | 'high-contrast';
 export type Units = 'metric' | 'imperial';
 export type MapMode = 'explore' | 'status' | 'scratch' | 'heatmap';
-export type Screen = 'map' | 'places' | 'trips' | 'treks' | 'peaks' | 'timeline' | 'stats' | 'countries' | 'achievements' | 'settings' | 'about' | 'trash';
+export type Screen = 'map' | 'places' | 'trips' | 'treks' | 'peaks' | 'timeline' | 'stats' | 'countries' | 'achievements' | 'insights' | 'studio' | 'settings' | 'about' | 'trash';
 
 export interface Filters {
   visited: boolean;
@@ -102,6 +104,13 @@ class AppStore {
   ascents = $state.raw<AscentRow[]>([]);
   ascentPeaks = $state.raw<Map<string, PeakRow>>(new Map());
   peakOverlay = $state.raw<{ peaks: PeakRow[]; listName: string } | null>(null);
+  photos = $state.raw<planRepo.PhotoRow[]>([]);
+  goals = $state.raw<GoalRow[]>([]);
+  photosByPlace = $derived.by(() => {
+    const m = new Map<string, planRepo.PhotoRow[]>();
+    for (const p of this.photos) m.set(p.place_id, [...(m.get(p.place_id) ?? []), p]);
+    return m;
+  });
   unlocked = $state.raw<achievementsRepo.Unlocked[]>([]);
   listMembership = $state.raw<Map<string, string[]>>(new Map());
   trekTracks = $derived(
@@ -126,7 +135,9 @@ class AppStore {
     for (const d of DEFINITIONS) out.set(d.id, evaluate(d, snap));
     return out;
   });
-  replay = $state({ active: false, playing: false, t: 0, speed: 90 });
+  replay = $state({ active: false, playing: false, t: 0, speed: 90, autoplay: false });
+  recording = $state(false);
+  stopRecording: (() => void) | null = null;
   poster = $state(false);
   terrain = $state({ on: false, exaggeration: 1.5, hillshade: true });
   packs = $state.raw<{ name: string; bundled: boolean; size: number; header: { min_zoom: number; max_zoom: number; bounds: [number, number, number, number] } }[]>([]);
@@ -203,7 +214,7 @@ class AppStore {
       if ((this.info as { demo?: boolean }).demo) await repo.seedDemo(this.locatedWith());
       const s = await repo.loadSettings();
       this.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(s as Partial<Settings>), filters: { ...DEFAULT_SETTINGS.filters, ...((s.filters as Partial<Filters>) ?? {}) }, backup: { ...DEFAULT_SETTINGS.backup, ...((s.backup as Partial<Settings['backup']>) ?? {}) }, speeds: { ...DEFAULT_SPEEDS, ...((s.speeds as Partial<Record<LegMode, number>>) ?? {}) } };
-      await this.reload(new Set<Table>(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks']));
+      await this.reload(new Set<Table>(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks', 'photos', 'goals']));
       void this.autoBackup();
       this.unlocked = await achievementsRepo.loadUnlocked();
       this.listMembership = await achievementsRepo.loadListMembership();
@@ -220,6 +231,8 @@ class AppStore {
     if (tables.has('places')) jobs.push(repo.loadPlaces().then((r) => void (this.places = r)));
     if (tables.has('visits')) jobs.push(repo.loadVisits().then((r) => void (this.visits = r)));
     if (tables.has('region_overrides')) jobs.push(repo.loadOverrides().then((r) => void (this.overrides = r)));
+    if (tables.has('photos')) jobs.push(planRepo.loadPhotos().then((r) => void (this.photos = r)));
+    if (tables.has('goals')) jobs.push(planRepo.loadGoals().then((r) => void (this.goals = r)));
     if (tables.has('peaks'))
       jobs.push(
         peaksRepo.loadAscents().then(async (r) => {

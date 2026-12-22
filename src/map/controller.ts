@@ -299,6 +299,10 @@ export class MapController {
     this.setTerrain(this.terrain);
   }
 
+  canvas(): HTMLCanvasElement {
+    return this.map.getCanvas();
+  }
+
   flyTo(lon: number, lat: number, zoom?: number): void {
     this.map.flyTo({ center: [lon, lat], zoom: zoom ?? Math.max(this.map.getZoom(), 6), essential: true, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200 });
   }

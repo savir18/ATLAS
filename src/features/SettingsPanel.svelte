@@ -7,6 +7,7 @@
   import { t } from '../i18n';
   import HomePicker from './HomePicker.svelte';
   import CsvImport from './CsvImport.svelte';
+  import HistoryImport from './HistoryImport.svelte';
 
   let busy = $state(false);
   let fileInput: HTMLInputElement;
@@ -54,7 +55,7 @@
     restorePrompt = null;
     await run(async () => {
       const safety = await bridge.restore(path, restorePass);
-      await store.reload(new Set(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks']));
+      await store.reload(new Set(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks', 'photos', 'goals']));
       return safety ?? '';
     }, (p) => t('toast.restored', { p: String(p) }));
   }
@@ -62,7 +63,10 @@
   async function importFile(e: Event): Promise<void> {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
     if (!f) return;
-    await run(async () => repo.importAll(JSON.parse(await f.text())), (n) => t('toast.imported', { n: String(n) }));
+    await run(async () => repo.importAll(JSON.parse(await f.text())), (r) => {
+      const x = r as repo.ImportResult;
+      return x.added ? t('toast.imported', { p: x.places, v: x.visits, tr: x.trips, tk: x.treks, m: x.merged }) : t('toast.importNothing');
+    });
     fileInput.value = '';
   }
 
@@ -157,6 +161,13 @@
     <h2>{t('settings.import')}</h2>
     <p class="muted small">{t('settings.importCsvHelp')}</p>
     <CsvImport />
+    <h3>{t('photos.title')}</h3>
+    <p class="muted small">{t('photos.help')}</p>
+    <HistoryImport kind="photos" />
+    <h3>{t('takeout.title')}</h3>
+    <p class="muted small">{t('takeout.help')}</p>
+    <HistoryImport kind="takeout" />
+    <h3>{t('merge.title')}</h3>
     <p class="muted small">{t('settings.importHelp')}</p>
     <input bind:this={fileInput} type="file" accept=".json,application/json" onchange={importFile} aria-label={t('settings.import')} />
   </section>

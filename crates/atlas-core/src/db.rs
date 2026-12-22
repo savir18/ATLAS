@@ -14,11 +14,14 @@ pub struct Migration {
     pub sql: &'static str,
 }
 
-pub const MIGRATIONS: &[Migration] = &[Migration {
-    version: 1,
-    name: "0001_init",
-    sql: include_str!("../../../migrations/0001_init.sql"),
-}];
+pub const MIGRATIONS: &[Migration] = &[
+    Migration { version: 1, name: "0001_init", sql: include_str!("../../../migrations/0001_init.sql") },
+    Migration {
+        version: 2,
+        name: "0002_planning_photos_goals",
+        sql: include_str!("../../../migrations/0002_planning_photos_goals.sql"),
+    },
+];
 
 #[derive(Debug)]
 pub struct DbError(pub String);
@@ -299,7 +302,7 @@ mod tests {
     fn fresh_database_migrates() {
         let d = tmp();
         let db = Db::open(&d.path().join("a.sqlite"), None, &d.path().join("b")).unwrap();
-        assert_eq!(db.info.schema_version, 1);
+        assert_eq!(db.info.schema_version, MIGRATIONS.last().unwrap().version);
         assert!(db.info.backup_written.is_none());
         let rows = db.select("SELECT count(*) AS n FROM places", &[]).unwrap();
         assert_eq!(rows[0]["n"], json!(0));
@@ -321,6 +324,31 @@ mod tests {
         assert_eq!(db.info.schema_version, 2);
         let t = db.select("SELECT name FROM sqlite_master WHERE name='y'", &[]).unwrap();
         assert!(t.is_empty(), "failed migration must leave nothing behind");
+    }
+
+    #[test]
+    fn version_one_data_survives_the_real_upgrade() {
+        let d = tmp();
+        let p = d.path().join("a.sqlite");
+        let b = d.path().join("backups");
+        let v1 = Db::open_with(&p, None, &b, &[MIGRATIONS[0].clone_static()]).unwrap();
+        for i in 0..500 {
+            v1.execute(
+                "INSERT INTO places(id,type,name,lat,lon,created_at,updated_at) VALUES (?1,'town',?2,1.5,2.5,'t','t')",
+                &[json!(format!("p{i}")), json!(format!("Town {i} – Ñandú"))],
+            )
+            .unwrap();
+        }
+        let before = v1.select("SELECT id,name,lat,lon FROM places ORDER BY id", &[]).unwrap();
+        drop(v1);
+        let db = Db::open(&p, None, &b).unwrap();
+        assert_eq!(db.info.schema_version, 2);
+        assert_eq!(db.select("SELECT id,name,lat,lon FROM places ORDER BY id", &[]).unwrap(), before);
+        assert_eq!(std::fs::read_dir(&b).unwrap().count(), 1, "a backup is written before upgrading");
+        assert!(db.select("PRAGMA foreign_key_check", &[]).unwrap().is_empty());
+        assert!(db
+            .execute("INSERT INTO trip_items(id,trip_id,category,name,created_at,updated_at) VALUES ('i','nope','c','n','t','t')", &[])
+            .is_err());
     }
 
     #[test]

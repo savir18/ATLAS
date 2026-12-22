@@ -12,6 +12,7 @@ import type { Admin1Ref, CountryRef, OverrideRow, OverrideState, PlaceRow, Place
 import { bridge, type SqlValue, type Stmt } from './bridge';
 import { emitChange, type Table } from './events';
 import { parseFactsRow, type CountryFacts } from '../core/facts';
+import { planMerge, TABLES, type AnyRow, type Bundle } from '../core/merge';
 
 // ---------- reference data ----------
 
@@ -260,7 +261,7 @@ export interface NewPlace {
   notes?: string | null;
 }
 
-function placeInsert(id: string, p: NewPlace, located: string | null): Stmt {
+export function placeInsert(id: string, p: NewPlace, located: string | null): Stmt {
   const now = nowIso();
   return {
     sql: `INSERT INTO places(id, type, name, lat, lon, ref_kind, ref_id, country_iso2, admin1_code, located_with,
@@ -342,16 +343,18 @@ export async function deletePlace(id: string): Promise<void> {
     [
       { sql: 'UPDATE places SET deleted_at = ?2 WHERE id = ?1 AND deleted_at IS NULL', params: [id, stamp] },
       { sql: 'UPDATE visits SET deleted_at = ?2 WHERE place_id = ?1 AND deleted_at IS NULL', params: [id, stamp] },
+      { sql: 'UPDATE treks SET deleted_at = ?2 WHERE place_id = ?1 AND deleted_at IS NULL', params: [id, stamp] },
     ],
-    ['places', 'visits'],
+    ['places', 'visits', 'treks'],
   );
   pushUndo({
     label: 'undo.deletePlace',
     stmts: [
       { sql: 'UPDATE places SET deleted_at = NULL WHERE id = ?1 AND deleted_at = ?2', params: [id, stamp] },
       { sql: 'UPDATE visits SET deleted_at = NULL WHERE place_id = ?1 AND deleted_at = ?2', params: [id, stamp] },
+      { sql: 'UPDATE treks SET deleted_at = NULL WHERE place_id = ?1 AND deleted_at = ?2', params: [id, stamp] },
     ],
-    tables: ['places', 'visits'],
+    tables: ['places', 'visits', 'treks'],
   });
 }
 
@@ -362,22 +365,47 @@ export async function restorePlace(id: string): Promise<void> {
     [
       { sql: 'UPDATE places SET deleted_at = NULL WHERE id = ?1', params: [id] },
       { sql: 'UPDATE visits SET deleted_at = NULL WHERE place_id = ?1 AND deleted_at = ?2', params: [id, p.deleted_at] },
+      { sql: 'UPDATE treks SET deleted_at = NULL WHERE place_id = ?1', params: [id] },
     ],
-    ['places', 'visits'],
+    ['places', 'visits', 'treks'],
   );
 }
 
+/** Permanently removes everything in the trash, children before parents. */
 export async function purgeTrash(): Promise<void> {
-  await write(
-    [
-      { sql: 'DELETE FROM visit_companions WHERE visit_id IN (SELECT id FROM visits WHERE deleted_at IS NOT NULL OR place_id IN (SELECT id FROM places WHERE deleted_at IS NOT NULL))' },
-      { sql: 'DELETE FROM visit_tags WHERE visit_id IN (SELECT id FROM visits WHERE deleted_at IS NOT NULL OR place_id IN (SELECT id FROM places WHERE deleted_at IS NOT NULL))' },
-      { sql: 'DELETE FROM visits WHERE deleted_at IS NOT NULL OR place_id IN (SELECT id FROM places WHERE deleted_at IS NOT NULL)' },
-      { sql: 'DELETE FROM place_tags WHERE place_id IN (SELECT id FROM places WHERE deleted_at IS NOT NULL)' },
-      { sql: "DELETE FROM places WHERE deleted_at IS NOT NULL AND id NOT IN (SELECT place_id FROM trip_stops) AND id NOT IN (SELECT place_id FROM treks)" },
-    ],
-    ['places', 'visits'],
-  );
+  const gone = (x: string) => `SELECT id FROM ${x} WHERE deleted_at IS NOT NULL`;
+  // Places still used by a live trip or trek stay in the trash.
+  const places = `SELECT id FROM places WHERE deleted_at IS NOT NULL
+    AND id NOT IN (SELECT place_id FROM trip_stops WHERE deleted_at IS NULL AND trip_id NOT IN (${gone('trips')}))
+    AND id NOT IN (SELECT place_id FROM treks WHERE deleted_at IS NULL)`;
+  const visits = `SELECT id FROM visits WHERE deleted_at IS NOT NULL OR place_id IN (${places})`;
+  const treks = `SELECT id FROM treks WHERE deleted_at IS NOT NULL OR place_id IN (${places})`;
+  const stops = `SELECT id FROM trip_stops WHERE deleted_at IS NOT NULL OR trip_id IN (${gone('trips')}) OR place_id IN (${places})`;
+  const sql = [
+    `DELETE FROM photos WHERE deleted_at IS NOT NULL OR place_id IN (${places})`,
+    `UPDATE photos SET visit_id = NULL WHERE visit_id IN (${visits})`,
+    `DELETE FROM peak_ascents WHERE deleted_at IS NOT NULL`,
+    `UPDATE peak_ascents SET visit_id = NULL WHERE visit_id IN (${visits})`,
+    `UPDATE peak_ascents SET trek_id = NULL WHERE trek_id IN (${treks})`,
+    `DELETE FROM visit_companions WHERE visit_id IN (${visits})`,
+    `DELETE FROM visit_tags WHERE visit_id IN (${visits})`,
+    `DELETE FROM visits WHERE id IN (${visits})`,
+    `DELETE FROM trek_files WHERE trek_id IN (${treks})`,
+    `DELETE FROM trek_companions WHERE trek_id IN (${treks})`,
+    `DELETE FROM trek_stops WHERE deleted_at IS NOT NULL OR trek_id IN (${treks})`,
+    `DELETE FROM treks WHERE id IN (${treks})`,
+    `DELETE FROM trip_legs WHERE deleted_at IS NOT NULL OR trip_id IN (${gone('trips')}) OR from_stop_id IN (${stops}) OR to_stop_id IN (${stops})`,
+    `DELETE FROM trip_stops WHERE id IN (${stops})`,
+    ...['trip_items', 'trip_expenses'].map((x) => `DELETE FROM ${x} WHERE deleted_at IS NOT NULL OR trip_id IN (${gone('trips')})`),
+    `DELETE FROM trip_budgets WHERE trip_id IN (${gone('trips')})`,
+    `UPDATE visits SET trip_id = NULL WHERE trip_id IN (${gone('trips')})`,
+    `DELETE FROM trips WHERE deleted_at IS NOT NULL`,
+    `DELETE FROM place_tags WHERE place_id IN (${places})`,
+    `DELETE FROM places WHERE id IN (${places})`,
+  ];
+  await write(sql.map((q) => ({ sql: q })), ['places', 'visits', 'trips', 'treks', 'peaks', 'photos']);
+  // The undo history may point at rows that no longer exist.
+  undoStack.length = 0;
 }
 
 // ---------- visits ----------
@@ -465,29 +493,67 @@ export async function setOverride(level: 'country' | 'admin1', code: string, sta
 // ---------- import / export ----------
 
 export const EXPORT_FORMAT = 'atlas-export';
-export const EXPORT_VERSION = 1;
+export const EXPORT_VERSION = 2;
+/** Settings that belong to one computer, or that must never leave it. */
+const LOCAL_SETTINGS = new Set(['camera', 'backup']);
 
-export async function exportAll(): Promise<Record<string, unknown>> {
-  const tables = ['places', 'visits', 'region_overrides', 'companions', 'visit_companions', 'place_tags', 'visit_tags', 'trips', 'trip_stops', 'trip_legs', 'settings'];
-  const out: Record<string, unknown> = { format: EXPORT_FORMAT, version: EXPORT_VERSION, exported_at: nowIso() };
-  for (const t of tables) out[t] = await bridge.select(`SELECT * FROM ${t}`);
+async function loadBundle(): Promise<Bundle> {
+  const out: Bundle = {};
+  for (const x of TABLES) out[x] = await bridge.select(`SELECT * FROM ${x}`);
   return out;
 }
 
-/** Imports a full JSON export, keeping existing rows with the same id. */
-export async function importAll(data: Record<string, unknown>): Promise<number> {
-  if (data.format !== EXPORT_FORMAT) throw new Error('not an Atlas export file');
-  const order = ['companions', 'places', 'trips', 'visits', 'visit_companions', 'place_tags', 'visit_tags', 'trip_stops', 'trip_legs', 'region_overrides'];
+/** Everything the user has entered, including original GPX files. The backup passphrase is never included. */
+export async function exportAll(): Promise<Record<string, unknown>> {
+  const out: Record<string, unknown> = { format: EXPORT_FORMAT, version: EXPORT_VERSION, exported_at: nowIso(), ...(await loadBundle()) };
+  const files = await bridge.select<{ trek_id: string; original_name: string | null; sha256: string | null }>('SELECT trek_id, original_name, sha256 FROM trek_files');
+  out.trek_files = await Promise.all(files.map(async (f) => ({ ...f, gpx: await bridge.readTrekFile(f.trek_id) })));
+  out.settings = (await bridge.select<{ key: string; value: string }>('SELECT * FROM settings')).filter((r) => !LOCAL_SETTINGS.has(r.key));
+  return out;
+}
+
+export interface ImportResult {
+  added: number;
+  merged: number;
+  dropped: number;
+  places: number;
+  visits: number;
+  trips: number;
+  treks: number;
+}
+
+/**
+ * Imports an export file on top of the current data. Equivalent places, visits, trips and
+ * companions are linked rather than duplicated, so a friend's file can be merged in too.
+ */
+export async function importAll(data: Record<string, unknown>): Promise<ImportResult> {
+  if (!data || data.format !== EXPORT_FORMAT) throw new Error('not an Atlas export file');
+  if (Number(data.version) > EXPORT_VERSION) throw new Error(`this file was made by a newer version of Atlas (format ${data.version})`);
+  const existing = await loadBundle();
+  const fresh = !existing.places!.length && !existing.trips!.length;
+  const incoming: Bundle = {};
+  for (const x of TABLES) if (Array.isArray(data[x])) incoming[x] = data[x] as AnyRow[];
+  const plan = planMerge(existing, incoming);
   const stmts: Stmt[] = [];
-  for (const t of order) {
-    const rows = (data[t] as Record<string, SqlValue>[] | undefined) ?? [];
+  for (const x of TABLES) {
+    const rows = plan.rows[x] ?? [];
+    if (!rows.length) continue;
+    const known = new Set((await bridge.select<{ name: string }>('SELECT name FROM pragma_table_info(?1)', [x])).map((c) => c.name));
     for (const r of rows) {
-      const cols = Object.keys(r).filter((c) => /^[a-z0-9_]+$/.test(c));
-      stmts.push({ sql: `INSERT OR IGNORE INTO ${t}(${cols.join(',')}) VALUES (${cols.map((_, i) => `?${i + 1}`).join(',')})`, params: cols.map((c) => r[c]) });
+      const cols = Object.keys(r).filter((c) => known.has(c));
+      stmts.push({ sql: `INSERT OR IGNORE INTO ${x}(${cols.join(',')}) VALUES (${cols.map((_, i) => `?${i + 1}`).join(',')})`, params: cols.map((c) => r[c] as SqlValue) });
     }
   }
-  await write(stmts, ['places', 'visits', 'region_overrides', 'trips']);
-  return stmts.length;
+  if (fresh && Array.isArray(data.settings))
+    for (const r of data.settings as { key: string; value: string }[])
+      if (!LOCAL_SETTINGS.has(r.key)) stmts.push({ sql: 'INSERT OR IGNORE INTO settings(key, value) VALUES (?1, ?2)', params: [r.key, r.value] });
+  if (stmts.length) await bridge.batch(stmts);
+  const newTreks = new Set((plan.rows.treks ?? []).map((r) => r.id));
+  for (const f of (data.trek_files as { trek_id: string; original_name: string | null; sha256: string | null; gpx: string | null }[] | undefined) ?? [])
+    if (newTreks.has(f.trek_id) && f.gpx) await bridge.saveTrekFile(f.trek_id, f.original_name ?? 'track.gpx', f.sha256 ?? '', f.gpx);
+  emitChange(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks', 'photos', 'goals']);
+  const count = (x: string) => plan.rows[x]?.length ?? 0;
+  return { added: stmts.length, merged: plan.merged, dropped: plan.dropped, places: count('places'), visits: count('visits'), trips: count('trips'), treks: count('treks') };
 }
 
 // ---------- CSV import ----------

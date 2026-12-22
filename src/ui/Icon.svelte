@@ -33,6 +33,8 @@
     next: 'M6 6l9 6-9 6V6Zm12 0v12',
     clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 3',
     down: 'm6 9 6 6 6-6',
+    bulb: 'M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z',
+    image: 'M4 5h16v14H4V5Zm0 11 5-5 4 4 2-2 5 5M15.5 9.5h.01',
     plane: 'M10 14 3 12l1-2 7 1 4-6h2l-2 7 5 2v2l-6-1-3 5H9l1-6Z',
   };
   let { name, size = 18, title = '' }: { name: string; size?: number; title?: string } = $props();

@@ -17,6 +17,8 @@ export interface PlaceRow {
   wishlist_added_at: string | null;
   priority: 'low' | 'med' | 'high' | null;
   notes: string | null;
+  /** Month numbers the user marked as best, e.g. "4,5". */
+  best_months?: string | null;
   created_at: string;
   updated_at: string;
   deleted_at: string | null;

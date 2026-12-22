@@ -24,7 +24,20 @@
 
   onMount(() => {
     if (store.replay.t < timeline.start || store.replay.t > timeline.end) store.replay.t = timeline.start;
-    return () => stop();
+    return () => {
+      stop();
+      store.replay.autoplay = false;
+      store.stopRecording?.();
+    };
+  });
+  // The studio starts playback once the recorder is running.
+  $effect(() => {
+    if (!store.replay.autoplay) return;
+    store.replay.autoplay = false;
+    store.replay.t = timeline.start;
+    // Aim for a clip of about 30 seconds whatever the span.
+    store.replay.speed = Math.max(30, (timeline.end - timeline.start) / DAY / 30);
+    play();
   });
 
   function tick(now: number): void {
@@ -34,6 +47,7 @@
     if (next >= timeline.end) {
       store.replay.t = timeline.end;
       stop();
+      if (store.recording) setTimeout(() => store.stopRecording?.(), 1500);
       return;
     }
     store.replay.t = next;
@@ -88,6 +102,7 @@
       <button class="primary round" onclick={play} aria-label={t('replay.play')} data-testid="replay-play"><Icon name="play" /></button>
     {/if}
     <button class="icon-btn" onclick={stepForward} aria-label={t('replay.forward')}><Icon name="next" /></button>
+    {#if store.recording}<span class="rec" role="status">{t('video.recording')}</span>{/if}
     <span class="date">{label(store.replay.t)}</span>
     <input class="scrub" type="range" min={timeline.start} max={timeline.end} step={DAY} value={store.replay.t} oninput={(e) => { stop(); store.replay.t = Number(e.currentTarget.value); }} aria-label={t('replay.scrub')} />
     <select value={store.replay.speed} onchange={(e) => (store.replay.speed = Number(e.currentTarget.value))} aria-label={t('replay.speed')}>

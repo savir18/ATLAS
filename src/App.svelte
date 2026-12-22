@@ -26,6 +26,8 @@
   import { baggedSet } from './core/peaks';
   import TerrainControls from './features/TerrainControls.svelte';
   import AchievementsPanel from './features/AchievementsPanel.svelte';
+  import InsightsPanel from './features/InsightsPanel.svelte';
+  import StudioPanel from './features/StudioPanel.svelte';
   import type { ProcessedTrack } from './core/gpx/gpx';
   import ReplayBar from './features/ReplayBar.svelte';
   import { buildTimeline, frameAt } from './core/replay';
@@ -63,7 +65,9 @@
     { id: 'timeline', icon: 'clock', label: 'nav.timeline', key: '' },
     { id: 'countries', icon: 'globe', label: 'nav.countries', key: '' },
     { id: 'stats', icon: 'stats', label: 'nav.stats', key: '' },
+    { id: 'insights', icon: 'bulb', label: 'nav.insights', key: '' },
     { id: 'achievements', icon: 'trophy', label: 'nav.achievements', key: '' },
+    { id: 'studio', icon: 'image', label: 'nav.studio', key: '' },
     { id: 'trash', icon: 'trash', label: 'nav.trash', key: '' },
     { id: 'settings', icon: 'settings', label: 'nav.settings', key: '' },
     { id: 'about', icon: 'info', label: 'nav.about', key: '' },
@@ -414,6 +418,8 @@
       {:else if store.screen === 'timeline'}<TimelinePanel onOpen={openFromPanel} onPlay={startReplay} />
       {:else if store.screen === 'countries'}<CountriesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'stats'}<StatsPanel onOpen={openFromPanel} />
+      {:else if store.screen === 'insights'}<InsightsPanel onOpen={openFromPanel} />
+      {:else if store.screen === 'studio'}<StudioPanel canvas={() => ctl?.canvas() ?? null} onReplay={startReplay} />
       {:else if store.screen === 'achievements'}<AchievementsPanel />
       {:else if store.screen === 'settings'}<SettingsPanel />
       {:else if store.screen === 'about'}<AboutPanel />

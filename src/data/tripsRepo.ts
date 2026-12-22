@@ -42,6 +42,10 @@ export async function deleteTrip(id: string): Promise<void> {
   pushUndo({ label: 'undo.deleteTrip', stmts: [{ sql: 'UPDATE trips SET deleted_at = NULL WHERE id = ?1', params: [id] }], tables: ['trips'] });
 }
 
+export async function restoreTrip(id: string): Promise<void> {
+  await write([{ sql: 'UPDATE trips SET deleted_at = NULL WHERE id = ?1', params: [id] }]);
+}
+
 export async function addStops(tripId: string, placeIds: string[]): Promise<void> {
   const [{ n }] = await bridge.select<{ n: number }>('SELECT COALESCE(MAX(position), -1) + 1 AS n FROM trip_stops WHERE trip_id = ?1 AND deleted_at IS NULL', [tripId]);
   const now = nowIso();

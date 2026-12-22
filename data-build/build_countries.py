@@ -24,7 +24,7 @@ NM = os.path.join(ROOT, "node_modules")
 
 # Independent second source for driving side: countries and territories that drive on the left.
 LEFT = set("""AG AI AU BB BD BM BN BS BT BW CK CY DM FJ FK GB GD GG GY HK IE IM IN ID JE JM JP KE KI KN KY LC LK
-LS MO MS MT MU MV MW MY MZ NA NP NR NU NZ PG PK PN SB SC SG SH SR SZ TC TH TL TO TT TV TZ UG VC VG VI WS ZA ZM ZW""".split())
+GS LS MO MS MT MU MV MW MY MZ NA NF NP NR NU NZ PG PK PN SB SC SG SH SR SZ TC TH TL TO TT TV TZ UG VC VG VI WS ZA ZM ZW""".split())
 
 SPARQL = """
 SELECT ?iso ?calling ?tld ?driveLabel ?plugLabel ?volt ?freq WHERE {

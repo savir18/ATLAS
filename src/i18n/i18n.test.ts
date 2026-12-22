@@ -2,6 +2,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from './en.json';
+import { GOAL_METRICS } from '../core/insights';
+import { POSTER_SIZE } from '../core/poster';
+import { EXPENSE_CATEGORIES, PACK_TEMPLATES, packingItems } from '../core/tripTools';
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((f: string) => {
@@ -42,11 +45,25 @@ describe('i18n', () => {
     }
     expect(found).toEqual([]);
   });
+  it('dynamic key families for planning, insights and studio are complete', () => {
+    for (const k of PACK_TEMPLATES) {
+      expect(dict[`pack.tpl.${k}`]).toBeTruthy();
+      for (const x of packingItems(k, 5)) {
+        expect(dict[`pack.item.${x.key}`], x.key).toBeTruthy();
+        expect(dict[`pack.cat.${x.category}`], x.category).toBeTruthy();
+      }
+    }
+    for (const c of EXPENSE_CATEGORIES) expect(dict[`expense.${c}`]).toBeTruthy();
+    for (const g of GOAL_METRICS) expect(dict[`goal.${g}`]).toBeTruthy();
+    for (const f of Object.keys(POSTER_SIZE)) expect(dict[`poster.format.${f}`]).toBeTruthy();
+    for (const k of ['regions', 'routes', 'pins', 'wishlist', 'stats']) expect(dict[`poster.show.${k}`]).toBeTruthy();
+    for (const k of ['photos', 'takeout']) expect(dict[`${k}.choose`]).toBeTruthy();
+  });
   it('dynamic key families are complete', () => {
     for (const p of ['day', 'month', 'year', 'unknown']) expect(dict[`precision.${p}`]).toBeTruthy();
     for (const s of ['none', 'visited', 'partial', 'wishlist', 'planned']) expect(dict[`status.${s}`]).toBeTruthy();
     for (const ty of ['country', 'region', 'district', 'town', 'trek', 'peak', 'custom']) expect(dict[`type.${ty}`]).toBeTruthy();
-    for (const s of ['map', 'places', 'trips', 'treks', 'peaks', 'timeline', 'countries', 'stats', 'achievements', 'trash', 'settings', 'about']) expect(dict[`nav.${s}`]).toBeTruthy();
+    for (const s of ['map', 'places', 'trips', 'treks', 'peaks', 'timeline', 'countries', 'stats', 'achievements', 'insights', 'studio', 'trash', 'settings', 'about']) expect(dict[`nav.${s}`]).toBeTruthy();
     for (const k of ['all', 'unlocked', 'locked']) expect(dict[`badges.tab.${k}`]).toBeTruthy();
     for (const m of ['explore', 'status', 'scratch', 'heatmap']) expect(dict[`mode.${m}`]).toBeTruthy();
     for (const m of ['flight', 'train', 'road', 'bus', 'ferry', 'trek', 'other']) expect(dict[`legMode.${m}`]).toBeTruthy();

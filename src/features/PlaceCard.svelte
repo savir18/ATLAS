@@ -7,6 +7,10 @@
   import { t, tn } from '../i18n';
   import Icon from '../ui/Icon.svelte';
   import VisitEditor from './VisitEditor.svelte';
+  import PhotoStrip from './PhotoStrip.svelte';
+  import { formatOffset, utcOffsetMinutes } from '../core/facts';
+  import { parseMonths } from '../core/insights';
+  import * as plan from '../data/planRepo';
   import * as tripsRepo from '../data/tripsRepo';
 
   let { id, onFly }: { id: string; onFly: () => void } = $props();
@@ -55,6 +59,23 @@
   async function saveNotes(): Promise<void> {
     if ((place?.notes ?? '') !== notes) await repo.updatePlace(id, { notes: notes.trim() || null });
   }
+
+  const months = $derived(parseMonths(place?.best_months));
+  function toggleMonth(m: number): void {
+    void plan.setBestMonths(id, months.includes(m) ? months.filter((x) => x !== m) : [...months, m].sort((a, b) => a - b));
+  }
+  const monthName = (i: number, style: 'narrow' | 'long') => new Date(Date.UTC(2024, i - 1, 1)).toLocaleDateString(undefined, { month: style, timeZone: 'UTC' });
+
+  let zone = $state<string | null>(null);
+  let clock = $state(new Date());
+  $effect(() => {
+    const p = place;
+    if (!p) return;
+    void plan.timezoneOf(p).then((z) => (zone = z));
+    const timer = setInterval(() => (clock = new Date()), 30_000);
+    return () => clearInterval(timer);
+  });
+  const localTime = $derived(zone ? clock.toLocaleTimeString(undefined, { timeZone: zone, hour: '2-digit', minute: '2-digit', weekday: 'short' }) : '');
 
   const inTrips = $derived(store.liveTrips.filter((x) => (store.stopsByTrip.get(x.id) ?? []).some((s) => s.place_id === id)));
 
@@ -149,11 +170,17 @@
       {/each}
     </ul>
 
+    <fieldset class="months"><legend>{t('season.title')}</legend>
+      {#each Array.from({ length: 12 }, (_, i) => i + 1) as m}<button type="button" aria-pressed={months.includes(m)} class:on={months.includes(m)} onclick={() => toggleMonth(m)} aria-label={monthName(m, 'long')} title={monthName(m, 'long')}>{monthName(m, 'narrow')}</button>{/each}
+    </fieldset>
+
+    <PhotoStrip placeId={id} />
+
     <h3>{t('place.notes')}</h3>
     <textarea rows="3" bind:value={notes} onblur={saveNotes} aria-label={t('place.notes')}></textarea>
 
     {#if place.lat != null && place.lon != null}
-      <p class="muted small">{formatCoord(place.lat, place.lon)}</p>
+      <p class="muted small">{formatCoord(place.lat, place.lon)}{#if zone} · {t('place.localTime', { t: localTime, o: formatOffset(utcOffsetMinutes(zone, clock) ?? 0) })}{/if}</p>
     {/if}
     <div class="actions wrap subtle">
       {#if place.type === 'custom' || place.type === 'town'}

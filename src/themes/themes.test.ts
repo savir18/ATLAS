@@ -5,10 +5,13 @@ import { resolveTheme, THEMES } from './index';
 describe('themes', () => {
   for (const [name, th] of Object.entries(THEMES)) {
     it(`${name}: text tokens meet WCAG AA contrast`, () => {
-      expect(contrast(th.ui.text, th.ui.bg)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(th.ui.text, th.ui.panel)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(th.ui.muted, th.ui.panel)).toBeGreaterThanOrEqual(3);
-      expect(contrast(th.ui.accentText, th.ui.accent)).toBeGreaterThanOrEqual(3);
+      for (const surface of [th.ui.bg, th.ui.panel, th.ui.panelAlt]) {
+        expect(contrast(th.ui.text, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(th.ui.muted, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(th.ui.accent, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(th.ui.danger, surface)).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(th.ui.accentText, th.ui.accent)).toBeGreaterThanOrEqual(4.5);
       expect(contrast(th.map.label, th.map.labelHalo)).toBeGreaterThanOrEqual(4.5);
     });
     it(`${name}: wishlist, partial and visited stay distinguishable`, () => {

@@ -18,8 +18,9 @@ fn main() {
     let dist = root.join("dist");
     let port: u16 = std::env::var("PORT").ok().and_then(|p| p.parse().ok()).unwrap_or(8787);
 
+    let demo = std::env::var("ATLAS_DEMO").is_ok();
     let db = Db::open(
-        &data_dir.join("atlas.sqlite"),
+        &data_dir.join(if demo { "demo.sqlite" } else { "atlas.sqlite" }),
         Some(&assets_dir.join("reference.sqlite")),
         &data_dir.join("backups"),
     )
@@ -59,7 +60,22 @@ fn main() {
                     assets.reload_dem();
                     Value::Null
                 }),
-                "app_info" => Ok(json!({ "db": db.info, "assets": assets.root(), "version": env!("CARGO_PKG_VERSION"), "dev": true })),
+                "backup_database" => {
+                    let target = v["path"].as_str().map(PathBuf::from).unwrap_or_else(|| data_dir.join("backups").join("manual.sqlite"));
+                    atlas_core::backup::backup(&db, &target, v["pass"].as_str()).map(|p| json!(p)).map_err(|e| e.0)
+                }
+                "backup_rolling" => atlas_core::backup::rolling(&db, &data_dir.join("backups").join("auto"), v["keep"].as_u64().unwrap_or(10) as usize, v["pass"].as_str())
+                    .map(|p| json!(p))
+                    .map_err(|e| e.0),
+                "backup_last" => Ok(json!(atlas_core::backup::last_auto(&data_dir.join("backups").join("auto")))),
+                "restore_backup" => {
+                    let scratch = data_dir.join("backups");
+                    atlas_core::backup::prepare_restore(std::path::Path::new(v["path"].as_str().unwrap_or("")), v["pass"].as_str(), &scratch)
+                        .and_then(|plain| db.restore_from(&plain))
+                        .map(|_| Value::Null)
+                        .map_err(|e| e.0)
+                }
+                "app_info" => Ok(json!({ "demo": demo, "db": db.info, "assets": assets.root(), "version": env!("CARGO_PKG_VERSION"), "dev": true })),
                 _ => Err("unknown command".into()),
             };
             let (status, body) = match result {

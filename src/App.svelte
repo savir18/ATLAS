@@ -406,7 +406,7 @@
   </nav>
 
   {#if store.screen !== 'map' && !store.poster}
-    <section class="panel" aria-label={t(`nav.${store.screen}`)}>
+    <section class="panel" aria-label={t(`nav.${store.screen}`)} tabindex="0">
       {#if store.screen === 'places'}<PlacesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'trips'}<TripsPanel onOpen={openFromPanel} onFit={fitTrip} />
       {:else if store.screen === 'treks'}<TreksPanel onOpen={openFromPanel} onFit={(bb) => ctl?.fitBounds(bb, 13)} onDetectPeaks={detectPeaks} />
@@ -432,6 +432,9 @@
     {#if store.replay.active && timeline}
       <ReplayBar {timeline} />
     {/if}
+    {#if store.demo}
+      <div class="demo-banner" role="status">{t('demo.banner')} <button class="link" onclick={() => store.setDemo(false)}>{t('demo.leave')}</button></div>
+    {/if}
     {#if store.movingPlaceId}
       <div class="banner" role="status">{t('move.hint')} <button class="link" onclick={() => (store.movingPlaceId = null)}>{t('common.cancel')}</button></div>
     {/if}
@@ -444,7 +447,7 @@
     <button class="poster-exit" onclick={() => (store.poster = false)}>{t('poster.exit')}</button>
   {/if}
   {#if store.selection && !store.poster}
-    <aside class="card" aria-label={t('card.label')}>
+    <aside class="card" aria-label={t('card.label')} tabindex="0">
       <button class="icon-btn close" onclick={() => (store.selection = null)} aria-label={t('common.close')}><Icon name="close" /></button>
       {#key store.selection}
         {#if store.selection.kind === 'place'}<PlaceCard id={store.selection.id} onFly={() => store.selection && flyToSelection(store.selection)} />

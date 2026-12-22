@@ -115,7 +115,7 @@ legend { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; c
 .visits li { display: flex; justify-content: space-between; gap: 8px; padding: 9px 0; border-bottom: 1px solid var(--border); }
 .visits p { margin: 4px 0 0; white-space: pre-wrap; }
 .row-actions { display: flex; align-items: flex-start; }
-.stars { color: var(--map-wishlist); margin-left: 6px; letter-spacing: 1px; }
+.stars { color: var(--accent); margin-left: 6px; letter-spacing: 1px; }
 .visit-editor { background: var(--panelAlt); padding: 12px; border-radius: var(--radius); margin-bottom: 8px; }
 .rating { display: flex; gap: 2px; margin: 8px 0 2px; }
 .rating button { border: 0; background: none; font-size: 1.35rem; padding: 0 2px; color: var(--border); }
@@ -193,7 +193,7 @@ form.inline { display: flex; gap: 6px; margin: 4px 0; }
 .kpi .num small { font-size: 0.95rem; color: var(--muted); font-weight: 500; }
 .kpi.small .num { font-size: 1.35rem; }
 .kpi .lbl { color: var(--muted); font-size: 0.84rem; display: flex; gap: 5px; align-items: center; }
-.kpi .pct { position: absolute; top: 10px; right: 12px; font-weight: 700; color: var(--map-visited); }
+.kpi .pct { position: absolute; top: 10px; right: 12px; font-weight: 700; color: var(--accent); }
 .info { width: 17px; height: 17px; padding: 0; justify-content: center; border-radius: 50%; font-size: 0.7rem; font-weight: 700; font-style: italic; color: var(--muted); }
 .method { background: var(--panelAlt); border-left: 3px solid var(--accent); padding: 8px 10px; border-radius: 6px; font-size: 0.86rem; }
 .continents { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -323,9 +323,22 @@ label.button.primary { background: var(--accent); color: var(--accentText); bord
 .badge.tier-bronze .medal { background: linear-gradient(135deg, #c98a4b, #8c5523); }
 .badge.tier-silver .medal { background: linear-gradient(135deg, #c9ced4, #7d858e); }
 .badge.tier-gold .medal { background: linear-gradient(135deg, #f2c94c, #b8860b); }
-.badge.locked { opacity: 0.72; }
+.badge.locked { background: transparent; border: 1px dashed var(--border); }
 .badge.locked .medal { background: var(--border); color: var(--muted); }
-.badge .when { color: var(--map-visited); font-weight: 600; }
+.badge .when { color: var(--accent); font-weight: 600; }
 .mini-bar.wide { width: 100%; margin: 6px 0 2px; }
 .rail { gap: 0; }
 .rail-btn { padding: 6px 2px; }
+
+/* CSV import */
+.map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.map-grid label { margin: 3px 0; }
+.map-grid select { padding: 3px 6px; font-size: 0.82rem; }
+.preview-table { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+.preview-table table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.preview-table th, .preview-table td { padding: 3px 6px; border-bottom: 1px solid var(--border); text-align: left; }
+.preview-table tr.err td { color: var(--danger); }
+.preview-table tr.dup td { color: var(--muted); }
+
+.demo-banner { position: absolute; bottom: 64px; left: 50%; transform: translateX(-50%); z-index: 3; background: var(--map-wishlist); color: #2a1d00; border-radius: 9px; padding: 6px 12px; font-size: 0.86rem; box-shadow: var(--shadow); }
+.demo-banner .link { color: #2a1d00; font-weight: 700; }

@@ -1,6 +1,20 @@
 # Changelog
 
-## 0.4.0 (in progress)
+## 1.0.0
+
+Phase 12: import, backup, accessibility, performance, docs. All 13 phases of the plan are in.
+
+- CSV import with automatic column matching, a preview of problems and duplicates, and one-step undo
+- Backups: automatic rolling copies on a schedule (default every 7 days, keep 10), optional
+  AES-256-GCM passphrase encryption, restore that validates the file and keeps your current data first
+- Sample-data demo in a separate database, from first-run setup or Settings
+- Accessibility: axe checks on all 11 screens, WCAG AA text contrast in every theme,
+  keyboard-reachable panels, labelled controls, reduced motion respected
+- Performance on 5,000 places and 30,000 visits: stats 89 ms, badges 191 ms, replay frame 0.1 ms
+- Export/import round trip tested end to end; no hard-coded UI text (tested)
+- User guide, architecture and data sources documents; installer size gate in CI
+
+## 0.4.0
 
 Phases 10 and 11: 3D terrain and achievements.
 

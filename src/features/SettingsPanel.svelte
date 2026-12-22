@@ -6,6 +6,7 @@
   import { store } from '../data/store.svelte';
   import { t } from '../i18n';
   import HomePicker from './HomePicker.svelte';
+  import CsvImport from './CsvImport.svelte';
 
   let busy = $state(false);
   let fileInput: HTMLInputElement;
@@ -26,8 +27,37 @@
   const exportGeo = () => run(() => saveText(`atlas-places-${stamp()}.geojson`, placesGeoJson(store.places, store.status.places, store.status.visitCount), 'application/geo+json'), (p) => t('toast.exported', { p: String(p) }));
   const exportPlacesCsv = () => run(() => saveText(`atlas-places-${stamp()}.csv`, placesCsv(store.places, store.status.places), 'text/csv'), (p) => t('toast.exported', { p: String(p) }));
   const exportVisitsCsv = () => run(() => saveText(`atlas-visits-${stamp()}.csv`, visitsCsv(store.visits, store.places), 'text/csv'), (p) => t('toast.exported', { p: String(p) }));
-  const backupNow = () => run(() => bridge.backup(), (p) => t('toast.backup', { p: String(p) }));
-  const backupTo = () => run(async () => { const p = await pickBackupPath(`atlas-${stamp()}.sqlite`); return p ? bridge.backup(p) : null; }, (p) => t('toast.backup', { p: String(p) }));
+  const pass = () => store.settings.backup.pass;
+  const backupNow = () => run(() => bridge.backupRolling(store.settings.backup.dir, store.settings.backup.keep, pass()), (p) => t('toast.backup', { p: String(p) }));
+  const backupTo = () => run(async () => { const p = await pickBackupPath(`atlas-${stamp()}.${pass() ? 'atlasbak' : 'sqlite'}`); return p ? bridge.backup(p, pass()) : null; }, (p) => t('toast.backup', { p: String(p) }));
+  function setBackup(patch: Partial<typeof store.settings.backup>): void {
+    void store.setSetting('backup', { ...$state.snapshot(store.settings.backup), ...patch });
+  }
+  async function chooseFolder(): Promise<void> {
+    const { open } = await import('@tauri-apps/plugin-dialog');
+    const dir = await open({ directory: true });
+    if (dir && !Array.isArray(dir)) setBackup({ dir: dir as string });
+  }
+  let restorePrompt = $state<string | null>(null);
+  let restorePass = $state('');
+  async function restore(): Promise<void> {
+    const { open } = await import('@tauri-apps/plugin-dialog');
+    const path = await open({ multiple: false, filters: [{ name: 'Atlas backup', extensions: ['sqlite', 'atlasbak'] }] });
+    if (path && !Array.isArray(path)) {
+      restorePrompt = path as string;
+      restorePass = '';
+    }
+  }
+  async function doRestore(): Promise<void> {
+    if (!restorePrompt) return;
+    const path = restorePrompt;
+    restorePrompt = null;
+    await run(async () => {
+      const safety = await bridge.restore(path, restorePass);
+      await store.reload(new Set(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks']));
+      return safety ?? '';
+    }, (p) => t('toast.restored', { p: String(p) }));
+  }
 
   async function importFile(e: Event): Promise<void> {
     const f = (e.currentTarget as HTMLInputElement).files?.[0];
@@ -87,7 +117,7 @@
   </section>
   <section>
     <h2>{t('stats.denominator')}</h2>
-    <select value={store.settings.denominator} onchange={(e) => store.setSetting('denominator', e.currentTarget.value as 'un193')}>
+    <select value={store.settings.denominator} onchange={(e) => store.setSetting('denominator', e.currentTarget.value as 'un193')} aria-label={t('stats.denominator')}>
       <option value="un193">{t('stats.den193')}</option>
       <option value="un195">{t('stats.den195')}</option>
       <option value="all">{t('stats.denAll', { n: store.ref.countries.length })}</option>
@@ -125,19 +155,38 @@
   </section>
   <section>
     <h2>{t('settings.import')}</h2>
+    <p class="muted small">{t('settings.importCsvHelp')}</p>
+    <CsvImport />
     <p class="muted small">{t('settings.importHelp')}</p>
     <input bind:this={fileInput} type="file" accept=".json,application/json" onchange={importFile} aria-label={t('settings.import')} />
   </section>
-  {#if bridge.isTauri}
-    <section>
-      <h2>{t('settings.backup')}</h2>
-      <p class="muted small">{t('settings.backupHelp')}</p>
-      <div class="actions wrap">
-        <button class="primary" disabled={busy} onclick={backupNow}>{t('settings.backupNow')}</button>
-        <button disabled={busy} onclick={backupTo}>{t('settings.backupTo')}</button>
+  <section>
+    <h2>{t('settings.backup')}</h2>
+    <p class="muted small">{t('settings.backupHelp')}</p>
+    <label class="check"><input type="checkbox" checked={store.settings.backup.auto} onchange={(e) => setBackup({ auto: e.currentTarget.checked })} /> {t('backup.auto', { d: store.settings.backup.everyDays, n: store.settings.backup.keep })}</label>
+    <div class="row2">
+      <label>{t('backup.every')}<input type="number" min="1" max="90" value={store.settings.backup.everyDays} onchange={(e) => setBackup({ everyDays: Math.max(1, Number(e.currentTarget.value)) })} /></label>
+      <label>{t('backup.keep')}<input type="number" min="1" max="100" value={store.settings.backup.keep} onchange={(e) => setBackup({ keep: Math.max(1, Number(e.currentTarget.value)) })} /></label>
+    </div>
+    {#if bridge.isTauri}
+      <label>{t('backup.folder')}
+        <span class="inline"><code class="path grow">{store.settings.backup.dir ?? t('backup.defaultFolder')}</code><button class="small-btn" onclick={chooseFolder}>{t('backup.change')}</button></span>
+      </label>
+    {/if}
+    <label>{t('backup.pass')}<input type="password" autocomplete="new-password" value={store.settings.backup.pass} onchange={(e) => setBackup({ pass: e.currentTarget.value })} placeholder={t('backup.passHint')} /></label>
+    <div class="actions wrap">
+      <button class="primary" disabled={busy} onclick={backupNow}>{t('settings.backupNow')}</button>
+      {#if bridge.isTauri}<button disabled={busy} onclick={backupTo}>{t('settings.backupTo')}</button>{/if}
+      {#if bridge.isTauri}<button disabled={busy} onclick={restore}>{t('backup.restore')}</button>{/if}
+    </div>
+    {#if restorePrompt}
+      <div class="preview">
+        <p>{t('backup.restoreConfirm')}</p>
+        <input type="password" bind:value={restorePass} placeholder={t('backup.restorePass')} aria-label={t('backup.restorePass')} />
+        <div class="actions"><button class="danger" onclick={doRestore}>{t('backup.restoreGo')}</button><button onclick={() => (restorePrompt = null)}>{t('common.cancel')}</button></div>
       </div>
-    </section>
-  {/if}
+    {/if}
+  </section>
   <section>
     <h2>{t('settings.data')}</h2>
     <p class="muted small">{t('settings.dataHelp')}</p>
@@ -146,5 +195,6 @@
   </section>
   <section>
     <button class="link" onclick={() => store.setSetting('onboarded', false)}>{t('settings.rerunSetup')}</button>
+    {#if bridge.isTauri}<p><button class="link" onclick={() => store.setDemo(!store.demo)}>{store.demo ? t('demo.leave') : t('demo.try')}</button></p>{/if}
   </section>
 </div>

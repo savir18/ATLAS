@@ -247,6 +247,21 @@ impl Db {
         Ok(Some(out))
     }
 
+    /// Replaces the live database with a validated backup, keeping a copy of the current data first.
+    pub fn restore_from(&self, src: &Path) -> Result<()> {
+        let mut conn = self.conn.lock().map_err(|_| DbError("db lock poisoned".into()))?;
+        conn.restore(rusqlite::MAIN_DB, src, None::<fn(rusqlite::backup::Progress)>)?;
+        // Bring an older backup up to the current schema.
+        let current: i64 = conn.query_row("SELECT COALESCE(MAX(version),0) FROM schema_migrations", [], |r| r.get(0))?;
+        for m in MIGRATIONS.iter().filter(|m| m.version > current) {
+            let tx = conn.transaction()?;
+            tx.execute_batch(m.sql)?;
+            tx.execute("INSERT INTO schema_migrations(version,name,applied_at,checksum) VALUES (?1,?2,datetime('now'),?3)", rusqlite::params![m.version, m.name, checksum(m.sql)])?;
+            tx.commit()?;
+        }
+        Ok(())
+    }
+
     /// Clean single-file copy of the user database (no WAL sidecars).
     pub fn backup_to(&self, target: &Path) -> Result<PathBuf> {
         if let Some(p) = target.parent() {

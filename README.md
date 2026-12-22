@@ -10,22 +10,18 @@ Windows: run `Atlas_x.y.z_x64-setup.exe`. The installer is unsigned, so Windows
 SmartScreen shows "Windows protected your PC" the first time: choose
 **More info → Run anyway**. Linux: `.AppImage` or `.deb`.
 
-## What works today (v0.1)
+## What it does
 
-- Offline world map: OpenStreetMap basemap to zoom 8 (Protomaps), Natural Earth borders
-- Search 30,000+ cities, every country and region, offline, with typo tolerance
-- Click the map or search to add places; snap to the nearest town
-- Visits with day, month, year or unknown dates, ratings, companions, notes
-- Countries and states/provinces shade automatically; manual overrides with reset
-- Explore and Status map modes, filters by status, year range and companion
-- Stats: % of countries (193 / 195 / all), continents, regions per country, % of land,
-  distance from home, visits per year, countries over time, extremes, days away
-- Wishlist with priorities, places list, countries browser, trash with restore, undo
-- Export to JSON, GeoJSON and CSV; JSON import; one-click database backup
-- Light and dark themes, keyboard shortcuts (Ctrl/⌘ K to search)
+- Offline world map (OpenStreetMap to zoom 8), globe view, 3D terrain, five themes
+- Search 34,000 cities, every country and region, offline, typo-tolerant
+- Places, visits with exact or fuzzy dates, wishlist; countries and states shade themselves
+- Trips with great-circle arcs and one-click "Complete trip"; timeline and animated replay
+- GPX treks with elevation profiles; peak lists and summit detection
+- Stats against 193/195/all countries; 39 badges
+- CSV/JSON import, JSON/GeoJSON/CSV/GPX export, automatic and encrypted backups
+- No network, no account: your data is one SQLite file
 
-The full roadmap (trips, timeline replay, GPX treks, peaks, globe, terrain,
-achievements) is in [docs/PLAN.md](docs/PLAN.md).
+See the [user guide](docs/USER_GUIDE.md).
 
 ## Develop
 
@@ -47,3 +43,4 @@ npm run tauri dev                  # the real desktop app
 - [docs/PLAN.md](docs/PLAN.md): architecture, data pipeline and the 13-phase build plan
 - [docs/DECISIONS.md](docs/DECISIONS.md): log of departures from the spec or plan
 - [docs/CHANGELOG.md](docs/CHANGELOG.md): what changed in each version
+- [docs/USER_GUIDE.md](docs/USER_GUIDE.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)

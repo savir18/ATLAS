@@ -66,8 +66,17 @@ export const bridge = {
   removePack(name: string): Promise<void> {
     return call('pack_remove', { name });
   },
-  async backup(path?: string): Promise<string> {
-    return call('backup_database', { path: path ?? null });
+  async backup(path?: string, pass?: string): Promise<string> {
+    return call('backup_database', { path: path ?? null, pass: pass || null });
+  },
+  backupRolling(dir: string | null, keep: number, pass?: string): Promise<string> {
+    return call('backup_rolling', { dir, keep, pass: pass || null });
+  },
+  backupLast(dir: string | null): Promise<string | null> {
+    return call('backup_last', { dir });
+  },
+  restore(path: string, pass?: string): Promise<string | null> {
+    return call('restore_backup', { path, pass: pass || null });
   },
 };
 

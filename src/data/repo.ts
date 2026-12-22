@@ -478,3 +478,96 @@ export async function importAll(data: Record<string, unknown>): Promise<number> 
   await write(stmts, ['places', 'visits', 'region_overrides', 'trips']);
   return stmts.length;
 }
+
+// ---------- CSV import ----------
+import type { ImportRow } from '../core/csvImport';
+
+/** Imports checked CSV rows as places plus visits, in one transaction, undoable as one step. */
+export async function importCsvRows(rows: ImportRow[], locatedWith: string, countries: { iso2: string; name: string; lat: number | null; lon: number | null }[]): Promise<{ places: number; visits: number }> {
+  const batch = uuidv7();
+  const now = nowIso();
+  const stmts: Stmt[] = [];
+  let places = 0;
+  let visits = 0;
+  const created: string[] = [];
+  const byIso = new Map(countries.map((c) => [c.iso2, c]));
+  const inBatch = new Map<string, string>();
+  for (const r of rows) {
+    const key = r.name.trim().toLowerCase();
+    let placeId = r.duplicateOf && r.duplicateOf !== 'earlier row' ? r.duplicateOf : r.duplicateOf === 'earlier row' ? (inBatch.get(key) ?? null) : null;
+    if (!placeId) {
+      placeId = uuidv7();
+      let iso2 = r.country;
+      let admin1: string | null = null;
+      let lat = r.lat;
+      let lon = r.lon;
+      let refKind: string | null = null;
+      let refId: string | null = null;
+      if (r.type === 'country' && iso2) {
+        const c = byIso.get(iso2);
+        lat = c?.lat ?? null;
+        lon = c?.lon ?? null;
+        refKind = 'country';
+        refId = iso2;
+      } else if (lat !== null && lon !== null) {
+        const loc = await locate(lon, lat);
+        iso2 = iso2 ?? loc.iso2;
+        admin1 = loc.admin1;
+      }
+      stmts.push(placeInsert(placeId, { type: r.type, name: r.name, lat, lon, ref_kind: refKind, ref_id: refId, country_iso2: iso2, admin1_code: admin1, wishlist: r.wishlist, priority: r.wishlist ? 'med' : null }, lat !== null ? locatedWith : null));
+      created.push(placeId);
+      inBatch.set(key, placeId);
+      places++;
+    }
+    // Every row is a visit, except wishlist rows without a date.
+    if (r.start || !r.wishlist) {
+      const vid = uuidv7();
+      stmts.push({
+        sql: `INSERT INTO visits(id, place_id, start_date, end_date, date_precision, notes, rating, batch_id, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?9)`,
+        params: [vid, placeId, r.start, r.end, r.start ? r.precision : 'unknown', r.notes, r.rating, batch, now],
+      });
+      stmts.push(...(await companionStmts(vid, r.companions)));
+      visits++;
+    }
+  }
+  await write(stmts, ['places', 'visits']);
+  pushUndo({
+    label: 'undo.import',
+    stmts: [
+      { sql: 'UPDATE visits SET deleted_at = ?2 WHERE batch_id = ?1', params: [batch, nowIso()] },
+      ...created.map((id) => ({ sql: 'UPDATE places SET deleted_at = ?2 WHERE id = ?1', params: [id, nowIso()] })),
+    ],
+    tables: ['places', 'visits'],
+  });
+  return { places, visits };
+}
+
+// ---------- demo data ----------
+import { SAMPLE_PLACES, SAMPLE_TRIPS } from '../core/sampleData';
+import { parseFuzzy } from '../core/dates';
+
+/** Fills the (separate) demo database with a sample travel history. */
+export async function seedDemo(locatedWith: string): Promise<void> {
+  const [{ n }] = await bridge.select<{ n: number }>('SELECT count(*) AS n FROM places');
+  if (n > 0) return;
+  const ids = new Map<string, string>();
+  const stmts: Stmt[] = [];
+  const now = nowIso();
+  for (const p of SAMPLE_PLACES) {
+    const id = uuidv7();
+    ids.set(p.name, id);
+    const loc = await locate(p.lon, p.lat);
+    stmts.push(placeInsert(id, { type: 'town', name: p.name, lat: p.lat, lon: p.lon, country_iso2: loc.iso2, admin1_code: loc.admin1, wishlist: !!p.wishlist, priority: p.wishlist ?? null }, locatedWith));
+    for (const [a, b] of p.visits ?? []) {
+      const s = parseFuzzy(a);
+      stmts.push({ sql: 'INSERT INTO visits(id, place_id, start_date, end_date, date_precision, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,?6,?6)', params: [uuidv7(), id, s.iso, b, s.precision, now] });
+    }
+  }
+  for (const tr of SAMPLE_TRIPS) {
+    const tid = uuidv7();
+    stmts.push({ sql: "INSERT INTO trips(id, name, status, start_date, end_date, date_precision, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,'day',?6,?6)", params: [tid, tr.name, tr.status, tr.start, tr.end, now] });
+    tr.stops.forEach((name, i) => stmts.push({ sql: 'INSERT INTO trip_stops(id, trip_id, position, place_id, created_at, updated_at) VALUES (?1,?2,?3,?4,?5,?5)', params: [uuidv7(), tid, i, ids.get(name)!, now] }));
+  }
+  stmts.push({ sql: "INSERT OR REPLACE INTO settings(key, value) VALUES ('home', ?1), ('onboarded', 'true')", params: [JSON.stringify({ lat: 12.9716, lon: 77.5946, name: 'Bengaluru' })] });
+  await write(stmts, ['places', 'visits', 'trips', 'settings']);
+}

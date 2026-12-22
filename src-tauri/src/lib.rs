@@ -57,9 +57,23 @@ fn pack_remove(state: tauri::State<'_, AppState>, name: String) -> CmdResult<()>
     Ok(())
 }
 
+/// Switches between your data and a separate demo database, then restarts.
+#[tauri::command]
+fn set_demo(state: tauri::State<'_, AppState>, app: tauri::AppHandle, on: bool) -> CmdResult<()> {
+    let flag = state.data_dir.join("demo.flag");
+    if on {
+        std::fs::write(&flag, b"1").map_err(|e| e.to_string())?;
+    } else {
+        let _ = std::fs::remove_file(&flag);
+    }
+    app.restart();
+}
+
 #[tauri::command]
 fn app_info(state: tauri::State<'_, AppState>, app: tauri::AppHandle) -> Value {
+    let demo = state.data_dir.join("demo.flag").exists();
     json!({
+        "demo": demo,
         "db": state.db.info,
         "assets": state.assets.root(),
         "dataDir": state.data_dir,
@@ -81,20 +95,44 @@ fn read_text_file(path: String) -> CmdResult<String> {
     std::fs::read_to_string(&path).map_err(|e| e.to_string())
 }
 
-/// One-click backup: a clean single-file copy of the user database.
+/// One-click backup: a clean single-file copy, encrypted when a passphrase is given.
 #[tauri::command]
-fn backup_database(state: tauri::State<'_, AppState>, path: Option<String>) -> CmdResult<String> {
+fn backup_database(state: tauri::State<'_, AppState>, path: Option<String>, pass: Option<String>) -> CmdResult<String> {
     let target = match path {
         Some(p) => PathBuf::from(p),
         None => {
-            let secs = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.as_secs())
-                .unwrap_or(0);
-            state.data_dir.join("backups").join(format!("atlas-backup-{secs}.sqlite"))
+            let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            let ext = if pass.as_deref().map(|p| !p.is_empty()).unwrap_or(false) { "atlasbak" } else { "sqlite" };
+            state.data_dir.join("backups").join(format!("atlas-backup-{secs}.{ext}"))
         }
     };
-    state.db.backup_to(&target).map(|p| p.to_string_lossy().to_string()).map_err(|e| e.0)
+    atlas_core::backup::backup(&state.db, &target, pass.as_deref()).map(|p| p.to_string_lossy().to_string()).map_err(|e| e.0)
+}
+
+fn auto_dir(state: &AppState, dir: Option<String>) -> PathBuf {
+    dir.filter(|d| !d.is_empty()).map(PathBuf::from).unwrap_or_else(|| state.data_dir.join("backups").join("auto"))
+}
+
+#[tauri::command]
+fn backup_rolling(state: tauri::State<'_, AppState>, dir: Option<String>, keep: usize, pass: Option<String>) -> CmdResult<String> {
+    atlas_core::backup::rolling(&state.db, &auto_dir(&state, dir), keep, pass.as_deref()).map(|p| p.to_string_lossy().to_string()).map_err(|e| e.0)
+}
+
+#[tauri::command]
+fn backup_last(state: tauri::State<'_, AppState>, dir: Option<String>) -> Option<String> {
+    atlas_core::backup::last_auto(&auto_dir(&state, dir))
+}
+
+/// Validates the file, keeps a copy of the current data, then replaces it.
+#[tauri::command]
+fn restore_backup(state: tauri::State<'_, AppState>, path: String, pass: Option<String>) -> CmdResult<String> {
+    let scratch = state.data_dir.join("backups");
+    std::fs::create_dir_all(&scratch).map_err(|e| e.to_string())?;
+    let plain = atlas_core::backup::prepare_restore(std::path::Path::new(&path), pass.as_deref(), &scratch).map_err(|e| e.0)?;
+    let safety = atlas_core::backup::rolling(&state.db, &scratch.join("pre-restore"), 5, None).map_err(|e| e.0)?;
+    state.db.restore_from(&plain).map_err(|e| e.0)?;
+    let _ = std::fs::remove_file(&plain);
+    Ok(safety.to_string_lossy().to_string())
 }
 
 fn resolve_assets(app: &tauri::App) -> PathBuf {
@@ -130,8 +168,10 @@ pub fn run() {
                 Ok(p) => PathBuf::from(p),
                 Err(_) => app.path().app_data_dir()?,
             };
+            // Demo mode uses its own file; the user's database is never touched.
+            let db_file = if data_dir.join("demo.flag").exists() { "demo.sqlite" } else { "atlas.sqlite" };
             let db = Db::open(
-                &data_dir.join("atlas.sqlite"),
+                &data_dir.join(db_file),
                 Some(&assets_dir.join("reference.sqlite")),
                 &data_dir.join("backups"),
             )
@@ -148,10 +188,14 @@ pub fn run() {
             write_text_file,
             read_text_file,
             backup_database,
+            backup_rolling,
+            backup_last,
+            restore_backup,
             trek_file_save,
             trek_file_read,
             pack_install,
-            pack_remove
+            pack_remove,
+            set_demo
         ])
         .run(tauri::generate_context!())
         .expect("error while running Atlas");

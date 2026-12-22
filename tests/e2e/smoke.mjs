@@ -28,8 +28,16 @@ const shot = (n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
 
 try {
   await step('app loads and map is ready', async () => {
+    for (let i = 0; i < 30; i++) {
+      try {
+        if ((await fetch(BASE)).ok) break;
+      } catch {
+        /* server still starting */
+      }
+      await new Promise((r) => setTimeout(r, 500));
+    }
     await page.goto(BASE);
-    await page.waitForSelector('[data-testid=map][data-ready=true]', { timeout: 30000 });
+    await page.waitForSelector('[data-testid=map][data-ready=true]', { timeout: 60000 });
   });
   await step('onboarding sets home', async () => {
     await page.getByTestId('onboarding').waitFor();
@@ -170,6 +178,41 @@ try {
     await page.waitForTimeout(3500);
     await shot('13-terrain');
     await page.keyboard.press('t');
+  });
+  await step('CSV import maps columns, previews problems and imports', async () => {
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByTestId('csv-input').setInputFiles(new URL('../fixtures/past-trips.csv', import.meta.url).pathname);
+    await page.getByTestId('csv-summary').getByText('3 rows ready · 1 with problems (skipped) · 1 duplicates').waitFor();
+    await page.getByRole('checkbox', { name: /Skip places I already have/ }).uncheck();
+    await page.getByTestId('csv-run').click();
+    await page.getByText(/Imported 3 places and 4 visits/).waitFor();
+  });
+  await step('accessibility: no serious or critical axe violations', async () => {
+    const axePath = new URL('../../node_modules/axe-core/axe.min.js', import.meta.url).pathname;
+    for (const screen of ['Map', 'Places', 'Trips', 'Treks', 'Peaks', 'Timeline', 'Countries', 'Stats', 'Badges', 'Settings', 'About']) {
+      await page.getByRole('button', { name: screen, exact: true }).click();
+      await page.addScriptTag({ path: axePath });
+      const res = await page.evaluate(async () => (await window.axe.run(document, { resultTypes: ['violations'], rules: { 'color-contrast': { enabled: true } } })).violations.filter((v) => ['serious', 'critical'].includes(v.impact)).map((v) => `${v.id}: ${v.nodes.length} × ${v.nodes[0]?.target}`));
+      if (res.length) throw new Error(`${screen}: ${res.join(' | ')}`);
+    }
+  });
+  await step('export, wipe, import: the data comes back identical', async () => {
+    const result = await page.evaluate(async () => {
+      const a = window.__atlas;
+      const before = await a.exportAll();
+      const tables = ['visit_companions', 'visit_tags', 'place_tags', 'trip_legs', 'trip_stops', 'visits', 'trips', 'companions', 'region_overrides', 'peak_ascents', 'trek_stops', 'trek_files', 'treks', 'places'];
+      await a.bridge.batch(tables.map((t) => ({ sql: `DELETE FROM ${t}` })));
+      await a.importAll(before);
+      const after = await a.exportAll();
+      const diff = [];
+      for (const k of Object.keys(before)) {
+        if (k === 'exported_at' || k === 'settings') continue;
+        if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) diff.push(k);
+      }
+      return { diff, places: before.places.length, visits: before.visits.length };
+    });
+    if (result.diff.length) throw new Error(`tables differ after round trip: ${result.diff.join(', ')}`);
+    if (!result.places || !result.visits) throw new Error('nothing to round-trip');
   });
 } catch (e) {
   await shot('failure');

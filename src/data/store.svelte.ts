@@ -47,6 +47,7 @@ export interface Settings {
   cbSafe: boolean;
   heatBy: 'visits' | 'days';
   uiScale: number;
+  backup: { auto: boolean; everyDays: number; keep: number; dir: string | null; pass: string };
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -65,6 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   cbSafe: false,
   heatBy: 'visits',
   uiScale: 1,
+  backup: { auto: true, everyDays: 7, keep: 10, dir: null, pass: '' },
 };
 
 export type Selection =
@@ -198,9 +200,11 @@ class AppStore {
     try {
       this.info = await bridge.appInfo();
       this.ref = await repo.loadRef();
+      if ((this.info as { demo?: boolean }).demo) await repo.seedDemo(this.locatedWith());
       const s = await repo.loadSettings();
-      this.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(s as Partial<Settings>), filters: { ...DEFAULT_SETTINGS.filters, ...((s.filters as Partial<Filters>) ?? {}) }, speeds: { ...DEFAULT_SPEEDS, ...((s.speeds as Partial<Record<LegMode, number>>) ?? {}) } };
+      this.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(s as Partial<Settings>), filters: { ...DEFAULT_SETTINGS.filters, ...((s.filters as Partial<Filters>) ?? {}) }, backup: { ...DEFAULT_SETTINGS.backup, ...((s.backup as Partial<Settings['backup']>) ?? {}) }, speeds: { ...DEFAULT_SPEEDS, ...((s.speeds as Partial<Record<LegMode, number>>) ?? {}) } };
       await this.reload(new Set<Table>(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks']));
+      void this.autoBackup();
       this.unlocked = await achievementsRepo.loadUnlocked();
       this.listMembership = await achievementsRepo.loadListMembership();
       onChange((t) => void this.reload(t));
@@ -258,6 +262,19 @@ class AppStore {
     this.toasts = this.toasts.filter((t) => t.id !== id);
   }
 
+  /** Scheduled rolling backup: runs at startup when the last one is older than the interval. */
+  async autoBackup(): Promise<void> {
+    const b = this.settings.backup;
+    if (!b?.auto || !bridge.isTauri) return;
+    try {
+      const last = await bridge.backupLast(b.dir);
+      const lastMs = last ? Date.UTC(+last.slice(0, 4), +last.slice(4, 6) - 1, +last.slice(6, 8), +last.slice(9, 11), +last.slice(11, 13)) : 0;
+      if (Date.now() - lastMs >= b.everyDays * 86_400_000) await bridge.backupRolling(b.dir, b.keep, b.pass);
+    } catch (e) {
+      console.warn('automatic backup failed', e);
+    }
+  }
+
   private syncing = false;
   /** Records unlocks and revocations; called (debounced) after data changes. */
   async syncAchievements(): Promise<void> {
@@ -265,6 +282,7 @@ class AppStore {
     this.syncing = true;
     try {
       const { added } = await achievementsRepo.sync(this.achievementResults, this.unlocked);
+      void this.autoBackup();
       this.unlocked = await achievementsRepo.loadUnlocked();
       const names = new Map(DEFINITIONS.map((d) => [d.id, d.name]));
       // The first sync after install would announce everything at once: stay quiet then.
@@ -272,6 +290,16 @@ class AppStore {
     } finally {
       this.syncing = false;
     }
+  }
+
+  get demo(): boolean {
+    return !!(this.info as { demo?: boolean }).demo;
+  }
+
+  async setDemo(on: boolean): Promise<void> {
+    if (!bridge.isTauri) return;
+    const { invoke } = await import('@tauri-apps/api/core');
+    await invoke('set_demo', { on });
   }
 
   locatedWith(): string {

@@ -25,6 +25,23 @@ describe('i18n', () => {
     }
     expect([...missing]).toEqual([]);
   });
+  it('no hard-coded UI text in component markup', () => {
+    // Short symbols and brand terms that are the same in every language.
+    const ALLOW = new Set(['3D', 'Esc', 'Ctrl K', 'Atlas', '×', '—', '…', '★', '↑', '↓', '←', '✓', '#']);
+    const found: string[] = [];
+    for (const f of src.filter((x) => x.endsWith('.svelte'))) {
+      let m = readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+      // Drop {expressions} (balanced enough for our templates) and attribute values.
+      for (let i = 0; i < 4; i++) m = m.replace(/\{[^{}]*\}/g, '');
+      m = m.replace(/"[^"]*"/g, '""');
+      for (const t of m.matchAll(/>([^<>]+)</g)) {
+        const text = t[1].trim();
+        if (!text || ALLOW.has(text) || !/[A-Za-z]{2,}/.test(text)) continue;
+        found.push(`${f.split('/src/')[1]}: "${text}"`);
+      }
+    }
+    expect(found).toEqual([]);
+  });
   it('dynamic key families are complete', () => {
     for (const p of ['day', 'month', 'year', 'unknown']) expect(dict[`precision.${p}`]).toBeTruthy();
     for (const s of ['none', 'visited', 'partial', 'wishlist', 'planned']) expect(dict[`status.${s}`]).toBeTruthy();

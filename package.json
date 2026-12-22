@@ -1,7 +1,7 @@
 {
   "name": "atlas",
   "private": true,
-  "version": "0.4.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -28,6 +28,7 @@
     "@tsconfig/svelte": "^5.0.9",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22.20.8",
+    "axe-core": "^4.14.1",
     "mapshaper": "^0.8.25",
     "playwright-core": "^1.66.1",
     "svelte": "^5.63.0",

@@ -220,7 +220,7 @@ def main():
                     langs.append(nm)
         w = wd.get(iso2, {})
         calling = ", ".join(f"+{c.lstrip('+')}" for c in w.get("calling", [])[:3]) or None
-        tld = ", ".join(t if t.startswith(".") else f".{t}" for t in w.get("tld", [])[:2]) or (".uk" if iso2 == "GB" else f".{iso2.lower()}")
+        tld = ", ".join(t if t.startswith(".") else f".{t}" for t in [x for x in w.get("tld", []) if x.isascii()][:1]) or (".uk" if iso2 == "GB" else f".{iso2.lower()}")
         sides = [d for d in w.get("drive", []) if d in ("left", "right")]
         drive = sides[0] if len(sides) == 1 else None
         if drive is None and iso2 not in UNINHABITED:

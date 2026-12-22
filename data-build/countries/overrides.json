@@ -1,1 +1,30 @@
-{}
+{
+ "FR": {
+  "voltage": "230",
+  "_source": "Wikidata also lists 400 V, the three-phase supply; sockets are 230 V"
+ },
+ "BZ": {
+  "voltage": "110/220",
+  "_source": "Wikidata lists 550 V, which is no household supply; Belize uses 110 and 220 V"
+ },
+ "TR": {
+  "calling_code": "+90",
+  "_source": "Wikidata also lists +36, which is Hungary"
+ },
+ "SH": {
+  "calling_code": "+290, +247",
+  "_source": "+290 Saint Helena and Tristan da Cunha, +247 Ascension; +27 is South Africa"
+ },
+ "DE": {
+  "voltage": "230",
+  "_source": "220 V is the pre-harmonisation value"
+ },
+ "PL": {
+  "voltage": "230",
+  "_source": "220 V is the pre-harmonisation value"
+ },
+ "AU": {
+  "voltage": "230",
+  "_source": "240 V is the older nominal value; the standard is 230 V"
+ }
+}

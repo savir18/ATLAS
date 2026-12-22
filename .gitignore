@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+assets/
+.devdata/
+data-build/cache/
+data-build/build/
+src-tauri/gen/
+*.tmp
+test-results/

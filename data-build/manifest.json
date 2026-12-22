@@ -1,0 +1,47 @@
+{
+  "assets": [
+    {
+      "asset": "basemap.pmtiles",
+      "bytes": 0,
+      "budget_mb": 800,
+      "sha256": null,
+      "over": false
+    },
+    {
+      "asset": "reference.sqlite",
+      "bytes": 34390016,
+      "budget_mb": 90,
+      "sha256": "25a3b9980ee2d06f240594e43d41d644a54030cd9552b4432ad755b83e9e1993",
+      "over": false
+    },
+    {
+      "asset": "data",
+      "bytes": 6536445,
+      "budget_mb": 40,
+      "sha256": null,
+      "over": false
+    },
+    {
+      "asset": "glyphs",
+      "bytes": 17711598,
+      "budget_mb": 25,
+      "sha256": null,
+      "over": false
+    },
+    {
+      "asset": "sprites",
+      "bytes": 103743,
+      "budget_mb": 2,
+      "sha256": null,
+      "over": false
+    },
+    {
+      "asset": "licenses",
+      "bytes": 5495,
+      "budget_mb": 1,
+      "sha256": null,
+      "over": false
+    }
+  ],
+  "total_bytes": 58747297
+}

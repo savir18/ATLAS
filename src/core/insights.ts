@@ -90,7 +90,7 @@ export function yearReview(year: number, inp: ReviewInput): YearReview {
     note(first.country, p.country_iso2, y);
     note(first.region, p.admin1_code, y);
     note(first.place, p.id, y);
-    const y1 = y0 !== null && v.end_date ? Number(v.end_date.slice(0, 4)) : y0;
+    const y1 = y0 !== null && v.end_date && v.end_date > v.start_date! ? Number(v.end_date.slice(0, 4)) : y0;
     if (y0 !== null && y1 !== null && y0 <= year && y1 >= year) mine.push({ v, p });
   }
   const byMonth = Array<number>(12).fill(0);

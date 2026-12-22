@@ -11,8 +11,11 @@ export type LonLat = [number, number];
 export function greatCirclePoints(a: LonLat, b: LonLat, n = 64): LonLat[] {
   const [lon1, lat1] = [rad(a[0]), rad(a[1])];
   const [lon2, lat2] = [rad(b[0]), rad(b[1])];
-  const d = 2 * Math.asin(Math.sqrt(Math.sin((lat2 - lat1) / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2));
+  // Rounding can push the value a hair past 1 for opposite points, and asin would give NaN.
+  const d = 2 * Math.asin(Math.min(1, Math.sqrt(Math.sin((lat2 - lat1) / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin((lon2 - lon1) / 2) ** 2)));
   if (d < 1e-9) return [a, b];
+  // Exactly opposite points have no single shortest path: lean very slightly to pick one.
+  if (Math.PI - d < 1e-6) return [...greatCirclePoints(a, [b[0] > 0 ? b[0] - 0.01 : b[0] + 0.01, b[1] > 0 ? b[1] - 0.01 : b[1] + 0.01], n).slice(0, -1), b];
   const out: LonLat[] = [];
   for (let i = 0; i <= n; i++) {
     const f = i / n;
@@ -36,7 +39,7 @@ export function splitAntimeridian(points: LonLat[]): LonLat[][] {
       const east = x0 > 0;
       const x1u = east ? x1 + 360 : x1 - 360;
       const edge = east ? 180 : -180;
-      const t = (edge - x0) / (x1u - x0);
+      const t = x1u === x0 ? 0 : (edge - x0) / (x1u - x0); // 180 to -180 is the same meridian
       const yc = y0 + t * (y1 - y0);
       parts[parts.length - 1].push([edge, yc]);
       parts.push([[-edge, yc], points[i]]);

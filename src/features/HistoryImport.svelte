@@ -3,7 +3,7 @@
   import { formatRange, fuzzy } from '../core/dates';
   import * as hist from '../data/historyImport';
   import { store } from '../data/store.svelte';
-  import { t } from '../i18n';
+  import { t, tn } from '../i18n';
 
   let { kind }: { kind: 'photos' | 'takeout' } = $props();
   let progress = $state<{ done: number; total: number } | null>(null);
@@ -78,8 +78,8 @@
   {#if progress}<p class="small" role="status">{t('history.progress', { n: progress.done, total: progress.total })}</p>{/if}
   {#if found && !progress}
     <div class="preview">
-      <p><strong>{t('history.found', { n: fresh.length, k: found.length - fresh.length })}</strong></p>
-      {#if kind === 'photos' && (noPosition || duplicates)}<p class="muted small">{t('photos.skipped', { n: noPosition, d: duplicates })}</p>{/if}
+      <p><strong>{tn('history.found', fresh.length)}{found.length > fresh.length ? t('history.known', { k: found.length - fresh.length }) : ''}</strong></p>
+      {#if kind === 'photos' && (noPosition || duplicates)}<p class="muted small">{[noPosition ? tn('photos.noPlace', noPosition) : '', duplicates ? tn('photos.known', duplicates) : ''].filter(Boolean).join(' ')}</p>{/if}
       <ul class="pick-list">
         {#each fresh.slice(0, 500) as f (f.key)}
           <li><label class="check"><input type="checkbox" checked={!skipped.has(f.key)} onchange={() => toggle(f.key)} /> <span class="grow">{f.town.name}, {store.countryName(f.town.country_iso2)}</span> <span class="muted small">{formatRange(fuzzy(f.start, 'day'), f.end !== f.start ? fuzzy(f.end, 'day') : null)}</span></label></li>
@@ -87,8 +87,8 @@
       </ul>
       {#if fresh.length > 500}<p class="muted small">{t('history.more', { n: fresh.length - 500 })}</p>{/if}
       <div class="actions">
-        <button class="primary" onclick={save} disabled={!chosen.length && !photos.length} data-testid="{kind}-save">{t('history.add', { n: chosen.length })}</button>
-        <button onclick={() => { found = null; photos = []; }}>{t('common.cancel')}</button>
+        {#if chosen.length || photos.some((p) => p.lat !== null)}<button class="primary" onclick={save} data-testid="{kind}-save">{chosen.length ? tn('history.add', chosen.length) : t('photos.attach')}</button>{/if}
+        <button onclick={() => { found = null; photos = []; }}>{chosen.length || photos.length ? t('common.cancel') : t('common.close')}</button>
       </div>
     </div>
   {/if}

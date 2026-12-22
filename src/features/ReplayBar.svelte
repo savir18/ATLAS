@@ -41,7 +41,7 @@
   });
 
   function tick(now: number): void {
-    const dt = last ? Math.min(100, now - last) : 16;
+    const dt = last ? Math.min(store.recording ? 2000 : 100, now - last) : 16;
     last = now;
     const next = store.replay.t + (dt / 1000) * store.replay.speed * DAY;
     if (next >= timeline.end) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { contrast, minSeparation, VISION_TYPES } from '../core/color';
-import { resolveTheme, THEMES } from './index';
+import { contrast, minSeparation, readableOn, VISION_TYPES } from '../core/color';
+import { isDarkTheme, resolveTheme, THEME_NAMES, THEMES } from './index';
 
 describe('themes', () => {
   for (const [name, th] of Object.entries(THEMES)) {
@@ -28,5 +28,16 @@ describe('themes', () => {
   it('the colour-blind-safe palette separates well under every vision type', () => {
     const th = resolveTheme('light', true);
     for (const v of VISION_TYPES) expect(minSeparation([th.map.wishlist, th.map.partial, th.map.visited], v)).toBeGreaterThan(20);
+  });
+  it('status chips are readable in every theme, with and without the colour-blind option', () => {
+    for (const n of THEME_NAMES)
+      for (const cb of [false, true]) {
+        const th = resolveTheme(n, cb);
+        for (const k of ['visited', 'partial', 'wishlist', 'planned'] as const) expect(contrast(readableOn(th.map[k]), th.map[k]), `${n} ${k}`).toBeGreaterThanOrEqual(4.5);
+      }
+  });
+  it('the colour-blind option keeps a dark theme dark', () => {
+    expect(isDarkTheme(resolveTheme('dark', true))).toBe(true);
+    expect(isDarkTheme(resolveTheme('light', true))).toBe(false);
   });
 });

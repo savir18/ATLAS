@@ -149,7 +149,7 @@ ${inp.pins
 ${inp.stats
   .map((s, i) => {
     const x = r1(m + statW * (i + 0.5));
-    return `<text x="${x}" y="${r1(statY)}" text-anchor="middle" ${font} font-size="${r1(statsH * 0.42)}" font-weight="700" fill="${c.text}">${esc(s.value)}</text><text x="${x}" y="${r1(statY + statsH * 0.24)}" text-anchor="middle" ${font} font-size="${r1(statsH * 0.15)}" fill="${c.muted}">${esc(s.label)}</text>`;
+    return `<text x="${x}" y="${r1(statY)}" text-anchor="middle" ${font} font-size="${r1(statsH * 0.42)}" font-weight="700" fill="${c.text}">${esc(s.value)}</text><text x="${x}" y="${r1(statY + statsH * 0.24)}" text-anchor="middle" ${font} font-size="${r1(statsH * 0.2)}" fill="${c.muted}">${esc(s.label)}</text>`;
   })
   .join('\n')}
 </svg>

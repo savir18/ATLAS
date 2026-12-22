@@ -26,7 +26,10 @@ fn main() {
     )
     .expect("open database");
     let assets = Assets::new(assets_dir).with_packs(data_dir.join("packs"));
-    let server = Server::http(("127.0.0.1", port)).expect("bind");
+    let listener = std::net::TcpListener::bind(("127.0.0.1", port)).expect("bind");
+    // Without this, small replies wait about 40 ms for a delayed ACK and timings mean nothing.
+    let _ = socket2::SockRef::from(&listener).set_nodelay(true);
+    let server = Server::from_listener(listener, None).expect("listen");
     eprintln!("atlas-devserver on http://127.0.0.1:{port}");
 
     for mut req in server.incoming_requests() {

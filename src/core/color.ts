@@ -65,3 +65,8 @@ export const VISION_TYPES = ['normal', 'protanopia', 'deuteranopia', 'tritanopia
 
 /** Okabe–Ito colours: safe for all common colour-vision types. */
 export const CB_SAFE = { visited: '#0072B2', partial: '#56B4E9', wishlist: '#E69F00', planned: '#CC79A7' };
+
+/** Black or white, whichever reads better on the colour. The better one always reaches at least 4.5:1. */
+export function readableOn(hex: string): '#000000' | '#ffffff' {
+  return contrast('#000000', hex) >= contrast('#ffffff', hex) ? '#000000' : '#ffffff';
+}

@@ -218,12 +218,41 @@ class AppStore {
       void this.autoBackup();
       this.unlocked = await achievementsRepo.loadUnlocked();
       this.listMembership = await achievementsRepo.loadListMembership();
-      onChange((t) => void this.reload(t));
+      onChange((t) => this.queueReload(t));
       this.ready = true;
     } catch (e) {
       this.error = String(e);
       console.error(e);
     }
+  }
+
+  private queued = new Set<Table>();
+  private draining = false;
+  private changes = 0;
+  /** Changes that arrive while a reload is running are merged into the next one, so bursts of edits cost two reloads, not hundreds. */
+  private queueReload(tables: Set<Table>): void {
+    this.changes++;
+    for (const x of tables) this.queued.add(x);
+    if (this.draining) return;
+    this.draining = true;
+    void (async () => {
+      try {
+        while (this.queued.size) {
+          // Wait for a short pause in the edits, but never more than half a second.
+          for (let waited = 0, n = -1; n !== this.changes && waited < 500; waited += 25) {
+            n = this.changes;
+            await new Promise((r) => setTimeout(r, 25));
+          }
+          const next = this.queued;
+          this.queued = new Set();
+          await this.reload(next);
+        }
+      } catch (e) {
+        this.toast(String(e), { kind: 'error' });
+      } finally {
+        this.draining = false;
+      }
+    })();
   }
 
   async reload(tables: Set<Table>): Promise<void> {

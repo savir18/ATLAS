@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.1.0
+
+Most of the stretch backlog, and a full-scale test pass.
+
+New
+- Trips: packing lists from five templates, a budget with typed exchange rates, time-zone changes and
+  jet-lag estimates between stops, notes per stop, nearby wishlist suggestions, best-month warnings,
+  export as a printable page or a calendar file
+- Insights: on this day, year in review, yearly goals, closest countries to complete, travel companions
+- Create: travel posters (world or one country, five themes, PNG or SVG) and a recorded replay video
+- Treks: day stages with walking times, altitude hints, side-by-side comparison of two treks
+- Photos: find visits from the place and time in your pictures, previews on place cards
+- Google location history import (phone Timeline export and older Takeout files)
+- Place cards show the local time there and your best months
+- Country cards: flag and practical facts, with a committed and reviewed Wikidata snapshot
+- Trips can be restored from the trash
+
+Fixed
+- The JSON export left out treks, GPX files, summits and peak lists. It now carries everything
+- The JSON export no longer includes the backup passphrase
+- Importing a file from someone with a companion of the same name failed; files now merge without duplicates
+- Restoring a deleted trek's place now restores the trek; emptying the trash handles treks, trips and links
+- Bursts of edits no longer reload all data after each one
+- A damaged terrain pack is refused instead of possibly crashing the app
+- Arcs between points on the 180° meridian, and visits whose end date is before their start
+- Dark themes stay dark with the colour-blind-safe option; status labels meet text contrast in every theme
+
 ## 1.0.0
 
 Phase 12: import, backup, accessibility, performance, docs. All 13 phases of the plan are in.

@@ -48,6 +48,12 @@ export interface MergePlan {
 const live = (r: AnyRow) => !r.deleted_at;
 const s = (v: unknown) => (v === null || v === undefined ? '' : String(v));
 
+/** Primary keys of the tables that have no id column. */
+const LINK_KEYS: Partial<Record<TableName, string[]>> = {
+  visit_companions: ['visit_id', 'companion_id'], place_tags: ['place_id', 'tag'], visit_tags: ['visit_id', 'tag'], trek_companions: ['trek_id', 'companion_id'],
+  region_overrides: ['level', 'code'], user_peak_list_items: ['list_id', 'peak_id'], trip_budgets: ['trip_id'],
+};
+
 /** Keys that identify "the same thing" for tables where that makes sense. */
 function naturalKey(table: TableName, r: AnyRow): string | null {
   switch (table) {
@@ -93,6 +99,10 @@ export function planMerge(existing: Bundle, incoming: Bundle): MergePlan {
         byName.set(k, [...(byName.get(k) ?? []), r]);
       }
 
+    const link = LINK_KEYS[table];
+    const linkKey = (r: AnyRow) => link!.map((c) => s(r[c]).toLowerCase()).join('|');
+    const links = new Set(link ? have.map(linkKey) : []);
+
     const out: AnyRow[] = [];
     for (const raw of inc) {
       const r: AnyRow = { ...raw };
@@ -132,7 +142,7 @@ export function planMerge(existing: Bundle, incoming: Bundle): MergePlan {
         const key = naturalKey(table, r);
         let match = key !== null ? byKey.get(key) : undefined;
         if (!match && table === 'places' && r.lat !== null && r.lat !== undefined && r.type !== 'trek') {
-          const near = byName.get(`${r.type}|${normalize(s(r.name))}`)?.find((x) => haversineKm(Number(x.lat), Number(x.lon), Number(r.lat), Number(r.lon)) <= SAME_PLACE_KM);
+          const near = byName.get(`${r.type}|${normalize(s(r.name))}`)?.find((x) => !(x.ref_id && r.ref_id) && haversineKm(Number(x.lat), Number(x.lon), Number(r.lat), Number(r.lon)) <= SAME_PLACE_KM);
           if (near) match = s(near.id);
         }
         if (match) {
@@ -141,6 +151,11 @@ export function planMerge(existing: Bundle, incoming: Bundle): MergePlan {
           merged++;
           continue;
         }
+      }
+      if (link) {
+        const k = linkKey(r);
+        if (links.has(k)) continue;
+        links.add(k);
       }
       if (id !== null) map.set(id, id);
       out.push(r);

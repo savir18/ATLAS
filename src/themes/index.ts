@@ -1,4 +1,4 @@
-import { CB_SAFE } from '../core/color';
+import { CB_SAFE, readableOn } from '../core/color';
 import dark from './dark.json';
 import highContrast from './high-contrast.json';
 import light from './light.json';
@@ -32,8 +32,9 @@ export function applyThemeTokens(theme: ThemeDef): void {
   const root = document.documentElement;
   for (const [k, v] of Object.entries(theme.ui)) root.style.setProperty(`--${k}`, String(v));
   for (const [k, v] of Object.entries(theme.map)) root.style.setProperty(`--map-${k}`, String(v));
+  for (const k of ['visited', 'partial', 'wishlist', 'planned'] as const) root.style.setProperty(`--on-${k}`, readableOn(theme.map[k]));
   root.dataset.theme = theme.name;
-  root.style.colorScheme = DARK_THEMES.has(theme.name) ? 'dark' : 'light';
+  root.style.colorScheme = isDarkTheme(theme) ? 'dark' : 'light';
 }
 
 /** Theme preference plus the colour-blind-safe option. */

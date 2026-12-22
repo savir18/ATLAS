@@ -2,6 +2,12 @@
 
 One dated line per departure from SPEC.md or PLAN.md, newest first.
 
+- 2026-12-23: The owner asked for as many features as possible, so SPEC section 12 (stretch backlog, "do NOT build now") is now in scope. Built: nearby wishes, season tags, time zones, packing, budget, itinerary and calendar export, stage planner, trek comparison, photos, on this day, companions, year in review, goals, gap finder, posters, replay video, Google Takeout, merging files. Not built: climate-derived seasons (no suitable openly licensed grid checked yet), district packs, contour lines.
+- 2026-12-23: The itinerary is exported as a self-contained HTML page to print or save as PDF, not as a PDF directly. Generating PDF text in Indian and other complex scripts would need an embedded shaping engine; the browser already has one.
+- 2026-12-23: Photos store only a 480 px preview in the user database. Originals are never copied, moved or changed, so backups stay small.
+- 2026-12-23: Exchange rates are typed by the user. A bundled rate table would be wrong within weeks and the app never goes online.
+- 2026-12-23: Replay records with the web view's MediaRecorder (MP4 where available, else WebM) instead of GIF, which is larger and limited to 256 colours.
+
 - 2026-12-22: Phase 4 completed after the fact: country cards now carry capital, currency, official languages, time-zone offsets, driving side, landlocked, neighbours, calling code, TLD, plugs/voltage and a flag. Wikidata cannot be reached from the workspace, so CI runs the SPARQL query on every data build and publishes the response next to the screenshots for committing as the snapshot. Neighbours come from shared Natural Earth boundary vertices rather than Wikidata P47, which lists maritime neighbours too. Ethiopia shows as coastal in the geometry check because Natural Earth's Somaliland has no ISO code; the landlocked list wins.
 
 - 2026-12-22: Phase 10 task 1 done. Mapterhorn's attribution.json lists only open terms: CC BY 2.5–4.0, CC0, public domain (USGS, ASTER), Datenlizenz Deutschland, UK/Canada/France/Taiwan/Romania/Estonia open government licences, the Copernicus DEM licence and Japan GSI terms; none is non-commercial or no-redistribution. Terrain stays on Mapterhorn, with the full source list shipped in About & Licenses.

@@ -57,7 +57,7 @@
           { value: String(visitedCountries.length), label: t('stats.countries') },
           { value: String([...store.status.regions.values()].filter((r) => r.status === 'visited').length), label: t('stats.regions') },
           { value: String(store.visits.filter((v) => !v.deleted_at).length), label: t('stats.visits') },
-          { value: formatDistance(store.stats.distance.km, unit), label: t('poster.travelled') },
+          { value: formatDistance(store.stats.distance.km ?? 0, unit), label: t('poster.travelled') },
         ];
     return renderPoster({
       format, title: title.trim(), subtitle: subtitle.trim(), stats: show.stats ? stats : [],

@@ -9,7 +9,7 @@
   import * as plan from '../data/planRepo';
   import { store } from '../data/store.svelte';
   import * as tripsRepo from '../data/tripsRepo';
-  import { t } from '../i18n';
+  import { t, tn } from '../i18n';
   import Icon from '../ui/Icon.svelte';
 
   let { trip, stops, summary }: { trip: TripRow; stops: StopRow[]; summary: TripSummary } = $props();
@@ -65,7 +65,7 @@
   async function template(k: string): Promise<void> {
     if (!k) return;
     const n = await plan.addItems(trip.id, packingItems(k as PackTemplate, summary.days).map((x) => ({ category: x.category, name: t(`pack.item.${x.key}`), qty: x.qty })));
-    store.toast(t('pack.added', { n }));
+    store.toast(tn('pack.added', n));
   }
   async function addItem(e: Event): Promise<void> {
     e.preventDefault();
@@ -138,7 +138,7 @@
 
   {#if shifts.length}
     <details>
-      <summary>{t('zones.title')} <span class="muted small">{t('zones.count', { n: shifts.length })}</span></summary>
+      <summary>{t('zones.title')} <span class="muted small">{tn('zones.count', shifts.length)}</span></summary>
       <ul class="plain" data-testid="zone-steps">
         {#each shifts as x}
           <li><strong>{x.from.name} → {x.to.name}</strong> {formatShift(x.step.shift)}
@@ -192,7 +192,7 @@
       {#each foreign as c (c)}
         <label>{t('budget.rate', { c, base })}<input type="number" min="0" step="any" value={budget.rates[c] ?? ''} onchange={(e) => setBudget({ rates: { ...budget!.rates, [c]: Number(e.currentTarget.value) } })} data-testid="rate-{c}" /></label>
       {/each}
-      {#if spent.missingRates.length}<p class="hint small">{t('budget.missing', { n: spent.uncounted, c: spent.missingRates.join(', ') })}</p>{/if}
+      {#if spent.missingRates.length}<p class="hint small">{tn('budget.missing', spent.uncounted, { c: spent.missingRates.join(', ') })}</p>{/if}
       <form onsubmit={addExpense} class="expense-form">
         <input type="number" min="0" step="any" bind:value={ex.amount} placeholder={t('budget.amount')} aria-label={t('budget.amount')} data-testid="ex-amount" />
         <input bind:value={ex.currency} placeholder={base} maxlength="3" aria-label={t('budget.currency')} data-testid="ex-currency" />

@@ -65,6 +65,21 @@ great-circle arcs and estimates distance and time. When you are back, **Complete
 trip** logs a visit for every stop in one step, and `Ctrl Z` takes it back.
 From **Places → Wishlist**, tick places and **Add to trip** to start planning.
 
+### Planning tools
+
+Open a trip and scroll below its stops:
+
+- **On your wishlist nearby** lists wishlist places within 150 km of a stop.
+- **Time zones** shows how far the clock moves between stops.
+- **Packing list**: add a template (city, beach, trek, winter, work), then tick things off.
+  Clothes scale with the length of the trip.
+- **Budget**: choose a main currency, add expenses in any currency, and type the
+  exchange rate once per currency. Atlas never fetches rates.
+- **Export itinerary**: a page you can print or save as PDF from any browser, or a
+  calendar file for Google, Apple or Outlook.
+
+Mark a place's **Best months** on its card and Atlas warns when a trip misses them.
+
 ## Timeline and replay
 
 **Timeline** lists every visit by year. **Play replay** animates your travels
@@ -85,6 +100,10 @@ US state high points, Indian state high points, country high points, Alpine
 On a trek, **Find peaks on this track** offers to log the summits you passed.
 You can import your own list from CSV (`name,lat,lon,elevation_m`) or JSON.
 
+**Plan the days** splits a track into day stages using Naismith's rule and points out
+nights where the sleeping height climbs fast. **Compare with another trek** puts two
+profiles on one chart.
+
 ## 3D terrain
 
 A coarse world terrain is built in. For detailed mountains, download a pack
@@ -102,12 +121,36 @@ button explaining how it is worked out.
 **Badges** unlock from your data. They use the date of the trip or visit that
 earned them, and they disappear if you delete that data.
 
+## Insights
+
+Places you were on this day in earlier years, a review of any year, goals for the year
+with your pace, the countries closest to complete, and the people you travel with.
+Click a companion to see only the visits you shared on the map.
+
+## Create
+
+- **Travel poster**: the world or one country, in any theme, saved as an image
+  (about 5,000 pixels on the long side) or as SVG for a print shop.
+- **Replay video**: records your travels playing back on the map, about 30 seconds.
+
+## Photos and location history
+
+In Settings → Import:
+
+- **Photos** reads the place and time stored in JPEG pictures and suggests visits. Only a
+  small preview is kept. You can also add photos on any place card.
+- **Google location history** reads `Timeline.json` exported from Google Maps on your
+  phone, or files from an older Takeout archive. Stops near home and short stops are
+  left out, and you choose which visits to add.
+
 ## Import and export
 
 - **CSV import** (Settings): one row per visit. Atlas matches the columns,
   shows problems and duplicates before importing, and the whole import can be
   undone. Download the template to see the format.
-- **Export**: everything as JSON, places as GeoJSON, places and visits as CSV,
+- **Atlas file**: import your own export, or a friend's. Places, visits and trips you
+  already have are matched, not duplicated.
+- **Export**: everything as JSON (including GPX files and photo previews; not your backup passphrase), places as GeoJSON, places and visits as CSV,
   and treks as GPX.
 
 ## Backups and moving to another computer

@@ -14,7 +14,10 @@ describe('planMerge', () => {
   });
 
   it('is a no-op when the same file is imported twice', () => {
-    const inc: Bundle = { places: [place('a', 'Goa', 15, 74)], visits: [visit('v', 'a', '2020-01-01')] };
+    const inc: Bundle = {
+      companions: [{ id: 'c', name: 'Asha' }], places: [place('a', 'Goa', 15, 74)], visits: [visit('v', 'a', '2020-01-01')], visit_companions: [{ visit_id: 'v', companion_id: 'c' }],
+      place_tags: [{ place_id: 'a', tag: 'Beach' }], region_overrides: [{ level: 'country', code: 'IN', state: 'visited' }],
+    };
     const r = planMerge(inc, inc);
     expect(Object.values(r.rows).flat()).toHaveLength(0);
   });

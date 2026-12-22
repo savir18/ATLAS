@@ -148,6 +148,34 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn damaged_or_foreign_backups_are_refused_and_change_nothing() {
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("a.sqlite");
+        let db = Db::open(&p, None, &d.path().join("b")).unwrap();
+        db.execute("INSERT INTO places(id,type,name,created_at,updated_at) VALUES ('p','town','Goa','t','t')", &[]).unwrap();
+        let sealed = encrypt(&std::fs::read(backup(&db, &d.path().join("plain.sqlite"), None).unwrap()).unwrap(), "pw").unwrap();
+        // One flipped byte anywhere must be noticed.
+        for at in [9usize, 25, 37, sealed.len() / 2, sealed.len() - 1] {
+            let mut b = sealed.clone();
+            b[at] ^= 1;
+            assert!(decrypt(&b, "pw").is_err(), "flip at {at} went unnoticed");
+        }
+        for cut in [0usize, 5, 9, 36, 37, 60, sealed.len() - 1] {
+            assert!(decrypt(&sealed[..cut], "pw").is_err());
+        }
+        for (name, bytes) in [("empty", vec![]), ("text", b"hello".to_vec()), ("half", std::fs::read(d.path().join("plain.sqlite")).unwrap()[..5000].to_vec())] {
+            let f = d.path().join(name);
+            std::fs::write(&f, bytes).unwrap();
+            assert!(prepare_restore(&f, None, d.path()).is_err(), "{name} was accepted");
+        }
+        // A valid database that is not Atlas data.
+        let other = d.path().join("other.sqlite");
+        rusqlite::Connection::open(&other).unwrap().execute_batch("CREATE TABLE t(x)").unwrap();
+        assert!(prepare_restore(&other, None, d.path()).is_err());
+        assert_eq!(db.select("SELECT name FROM places", &[]).unwrap().len(), 1);
+    }
+
+    #[test]
     fn encryption_round_trips_and_rejects_wrong_passphrase() {
         let data = b"hello atlas".repeat(100);
         let enc = encrypt(&data, "correct horse").unwrap();

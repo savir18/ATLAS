@@ -88,12 +88,18 @@ fn err(m: &str) -> std::io::Error {
     std::io::Error::new(std::io::ErrorKind::InvalidData, m.to_string())
 }
 
+const MAX_UNPACKED: u64 = 256 << 20;
+
 fn decompress(data: Vec<u8>, compression: u8) -> std::io::Result<Vec<u8>> {
     match compression {
         0 | 1 => Ok(data),
         2 => {
             let mut out = Vec::with_capacity(data.len() * 3);
-            GzDecoder::new(&data[..]).read_to_end(&mut out)?;
+            // Tiles and directories are far below this; it only stops a decompression bomb.
+            GzDecoder::new(&data[..]).take(MAX_UNPACKED + 1).read_to_end(&mut out)?;
+            if out.len() as u64 > MAX_UNPACKED {
+                return Err(err("compressed block is too large"));
+            }
             Ok(out)
         }
         _ => Err(err("unsupported compression (only none and gzip)")),
@@ -103,10 +109,14 @@ fn decompress(data: Vec<u8>, compression: u8) -> std::io::Result<Vec<u8>> {
 fn parse_directory(raw: &[u8]) -> std::io::Result<Vec<Entry>> {
     let mut pos = 0;
     let n = read_varint(raw, &mut pos)? as usize;
+    // Every entry takes at least four bytes, so a larger count is nonsense.
+    if n > raw.len() / 4 {
+        return Err(err("damaged tile directory"));
+    }
     let mut entries = vec![Entry { tile_id: 0, offset: 0, length: 0, run_length: 0 }; n];
     let mut last = 0u64;
     for e in entries.iter_mut() {
-        last += read_varint(raw, &mut pos)?;
+        last = last.checked_add(read_varint(raw, &mut pos)?).ok_or_else(|| err("damaged tile directory"))?;
         e.tile_id = last;
     }
     for e in entries.iter_mut() {
@@ -118,7 +128,7 @@ fn parse_directory(raw: &[u8]) -> std::io::Result<Vec<Entry>> {
     for i in 0..n {
         let v = read_varint(raw, &mut pos)?;
         entries[i].offset = if v == 0 && i > 0 {
-            entries[i - 1].offset + entries[i - 1].length as u64
+            entries[i - 1].offset.saturating_add(entries[i - 1].length as u64)
         } else {
             v.saturating_sub(1)
         };
@@ -132,7 +142,7 @@ fn find(entries: &[Entry], tile_id: u64) -> Option<Entry> {
         return None;
     }
     let e = entries[idx - 1];
-    if e.run_length == 0 || tile_id < e.tile_id + e.run_length as u64 {
+    if e.run_length == 0 || tile_id < e.tile_id.saturating_add(e.run_length as u64) {
         Some(e)
     } else {
         None
@@ -190,7 +200,7 @@ impl Archive {
 
     /// Decompressed tile bytes, or None when the archive has no such tile.
     pub fn tile(&self, z: u8, x: u32, y: u32) -> std::io::Result<Option<Vec<u8>>> {
-        if z < self.header.min_zoom || z > self.header.max_zoom {
+        if z < self.header.min_zoom || z > self.header.max_zoom || z > 30 || x >> z != 0 || y >> z != 0 {
             return Ok(None);
         }
         let id = zxy_to_tile_id(z, x, y);
@@ -199,7 +209,7 @@ impl Archive {
             let Some(e) = find(&dir_entries, id) else { return Ok(None) };
             if e.run_length > 0 {
                 let mut f = self.file.lock().unwrap();
-                let raw = read_at(&mut f, self.header.data_offset + e.offset, e.length as u64)?;
+                let raw = read_at(&mut f, self.header.data_offset.saturating_add(e.offset), e.length as u64)?;
                 return Ok(Some(decompress(raw, self.header.tile_compression)?));
             }
             let key = (e.offset, e.length as u64);
@@ -209,7 +219,7 @@ impl Archive {
                 None => {
                     let raw = {
                         let mut f = self.file.lock().unwrap();
-                        read_at(&mut f, self.header.leaf_offset + e.offset, e.length as u64)?
+                        read_at(&mut f, self.header.leaf_offset.saturating_add(e.offset), e.length as u64)?
                     };
                     let d = parse_directory(&decompress(raw, self.header.internal_compression)?)?;
                     let mut cache = self.leaves.lock().unwrap();
@@ -237,6 +247,11 @@ impl Archive {
 }
 
 fn read_at(f: &mut File, offset: u64, len: u64) -> std::io::Result<Vec<u8>> {
+    // Never trust a length from the file: a damaged one could ask for terabytes.
+    let size = f.metadata()?.len();
+    if offset.checked_add(len).map_or(true, |end| end > size) {
+        return Err(err("the archive is damaged or incomplete"));
+    }
     f.seek(SeekFrom::Start(offset))?;
     let mut buf = vec![0u8; len as usize];
     f.read_exact(&mut buf)?;
@@ -246,6 +261,43 @@ fn read_at(f: &mut File, offset: u64, len: u64) -> std::io::Result<Vec<u8>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn next(seed: &mut u64) -> u64 {
+        *seed ^= *seed << 13;
+        *seed ^= *seed >> 7;
+        *seed ^= *seed << 17;
+        *seed
+    }
+
+    #[test]
+    fn damaged_archives_give_errors_not_crashes() {
+        let good = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/test-kilimanjaro.pmtiles")).unwrap();
+        // Header, root directory and the first tiles; the rest is only pixels.
+        let good = &good[..good.len().min(400_000)];
+        let d = tempfile::tempdir().unwrap();
+        let p = d.path().join("x.pmtiles");
+        let mut seed = 0x9E3779B97F4A7C15u64;
+        let mut opened = 0;
+        for _ in 0..600 {
+            let mut b = good.to_vec();
+            for _ in 0..1 + next(&mut seed) % 6 {
+                let at = (if next(&mut seed) % 3 == 0 { next(&mut seed) % b.len() as u64 } else { 8 + next(&mut seed) % 600 }) as usize;
+                b[at] = next(&mut seed) as u8;
+            }
+            if next(&mut seed) % 5 == 0 {
+                b.truncate((next(&mut seed) % b.len() as u64) as usize);
+            }
+            std::fs::write(&p, &b).unwrap();
+            if let Ok(a) = Archive::open(&p) {
+                opened += 1;
+                let _ = a.metadata();
+                for (z, x, y) in [(0, 0, 0), (8, 154, 130), (5, 19, 16), (30, 1 << 29, 5), (255, u32::MAX, u32::MAX), (8, 9999, 9999)] {
+                    let _ = a.tile(z, x, y);
+                }
+            }
+        }
+        assert!(opened > 50, "only {opened} variants opened; the test is not exercising tile reads");
+    }
 
     #[test]
     fn tile_ids_match_spec() {

@@ -89,7 +89,7 @@
     <h2>{t('goals.title', { y: year })}</h2>
     {#each goals as { g, p } (g.id)}
       <div class="progress-block">
-        <div class="progress-label goal-line"><span class="grow">{t(`goal.${g.metric}`)}: <b>{formatNumber(p.value)}</b> / {formatNumber(g.target)}</span>
+        <div class="progress-label goal-line"><span class="fill">{t(`goal.${g.metric}`)}: <b>{formatNumber(p.value)}</b> / {formatNumber(g.target)}</span>
           <span class="small">{p.done ? t('goals.done') : g.year !== thisYear ? '' : p.onTrack ? t('goals.onTrack') : t('goals.behind')}</span>
           <button class="icon-btn" onclick={() => plan.setGoal(g.year, g.metric, null)} aria-label={t('goals.remove', { g: t(`goal.${g.metric}`) })}><Icon name="close" size={14} /></button></div>
         <div class="bar" role="progressbar" aria-label={t(`goal.${g.metric}`)} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(p.percent)}><span style="width:{p.percent}%"></span></div>
@@ -108,7 +108,7 @@
       <p class="muted small">{t('gaps.help')}</p>
       <ul class="list compact">
         {#each gaps as g (g.iso2)}
-          <li class="row static"><span class="grow"><button class="link strong" onclick={() => onOpen({ kind: 'country', iso2: g.iso2 })}>{store.countryName(g.iso2)}</button> <span class="muted small">{t('gaps.left', { n: g.remaining, total: g.total })}</span><br /><span class="small">{t('gaps.next')} <button class="link" onclick={() => openRegion(g.nearest.code)}>{store.regionName(g.nearest.code)}</button>{g.nearest.km !== null ? ` · ${formatDistance(g.nearest.km, unit)}` : ''}</span></span></li>
+          <li class="gap"><div><button class="link strong" onclick={() => onOpen({ kind: 'country', iso2: g.iso2 })}>{store.countryName(g.iso2)}</button> <span class="muted small">{t('gaps.left', { n: g.remaining, total: g.total })}</span></div><div class="small">{t('gaps.next')} <button class="link" onclick={() => openRegion(g.nearest.code)}>{store.regionName(g.nearest.code)}</button>{g.nearest.km !== null ? ` · ${formatDistance(g.nearest.km, unit)}` : ''}</div></li>
         {/each}
       </ul>
     </section>
@@ -119,7 +119,7 @@
       <h2>{t('companions.title')}</h2>
       <ul class="list compact">
         {#each friends.slice(0, 30) as c (c.name)}
-          <li><button class="row" onclick={() => showWith(c.name)} title={t('companions.show')}><span class="grow"><strong>{c.name}</strong><span class="muted small">{t('companions.line', { v: c.visits, p: c.places, c: c.countries, d: c.days })}{c.last ? ` · ${t('companions.last', { d: formatFuzzy(fuzzy(c.last, 'month')) })}` : ''}</span></span><Icon name="chevron" size={16} /></button></li>
+          <li><button class="row" onclick={() => showWith(c.name)} title={t('companions.show')}><span class="grow"><strong>{c.name}</strong><span class="muted small">{[tn('n.visits', c.visits), tn('n.places', c.places), tn('n.countries', c.countries), tn('n.days', c.days)].join(' · ')}{c.last ? ` · ${t('companions.last', { d: formatFuzzy(fuzzy(c.last, 'month')) })}` : ''}</span></span><Icon name="chevron" size={16} /></button></li>
         {/each}
       </ul>
     </section>

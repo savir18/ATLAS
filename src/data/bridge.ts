@@ -54,6 +54,12 @@ export const bridge = {
   async readTextFile(path: string): Promise<string> {
     return call('read_text_file', { path });
   },
+  saveTrekFile(trekId: string, originalName: string, sha256: string, text: string): Promise<void> {
+    return call('trek_file_save', { trekId, originalName, sha256, text });
+  },
+  readTrekFile(trekId: string): Promise<string | null> {
+    return call('trek_file_read', { trekId });
+  },
   async backup(path?: string): Promise<string> {
     return call('backup_database', { path: path ?? null });
   },

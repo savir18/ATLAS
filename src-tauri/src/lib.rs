@@ -32,6 +32,16 @@ fn db_batch(state: tauri::State<'_, AppState>, stmts: Vec<Stmt>) -> CmdResult<Ve
 }
 
 #[tauri::command]
+fn trek_file_save(state: tauri::State<'_, AppState>, trek_id: String, original_name: String, sha256: String, text: String) -> CmdResult<()> {
+    state.db.save_trek_file(&trek_id, &original_name, &sha256, &text).map_err(|e| e.0)
+}
+
+#[tauri::command]
+fn trek_file_read(state: tauri::State<'_, AppState>, trek_id: String) -> CmdResult<Option<String>> {
+    state.db.read_trek_file(&trek_id).map_err(|e| e.0)
+}
+
+#[tauri::command]
 fn app_info(state: tauri::State<'_, AppState>, app: tauri::AppHandle) -> Value {
     json!({
         "db": state.db.info,
@@ -120,7 +130,9 @@ pub fn run() {
             app_info,
             write_text_file,
             read_text_file,
-            backup_database
+            backup_database,
+            trek_file_save,
+            trek_file_read
         ])
         .run(tauri::generate_context!())
         .expect("error while running Atlas");

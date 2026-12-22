@@ -45,6 +45,11 @@ fn main() {
                     let stmts: Vec<Stmt> = serde_json::from_value(v["stmts"].clone()).unwrap_or_default();
                     db.batch(&stmts).map(|r| json!(r)).map_err(|e| e.0)
                 }
+                "trek_file_save" => db
+                    .save_trek_file(v["trekId"].as_str().unwrap_or(""), v["originalName"].as_str().unwrap_or(""), v["sha256"].as_str().unwrap_or(""), v["text"].as_str().unwrap_or(""))
+                    .map(|_| Value::Null)
+                    .map_err(|e| e.0),
+                "trek_file_read" => db.read_trek_file(v["trekId"].as_str().unwrap_or("")).map(|r| json!(r)).map_err(|e| e.0),
                 "app_info" => Ok(json!({ "db": db.info, "assets": assets.root(), "version": env!("CARGO_PKG_VERSION"), "dev": true })),
                 _ => Err("unknown command".into()),
             };

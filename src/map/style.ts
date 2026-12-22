@@ -43,6 +43,11 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     admin0: { type: 'geojson', data: `${base}/data/admin0.geojson`, promoteId: 'fid', tolerance: 0.3 },
     admin1: { type: 'geojson', data: `${base}/data/admin1.geojson`, promoteId: 'fid', tolerance: 0.3 },
     pins: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 38, clusterMaxZoom: 7 },
+    'trip-lines': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+    treks: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+    peaks: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+    'trek-hover': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
+    'trip-stops': { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
   };
   let below: LayerSpecification[] = [];
   let above: LayerSpecification[] = [];
@@ -101,6 +106,61 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       paint: { 'line-color': theme.map.selected, 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, 0] },
     },
   ];
+  const trips: LayerSpecification[] = [
+    {
+      id: 'trip-lines-done', type: 'line', source: 'trip-lines', filter: ['all', ['==', ['get', 'status'], 'completed'], ['!', ['get', 'focused']]],
+      layout: { 'line-cap': 'round' }, paint: { 'line-color': theme.map.visited, 'line-width': 1.4, 'line-opacity': 0.55 },
+    },
+    {
+      id: 'trip-lines-planned', type: 'line', source: 'trip-lines', filter: ['all', ['!=', ['get', 'status'], 'completed'], ['!', ['get', 'focused']]],
+      paint: { 'line-color': theme.map.planned, 'line-width': 1.6, 'line-opacity': 0.75, 'line-dasharray': [2, 2] },
+    },
+    {
+      id: 'trip-lines-focus', type: 'line', source: 'trip-lines', filter: ['get', 'focused'],
+      layout: { 'line-cap': 'round' },
+      paint: { 'line-color': theme.ui.accent, 'line-width': 3, 'line-opacity': 0.95 },
+    },
+  ];
+  const treks: LayerSpecification[] = [
+    {
+      id: 'treks-casing', type: 'line', source: 'treks', layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': theme.map.pinStroke, 'line-width': ['case', ['boolean', ['get', 'focused'], false], 6, 3.5], 'line-opacity': 0.8 },
+    },
+    {
+      id: 'treks-line', type: 'line', source: 'treks', layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': ['case', ['boolean', ['get', 'focused'], false], theme.map.selected, theme.map.trek ?? '#c2410c'], 'line-width': ['case', ['boolean', ['get', 'focused'], false], 3.5, 2] },
+    },
+  ];
+  const peakLayers: LayerSpecification[] = [
+    {
+      id: 'peaks-point', type: 'circle', source: 'peaks',
+      paint: {
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4, 8, 7],
+        'circle-color': ['case', ['get', 'bagged'], theme.map.visited, theme.map.pinStroke],
+        'circle-stroke-color': ['case', ['get', 'bagged'], theme.map.pinStroke, theme.map.trek],
+        'circle-stroke-width': 2,
+      },
+    },
+    {
+      id: 'peaks-label', type: 'symbol', source: 'peaks', minzoom: 3,
+      layout: { 'text-field': ['concat', ['get', 'name'], '\n', ['get', 'ele']], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-offset': [0, 1], 'text-anchor': 'top', 'text-optional': true },
+      paint: { 'text-color': theme.map.label, 'text-halo-color': theme.map.labelHalo, 'text-halo-width': 1.4 },
+    },
+  ];
+  const trekHover: LayerSpecification[] = [
+    { id: 'trek-hover', type: 'circle', source: 'trek-hover', paint: { 'circle-radius': 7, 'circle-color': theme.map.selected, 'circle-stroke-color': theme.map.pinStroke, 'circle-stroke-width': 2.5 } },
+  ];
+  const tripStops: LayerSpecification[] = [
+    {
+      id: 'trip-stops', type: 'circle', source: 'trip-stops',
+      paint: { 'circle-color': theme.ui.accent, 'circle-radius': 10, 'circle-stroke-color': theme.map.pinStroke, 'circle-stroke-width': 2 },
+    },
+    {
+      id: 'trip-stops-n', type: 'symbol', source: 'trip-stops',
+      layout: { 'text-field': ['to-string', ['get', 'n']], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-allow-overlap': true, 'text-ignore-placement': true },
+      paint: { 'text-color': theme.ui.accentText },
+    },
+  ];
   const pins: LayerSpecification[] = [
     {
       id: 'pins-cluster', type: 'circle', source: 'pins', filter: ['has', 'point_count'],
@@ -138,6 +198,6 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     glyphs: `${base}/glyphs/{fontstack}/{range}.pbf`,
     sprite: o.basemap ? `${base}/sprites/${theme.flavor === 'dark' ? 'dark' : 'light'}` : undefined,
     sources,
-    layers: [...below, ...shading, ...above, ...borders, ...labels, ...pins],
+    layers: [...below, ...shading, ...above, ...borders, ...treks, ...trips, ...labels, ...pins, ...peakLayers, ...tripStops, ...trekHover],
   } as StyleSpecification;
 }

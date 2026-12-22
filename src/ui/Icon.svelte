@@ -21,6 +21,18 @@
     check: 'M5 12.5 10 17 19 7',
     chevron: 'm9 6 6 6-6 6',
     flag: 'M5 21V4m0 0h11l-2 4 2 4H5',
+    route: 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12-10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM6 15V9a4 4 0 0 1 4-4h2m6 8v2a4 4 0 0 1-4 4h-2',
+    up: 'm6 15 6-6 6 6',
+    play: 'M7 5v14l12-7L7 5Z',
+    mountain: 'm3 20 6-11 4 6 2-3 6 8H3Z',
+    download: 'M12 4v11m0 0-4-4m4 4 4-4M5 20h14',
+    trophy: 'M8 4h8v5a4 4 0 0 1-8 0V4Zm-4 1h4v3a3 3 0 0 1-3-3Zm16 0h-4v3a3 3 0 0 0 3-3ZM12 13v4m-4 3h8',
+    pause: 'M8 5v14M16 5v14',
+    prev: 'M18 6 9 12l9 6V6ZM6 6v12',
+    next: 'M6 6l9 6-9 6V6Zm12 0v12',
+    clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4v5l3 3',
+    down: 'm6 9 6 6 6-6',
+    plane: 'M10 14 3 12l1-2 7 1 4-6h2l-2 7 5 2v2l-6-1-3 5H9l1-6Z',
   };
   let { name, size = 18, title = '' }: { name: string; size?: number; title?: string } = $props();
 </script>

@@ -15,7 +15,7 @@ maplibregl.setWorkerUrl(workerUrl);
 export type AreaState = 'none' | 'wishlist' | 'partial' | 'visited';
 
 export interface ClickTarget {
-  kind: 'place' | 'region' | 'country' | 'empty';
+  kind: 'place' | 'region' | 'country' | 'trek' | 'empty';
   id?: string;
   code?: string;
   iso2?: string;
@@ -32,6 +32,7 @@ export interface ControllerOptions {
   onClick: (t: ClickTarget) => void;
   onMove: (camera: { center: [number, number]; zoom: number }) => void;
   onReady: () => void;
+  onTrackHover?: (trekId: string | null, lngLat: { lat: number; lon: number } | null) => void;
 }
 
 export class MapController {
@@ -43,6 +44,12 @@ export class MapController {
   private states1 = new Map<number, AreaState>();
   private selected: { source: 'admin0' | 'admin1'; ids: number[] } | null = null;
   private pins: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
+  private tripLines: FeatureCollection = { type: 'FeatureCollection', features: [] };
+  private tripStops: FeatureCollection = { type: 'FeatureCollection', features: [] };
+  private dimmed = false;
+  private trekLines: FeatureCollection = { type: 'FeatureCollection', features: [] };
+  private hoverPt: FeatureCollection = { type: 'FeatureCollection', features: [] };
+  private peakPts: FeatureCollection = { type: 'FeatureCollection', features: [] };
   private styleReady = false;
   private hoverPopup: maplibregl.Popup;
   moving = false;
@@ -57,7 +64,7 @@ export class MapController {
       style,
       center: opts.camera?.center ?? [20, 20],
       zoom: opts.camera?.zoom ?? 1.6,
-      maxZoom: 10,
+      maxZoom: 14,
       minZoom: 0.5,
       attributionControl: { compact: true },
       dragRotate: false,
@@ -130,6 +137,39 @@ export class MapController {
     src?.setData(fc);
   }
 
+  setTrips(lines: FeatureCollection, stops: FeatureCollection): void {
+    this.tripLines = lines;
+    this.tripStops = stops;
+    if (!this.styleReady) return;
+    (this.map.getSource('trip-lines') as maplibregl.GeoJSONSource | undefined)?.setData(lines);
+    (this.map.getSource('trip-stops') as maplibregl.GeoJSONSource | undefined)?.setData(stops);
+  }
+
+  setTreks(fc: FeatureCollection): void {
+    this.trekLines = fc;
+    if (this.styleReady) (this.map.getSource('treks') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+  }
+
+  setPeaks(fc: FeatureCollection): void {
+    this.peakPts = fc;
+    if (this.styleReady) (this.map.getSource('peaks') as maplibregl.GeoJSONSource | undefined)?.setData(fc);
+  }
+
+  setTrekHover(p: { lat: number; lon: number } | null): void {
+    this.hoverPt = { type: 'FeatureCollection', features: p ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [p.lon, p.lat] } }] : [] };
+    if (this.styleReady) (this.map.getSource('trek-hover') as maplibregl.GeoJSONSource | undefined)?.setData(this.hoverPt);
+  }
+
+  /** Trip planning mode dims the other pins. */
+  setDimmed(dim: boolean): void {
+    this.dimmed = dim;
+    if (!this.styleReady) return;
+    this.map.setPaintProperty('pins-point', 'circle-opacity', dim ? 0.3 : 1);
+    this.map.setPaintProperty('pins-point', 'circle-stroke-opacity', dim ? 0.3 : 1);
+    this.map.setPaintProperty('pins-cluster', 'circle-opacity', dim ? 0.25 : 0.85);
+    this.map.setPaintProperty('pins-label', 'text-opacity', dim ? 0.35 : 1);
+  }
+
   select(sel: { source: 'admin0' | 'admin1'; ids: number[] } | null): void {
     if (this.selected && this.styleReady) {
       for (const id of this.selected.ids) this.map.setFeatureState({ source: this.selected.source, id }, { selected: false });
@@ -144,6 +184,12 @@ export class MapController {
     for (const [id, s] of this.states0) this.map.setFeatureState({ source: 'admin0', id }, { status: s });
     for (const [id, s] of this.states1) this.map.setFeatureState({ source: 'admin1', id }, { status: s });
     if (this.selected) this.select(this.selected);
+    this.setTrips(this.tripLines, this.tripStops);
+    this.setTreks(this.trekLines);
+    this.setPeaks(this.peakPts);
+    this.setTrekHover(null);
+    this.setDimmed(this.dimmed);
+    this.setMode(this.mode);
   }
 
   flyTo(lon: number, lat: number, zoom?: number): void {
@@ -166,7 +212,17 @@ export class MapController {
       this.opts.onClick({ kind: 'empty', lngLat });
       return;
     }
-    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['pins-cluster', 'pins-point', 'admin1-fill', 'admin0-fill'] });
+    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['trip-stops', 'pins-cluster', 'pins-point', 'treks-line', 'admin1-fill', 'admin0-fill'] });
+    const trek = hits.find((f) => f.layer.id === 'treks-line');
+    if (trek && !hits.some((f) => f.layer.id === 'pins-point' || f.layer.id === 'trip-stops')) {
+      this.opts.onClick({ kind: 'trek', id: trek.properties.trekId as string, lngLat });
+      return;
+    }
+    const stop = hits.find((f) => f.layer.id === 'trip-stops');
+    if (stop) {
+      this.opts.onClick({ kind: 'place', id: stop.properties.placeId as string, lngLat });
+      return;
+    }
     const cluster = hits.find((f) => f.layer.id === 'pins-cluster');
     if (cluster) {
       const src = this.map.getSource('pins') as maplibregl.GeoJSONSource;
@@ -196,9 +252,11 @@ export class MapController {
 
   private handleHover(e: maplibregl.MapMouseEvent): void {
     if (!this.styleReady) return;
-    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['pins-point', 'pins-cluster'] });
+    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['pins-point', 'pins-cluster', 'trip-stops', 'treks-line'] });
     this.map.getCanvas().style.cursor = this.moving ? 'crosshair' : hits.length ? 'pointer' : '';
-    const pin = hits.find((f) => f.layer.id === 'pins-point');
+    const trek = hits.find((f) => f.layer.id === 'treks-line');
+    this.opts.onTrackHover?.(trek ? (trek.properties.trekId as string) : null, trek ? { lat: e.lngLat.lat, lon: e.lngLat.lng } : null);
+    const pin = hits.find((f) => f.layer.id === 'pins-point' || f.layer.id === 'trip-stops');
     if (pin) {
       const el = document.createElement('div');
       el.textContent = String(pin.properties.name ?? '');

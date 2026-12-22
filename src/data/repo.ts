@@ -475,6 +475,6 @@ export async function importAll(data: Record<string, unknown>): Promise<number> 
       stmts.push({ sql: `INSERT OR IGNORE INTO ${t}(${cols.join(',')}) VALUES (${cols.map((_, i) => `?${i + 1}`).join(',')})`, params: cols.map((c) => r[c]) });
     }
   }
-  await write(stmts, ['places', 'visits', 'region_overrides']);
+  await write(stmts, ['places', 'visits', 'region_overrides', 'trips']);
   return stmts.length;
 }

@@ -18,7 +18,16 @@
   import TrashPanel from './features/TrashPanel.svelte';
   import { t } from './i18n';
   import { MapController, type ClickTarget } from './map/controller';
-  import { filterVisits, pinFeatures, shadingMaps } from './map/sync';
+  import { filterVisits, pinFeatures, shadingMaps, tripFeatures } from './map/sync';
+  import TripsPanel from './features/TripsPanel.svelte';
+  import TimelinePanel from './features/TimelinePanel.svelte';
+  import TreksPanel from './features/TreksPanel.svelte';
+  import PeaksPanel from './features/PeaksPanel.svelte';
+  import { baggedSet } from './core/peaks';
+  import type { ProcessedTrack } from './core/gpx/gpx';
+  import ReplayBar from './features/ReplayBar.svelte';
+  import { buildTimeline, frameAt } from './core/replay';
+  import { arcGeometry } from './core/geo/arc';
   import { applyThemeTokens, resolveTheme } from './themes';
   import Icon from './ui/Icon.svelte';
   import Toasts from './ui/Toasts.svelte';
@@ -39,12 +48,16 @@
   const mapStatus = $derived(
     filtered === store.visits
       ? store.status
-      : computeStatus({ places: store.places, visits: filtered, overrides: store.overrides, admin1: store.ref.admin1, countries: store.ref.countries }),
+      : computeStatus({ places: store.places, visits: filtered, overrides: store.overrides, admin1: store.ref.admin1, countries: store.ref.countries, plannedPlaceIds: store.planned }),
   );
 
   const screens = [
     { id: 'map', icon: 'map', label: 'nav.map', key: '' },
     { id: 'places', icon: 'list', label: 'nav.places', key: '' },
+    { id: 'trips', icon: 'route', label: 'nav.trips', key: '' },
+    { id: 'treks', icon: 'mountain', label: 'nav.treks', key: '' },
+    { id: 'peaks', icon: 'flag', label: 'nav.peaks', key: '' },
+    { id: 'timeline', icon: 'clock', label: 'nav.timeline', key: '' },
     { id: 'countries', icon: 'globe', label: 'nav.countries', key: '' },
     { id: 'stats', icon: 'stats', label: 'nav.stats', key: '' },
     { id: 'trash', icon: 'trash', label: 'nav.trash', key: '' },
@@ -97,6 +110,9 @@
           cameraTimer = setTimeout(() => void store.setSetting('camera', camera), 800);
         },
         onReady: () => (mapReady = true),
+        onTrackHover: (trekId, ll) => {
+          if (store.screen === 'treks' && trekId && trekId === store.focusTrekId) store.trekHover = ll;
+        },
       });
     })();
   });
@@ -108,15 +124,62 @@
   $effect(() => {
     ctl?.setMode(store.settings.mode);
   });
+  const timeline = $derived(store.replay.active ? buildTimeline(store.visits, store.places) : null);
+  const replayFrame = $derived(timeline ? frameAt(timeline, store.replay.t) : null);
+  // Replay redraws only when the visible set or the travelling arc changes noticeably.
+  const replayKey = $derived(replayFrame ? `${replayFrame.shown}:${Math.round(replayFrame.nextProgress * 24)}` : '');
+  const arcCache = new Map<string, ReturnType<typeof arcGeometry>>();
+
   $effect(() => {
-    if (!ctl) return;
+    if (!ctl || replayFrame) return;
     const m = shadingMaps(mapStatus, store.ref, store.settings.shadeRegions);
     ctl.setShading(m.countries, m.regions);
   });
   $effect(() => {
-    if (!ctl) return;
+    if (!ctl || replayFrame) return;
     const sel = store.selection;
     ctl.setPins(pinFeatures(store.places, mapStatus.places, store.settings.filters, sel?.kind === 'place' ? sel.id : null));
+  });
+  $effect(() => {
+    void replayKey;
+    if (!ctl || !timeline || !replayFrame) return;
+    const f = replayFrame;
+    const countries = new Map<number, 'partial'>();
+    for (const iso of f.countries) for (const fid of store.ref.countryFids.get(iso) ?? []) countries.set(fid, 'partial');
+    const regions = new Map<number, 'visited'>();
+    for (const code of f.regions) {
+      const r = store.regionByCode.get(code);
+      if (r) regions.set(r.fid, 'visited');
+    }
+    ctl.setShading(countries, regions);
+    const shown = new Set(f.places);
+    const status = new Map(f.places.map((id) => [id, 'visited' as const]));
+    ctl.setPins(pinFeatures(store.places.filter((p) => shown.has(p.id)), status, { visited: true, wishlist: true, other: true, yearFrom: null, yearTo: null, companion: null }, null));
+    const ev = timeline.events;
+    const lines = [];
+    const located: number[] = [];
+    for (let i = 0; i < Math.min(f.shown + 1, ev.length); i++) if (ev[i].lat !== null) located.push(i);
+    for (let k = 1; k < located.length; k++) {
+      const a = ev[located[k - 1]];
+      const b = ev[located[k]];
+      if (a.placeId === b.placeId) continue;
+      const done = located[k] < f.shown;
+      if (!done && f.nextProgress <= 0) continue;
+      const key = `${a.placeId}>${b.placeId}`;
+      let g = arcCache.get(key);
+      if (!g) {
+        g = arcGeometry([a.lon!, a.lat!], [b.lon!, b.lat!]);
+        arcCache.set(key, g);
+      }
+      let geometry = g;
+      if (!done) {
+        const flat = g.coordinates.flat();
+        const take = Math.max(2, Math.round(flat.length * f.nextProgress));
+        geometry = { type: 'MultiLineString', coordinates: [flat.slice(0, take)] };
+      }
+      lines.push({ type: 'Feature' as const, properties: { status: 'completed', focused: !done || located[k] === f.shown - 1, tripId: '' }, geometry });
+    }
+    ctl.setTrips({ type: 'FeatureCollection', features: lines }, { type: 'FeatureCollection', features: [] });
   });
   $effect(() => {
     if (!ctl) return;
@@ -129,6 +192,37 @@
   });
   $effect(() => {
     if (ctl) ctl.moving = store.movingPlaceId !== null;
+  });
+  $effect(() => {
+    if (!ctl) return;
+    const focus = store.focusTrekId;
+    const features = store.liveTreks
+      .filter((x) => x.track_geojson)
+      .map((x) => ({ type: 'Feature' as const, properties: { trekId: x.id, focused: x.id === focus }, geometry: JSON.parse(x.track_geojson!) }));
+    ctl.setTreks({ type: 'FeatureCollection', features });
+  });
+  $effect(() => {
+    if (!ctl) return;
+    const ov = store.screen === 'peaks' ? store.peakOverlay : null;
+    const bagged = baggedSet(store.ascents);
+    const unitFt = store.settings.units === 'imperial';
+    ctl.setPeaks({
+      type: 'FeatureCollection',
+      features: (ov?.peaks ?? []).map((p) => ({
+        type: 'Feature' as const,
+        properties: { id: p.id, name: p.name, bagged: bagged.has(p.id), ele: p.elevation_m === null ? '' : unitFt ? `${Math.round(p.elevation_m * 3.28084)} ft` : `${p.elevation_m} m` },
+        geometry: { type: 'Point' as const, coordinates: [p.lon, p.lat] },
+      })),
+    });
+  });
+  $effect(() => {
+    ctl?.setTrekHover(store.screen === 'treks' ? store.trekHover : null);
+  });
+  $effect(() => {
+    if (!ctl || store.replay.active) return;
+    const tf = tripFeatures(store.trips, store.stopsByTrip, store.legs, store.placeById, store.focusTripId);
+    ctl.setTrips(tf.lines, tf.stops);
+    ctl.setDimmed(store.focusTripId !== null && store.screen === 'trips');
   });
 
   async function handleMapClick(target: ClickTarget): Promise<void> {
@@ -143,6 +237,10 @@
     if (target.kind === 'place' && target.id) select({ kind: 'place', id: target.id });
     else if (target.kind === 'region' && target.code) select({ kind: 'region', code: target.code, lat: target.lngLat.lat, lon: target.lngLat.lon });
     else if (target.kind === 'country' && target.iso2) select({ kind: 'country', iso2: target.iso2 });
+    else if (target.kind === 'trek' && target.id) {
+      store.focusTrekId = target.id;
+      store.screen = 'treks';
+    }
     else store.selection = null;
   }
 
@@ -159,13 +257,17 @@
     } else if (e.key === 'Escape') {
       if (store.paletteOpen) store.paletteOpen = false;
       else if (store.movingPlaceId) store.movingPlaceId = null;
+      else if (store.replay.active) store.replay.active = false;
       else if (store.selection) store.selection = null;
       else if (store.screen !== 'map') store.screen = 'map';
     } else if (mod && e.key.toLowerCase() === 'z' && !typing) {
       e.preventDefault();
       void doUndo();
     } else if (!typing && !mod && !e.altKey) {
-      if (e.key === '/') {
+      if (e.key === ' ' && store.replay.active) {
+        e.preventDefault();
+        (document.querySelector('[data-testid=replay-bar] .round') as HTMLButtonElement | null)?.click();
+      } else if (e.key === '/') {
         e.preventDefault();
         store.paletteOpen = true;
       } else if (e.key === 'e') void store.setSetting('mode', 'explore');
@@ -192,6 +294,27 @@
     } else if (sel.kind === 'draft') ctl.flyTo(sel.lon, sel.lat, 7);
   }
 
+  function detectPeaks(trekId: string, track: ProcessedTrack): void {
+    store.peakCheck = { trekId, track };
+    store.screen = 'peaks';
+  }
+
+  function startReplay(): void {
+    store.selection = null;
+    store.screen = 'map';
+    store.replay.t = 0;
+    store.replay.active = true;
+    ctl?.flyTo(20, 20, 1.4);
+  }
+
+  function fitTrip(tripId: string): void {
+    const pts = (store.stopsByTrip.get(tripId) ?? []).map((s) => store.placeById.get(s.place_id)).filter((p) => p && p.lat != null && p.lon != null);
+    if (!ctl || !pts.length) return;
+    const lons = pts.map((p) => p!.lon!);
+    const lats = pts.map((p) => p!.lat!);
+    ctl.fitBounds([Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], 7);
+  }
+
   function openFromPanel(sel: Selection): void {
     store.selection = sel;
     flyToSelection(sel);
@@ -212,6 +335,10 @@
   {#if store.screen !== 'map'}
     <section class="panel" aria-label={t(`nav.${store.screen}`)}>
       {#if store.screen === 'places'}<PlacesPanel onOpen={openFromPanel} />
+      {:else if store.screen === 'trips'}<TripsPanel onOpen={openFromPanel} onFit={fitTrip} />
+      {:else if store.screen === 'treks'}<TreksPanel onOpen={openFromPanel} onFit={(bb) => ctl?.fitBounds(bb, 13)} onDetectPeaks={detectPeaks} />
+      {:else if store.screen === 'peaks'}<PeaksPanel onFly={(lat, lon) => ctl?.flyTo(lon, lat, 9)} />
+      {:else if store.screen === 'timeline'}<TimelinePanel onOpen={openFromPanel} onPlay={startReplay} />
       {:else if store.screen === 'countries'}<CountriesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'stats'}<StatsPanel onOpen={openFromPanel} />
       {:else if store.screen === 'settings'}<SettingsPanel />
@@ -224,6 +351,9 @@
     <div class="map" bind:this={mapEl} data-testid="map" data-ready={mapReady ? 'true' : 'false'}></div>
     {#if store.ready}
       <MapToolbar {basemapMissing} onOpenPalette={() => (store.paletteOpen = true)} />
+    {/if}
+    {#if store.replay.active && timeline}
+      <ReplayBar {timeline} />
     {/if}
     {#if store.movingPlaceId}
       <div class="banner" role="status">{t('move.hint')} <button class="link" onclick={() => (store.movingPlaceId = null)}>{t('common.cancel')}</button></div>

@@ -72,3 +72,38 @@ export function pinFeatures(places: PlaceRow[], status: Map<string, PlaceStatus>
   }
   return { type: 'FeatureCollection', features };
 }
+
+// ---------- trips ----------
+import { arcGeometry, curvedLine } from '../core/geo/arc';
+import { legModeFor, type LegRow, type StopRow, type TripRow } from '../core/trips';
+import type { Feature, LineString, MultiLineString } from 'geojson';
+
+export function tripFeatures(
+  trips: TripRow[],
+  stopsByTrip: Map<string, StopRow[]>,
+  legs: LegRow[],
+  placeById: Map<string, PlaceRow>,
+  focusId: string | null,
+): { lines: FeatureCollection<MultiLineString | LineString>; stops: FeatureCollection<Point> } {
+  const lines: Feature<MultiLineString>[] = [];
+  const stops: Feature<Point>[] = [];
+  for (const t of trips) {
+    if (t.deleted_at) continue;
+    const focused = t.id === focusId;
+    if (t.status === 'idea' && !focused) continue;
+    const list = (stopsByTrip.get(t.id) ?? []).map((s) => ({ s, p: placeById.get(s.place_id) })).filter((x) => x.p && x.p.lat !== null && x.p.lon !== null);
+    list.forEach(({ s, p }, i) => {
+      if (focused) stops.push({ type: 'Feature', properties: { n: i + 1, placeId: p!.id, stopId: s.id, name: p!.name }, geometry: { type: 'Point', coordinates: [p!.lon!, p!.lat!] } });
+    });
+    for (let i = 1; i < list.length; i++) {
+      const a = list[i - 1];
+      const b = list[i];
+      const mode = legModeFor(legs, a.s.id, b.s.id, null);
+      const from: [number, number] = [a.p!.lon!, a.p!.lat!];
+      const to: [number, number] = [b.p!.lon!, b.p!.lat!];
+      const geometry = mode === 'flight' ? arcGeometry(from, to) : curvedLine(from, to);
+      lines.push({ type: 'Feature', properties: { tripId: t.id, status: t.status, focused, mode }, geometry });
+    }
+  }
+  return { lines: { type: 'FeatureCollection', features: lines }, stops: { type: 'FeatureCollection', features: stops } };
+}

@@ -1,0 +1,233 @@
+{
+ "id": "india-state-highpoints",
+ "name": "Highest peaks of Indian states",
+ "description": "The highest point of 25 of India's 28 states. Assam, Punjab and Uttar Pradesh are left out until their high points are verified.",
+ "source": "Curated; entries marked unverified need a second source",
+ "peaks": [
+  {
+   "name": "Arma Konda",
+   "lat": 18.2333,
+   "lon": 82.7333,
+   "elevation_m": 1680,
+   "country": "IN",
+   "note": "Andhra Pradesh",
+   "verified": false
+  },
+  {
+   "name": "Kangto",
+   "lat": 27.8597,
+   "lon": 92.5317,
+   "elevation_m": 7060,
+   "country": "IN",
+   "note": "Arunachal Pradesh",
+   "verified": true
+  },
+  {
+   "name": "Someshwar Fort",
+   "lat": 27.3167,
+   "lon": 84.3333,
+   "elevation_m": 880,
+   "country": "IN",
+   "note": "Bihar",
+   "verified": false
+  },
+  {
+   "name": "Gaurlata",
+   "lat": 23.25,
+   "lon": 83.85,
+   "elevation_m": 1225,
+   "country": "IN",
+   "note": "Chhattisgarh",
+   "verified": false
+  },
+  {
+   "name": "Sonsogor",
+   "lat": 15.6,
+   "lon": 74.2333,
+   "elevation_m": 1166,
+   "country": "IN",
+   "note": "Goa",
+   "verified": false
+  },
+  {
+   "name": "Girnar",
+   "lat": 21.5272,
+   "lon": 70.5258,
+   "elevation_m": 1069,
+   "country": "IN",
+   "note": "Gujarat",
+   "verified": true
+  },
+  {
+   "name": "Karoh Peak",
+   "lat": 30.7833,
+   "lon": 77.05,
+   "elevation_m": 1467,
+   "country": "IN",
+   "note": "Haryana",
+   "verified": false
+  },
+  {
+   "name": "Reo Purgyil",
+   "lat": 31.8833,
+   "lon": 78.7333,
+   "elevation_m": 6816,
+   "country": "IN",
+   "note": "Himachal Pradesh",
+   "verified": true
+  },
+  {
+   "name": "Parasnath",
+   "lat": 23.9622,
+   "lon": 86.1281,
+   "elevation_m": 1350,
+   "country": "IN",
+   "note": "Jharkhand",
+   "verified": true
+  },
+  {
+   "name": "Mullayanagiri",
+   "lat": 13.3906,
+   "lon": 75.7214,
+   "elevation_m": 1930,
+   "country": "IN",
+   "note": "Karnataka",
+   "verified": true
+  },
+  {
+   "name": "Anamudi",
+   "lat": 10.17,
+   "lon": 77.0606,
+   "elevation_m": 2695,
+   "country": "IN",
+   "note": "Kerala",
+   "verified": true
+  },
+  {
+   "name": "Dhupgarh",
+   "lat": 22.4542,
+   "lon": 78.37,
+   "elevation_m": 1350,
+   "country": "IN",
+   "note": "Madhya Pradesh",
+   "verified": true
+  },
+  {
+   "name": "Kalsubai",
+   "lat": 19.6011,
+   "lon": 73.7106,
+   "elevation_m": 1646,
+   "country": "IN",
+   "note": "Maharashtra",
+   "verified": true
+  },
+  {
+   "name": "Mount Iso",
+   "lat": 25.5833,
+   "lon": 94.05,
+   "elevation_m": 2994,
+   "country": "IN",
+   "note": "Manipur",
+   "verified": false
+  },
+  {
+   "name": "Shillong Peak",
+   "lat": 25.5372,
+   "lon": 91.8839,
+   "elevation_m": 1965,
+   "country": "IN",
+   "note": "Meghalaya",
+   "verified": true
+  },
+  {
+   "name": "Phawngpui",
+   "lat": 22.6333,
+   "lon": 93.0333,
+   "elevation_m": 2157,
+   "country": "IN",
+   "note": "Mizoram",
+   "verified": true
+  },
+  {
+   "name": "Saramati",
+   "lat": 25.7406,
+   "lon": 95.0331,
+   "elevation_m": 3841,
+   "country": "IN",
+   "note": "Nagaland",
+   "verified": true
+  },
+  {
+   "name": "Deomali",
+   "lat": 18.6667,
+   "lon": 82.9833,
+   "elevation_m": 1672,
+   "country": "IN",
+   "note": "Odisha",
+   "verified": false
+  },
+  {
+   "name": "Guru Shikhar",
+   "lat": 24.65,
+   "lon": 72.7789,
+   "elevation_m": 1722,
+   "country": "IN",
+   "note": "Rajasthan",
+   "verified": true
+  },
+  {
+   "name": "Kangchenjunga",
+   "lat": 27.7025,
+   "lon": 88.1475,
+   "elevation_m": 8586,
+   "country": "IN",
+   "note": "Sikkim",
+   "verified": true
+  },
+  {
+   "name": "Doddabetta",
+   "lat": 11.4022,
+   "lon": 76.7364,
+   "elevation_m": 2637,
+   "country": "IN",
+   "note": "Tamil Nadu",
+   "verified": true
+  },
+  {
+   "name": "Doli Gutta",
+   "lat": 18.25,
+   "lon": 80.9833,
+   "elevation_m": 965,
+   "country": "IN",
+   "note": "Telangana",
+   "verified": false
+  },
+  {
+   "name": "Betlingchhip",
+   "lat": 23.8333,
+   "lon": 92.2667,
+   "elevation_m": 930,
+   "country": "IN",
+   "note": "Tripura",
+   "verified": false
+  },
+  {
+   "name": "Nanda Devi",
+   "lat": 30.3761,
+   "lon": 79.9708,
+   "elevation_m": 7816,
+   "country": "IN",
+   "note": "Uttarakhand",
+   "verified": true
+  },
+  {
+   "name": "Sandakphu",
+   "lat": 27.1061,
+   "lon": 88.0017,
+   "elevation_m": 3636,
+   "country": "IN",
+   "note": "West Bengal",
+   "verified": true
+  }
+ ]
+}

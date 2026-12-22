@@ -4,12 +4,26 @@
   import { store, type Selection } from '../data/store.svelte';
   import { t } from '../i18n';
   import BarChart from '../ui/BarChart.svelte';
+  import { formatHeight } from '../core/format';
+  import { peakStats } from '../core/peaks';
 
   let { onOpen }: { onOpen: (s: Selection) => void } = $props();
   const s = $derived(store.stats);
   const unit = $derived(store.settings.units === 'imperial' ? ('mi' as const) : ('km' as const));
   let showMethod = $state<string | null>(null);
   let drill = $state(false);
+  const hUnit = $derived(store.settings.units === 'imperial' ? ('ft' as const) : ('m' as const));
+  const treks = $derived(store.liveTreks);
+  const pk = $derived(peakStats(store.ascents, store.ascentPeaks));
+  const trekKm = $derived(treks.reduce((a, x) => a + (x.distance_km ?? 0), 0));
+  const trekUp = $derived(treks.reduce((a, x) => a + (x.ascent_m ?? 0), 0));
+  const longest = $derived(treks.reduce<(typeof treks)[number] | null>((b, x) => (!b || (x.distance_km ?? 0) > (b.distance_km ?? 0) ? x : b), null));
+  const highestAlt = $derived(Math.max(0, ...treks.map((x) => x.max_elev_m ?? 0), pk.highest?.elevation_m ?? 0));
+  const treksPerYear = $derived.by(() => {
+    const m = new Map<number, number>();
+    for (const x of treks) if (x.start_date) m.set(Number(x.start_date.slice(0, 4)), (m.get(Number(x.start_date.slice(0, 4))) ?? 0) + 1);
+    return [...m.entries()].sort((a, b) => a[0] - b[0]).map(([y, n]) => ({ x: String(y), y: n }));
+  });
 
   function setDen(d: Denominator): void {
     void store.setSetting('denominator', d);
@@ -118,6 +132,23 @@
       <dt>{t('stats.landVisited')}</dt><dd>{formatArea(s.land.visitedKm2, unit)}</dd>
     </dl>
   </section>
+
+  {#if treks.length || pk.count}
+    <section>
+      <h2>{t('stats.mountains')}</h2>
+      <div class="grid2">
+        <div class="kpi small"><span class="num">{formatDistance(trekKm, unit)}</span><span class="lbl">{t('stats.trekked', { n: treks.length })}</span></div>
+        <div class="kpi small"><span class="num">{formatHeight(trekUp, hUnit)}</span><span class="lbl">{t('treks.ascent')}</span></div>
+        <div class="kpi small"><span class="num">{formatHeight(highestAlt, hUnit)}</span><span class="lbl">{t('stats.highestAlt')}</span></div>
+        <div class="kpi small"><span class="num">{pk.count}</span><span class="lbl">{t('stats.peaksBagged')}</span></div>
+      </div>
+      <dl class="facts">
+        {#if pk.highest}<dt>{t('stats.highestSummit')}</dt><dd>{pk.highest.name} · {formatHeight(pk.highest.elevation_m ?? 0, hUnit)}</dd>{/if}
+        {#if longest}<dt>{t('stats.longestTrek')}</dt><dd>{longest.name} · {formatDistance(longest.distance_km ?? 0, unit)}</dd>{/if}
+      </dl>
+      {#if treksPerYear.length > 1}<BarChart data={treksPerYear} label={t('stats.treksPerYear')} color="var(--map-trek)" />{/if}
+    </section>
+  {/if}
 
   {#if s.timeSpent.length}
     <section>

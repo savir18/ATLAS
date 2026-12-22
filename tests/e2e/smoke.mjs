@@ -81,8 +81,55 @@ try {
     await page.waitForTimeout(2500);
   });
   await shot('05-dark-status');
-  await step('undo removes the last change', async () => {
+  await step('plan a trip with two stops, complete it, then undo', async () => {
     await page.getByRole('radio', { name: 'Explore' }).click();
+    await page.getByRole('button', { name: 'Trips' }).click();
+    await page.getByTestId('new-trip').fill('Japan and Brazil');
+    await page.getByRole('button', { name: 'New trip' }).click();
+    await page.getByTestId('trip-detail').waitFor();
+    for (const q of ['Tokyo', 'Kyoto']) {
+      await page.getByTestId('add-stop').fill(q);
+      await page.locator('.add-stop .row').filter({ hasText: q }).first().click();
+    }
+    await page.locator('.stops .n').nth(1).waitFor();
+    await page.getByTestId('complete-trip').click();
+    await page.getByTestId('complete-preview').getByText('This will log 2 visits').waitFor();
+    await page.getByTestId('confirm-complete').click();
+    await page.getByText('Trip completed: 2 visits logged.').waitFor();
+    await page.waitForTimeout(1200);
+    await shot('06-trip');
+    await page.keyboard.press('Control+z');
+    await page.getByText('Undone: complete trip').waitFor();
+  });
+  await step('import a GPX trek, see its profile, and find its summit', async () => {
+    await page.getByRole('button', { name: 'Treks' }).click();
+    await page.getByTestId('gpx-input').setInputFiles(new URL('../fixtures/kilimanjaro.gpx', import.meta.url).pathname);
+    await page.getByTestId('trek-detail').waitFor();
+    await page.locator('.elev canvas').first().waitFor();
+    await page.waitForTimeout(1200);
+    await shot('08-trek');
+    await page.getByRole('button', { name: 'Find peaks on this track' }).click();
+    await page.getByText('Kilimanjaro').first().waitFor();
+  });
+  await step('Seven Summits shows progress after logging an ascent', async () => {
+    await page.getByRole('button', { name: 'Peaks', exact: true }).click();
+    await page.getByRole('button', { name: /All lists/ }).click().catch(() => {});
+    await page.locator('.list .row').filter({ hasText: 'Seven Summits (Bass list)' }).click();
+    await page.getByTestId('peak-progress').getByText('0 of 7 bagged').waitFor();
+    await page.locator('[data-testid^=log-]').first().click();
+    await page.getByTestId('save-ascent').click();
+    await page.getByTestId('peak-progress').getByText('1 of 7 bagged').waitFor();
+    await shot('09-peaks');
+  });
+  await step('timeline lists visits and the replay plays', async () => {
+    await page.getByRole('button', { name: 'Timeline' }).click();
+    await page.getByTestId('play-replay').click();
+    await page.getByTestId('replay-bar').waitFor();
+    await page.getByTestId('replay-play').click();
+    await page.waitForTimeout(2500);
+    await shot('07-replay');
+    await page.keyboard.press('Escape');
+    await page.getByTestId('replay-bar').waitFor({ state: 'detached' });
   });
 } catch (e) {
   await shot('failure');

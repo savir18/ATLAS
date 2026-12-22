@@ -1,0 +1,84 @@
+{
+ "id": "seven-summits-messner",
+ "name": "Seven Summits (Messner list)",
+ "description": "The highest peak of each continent, with Puncak Jaya for Australasia.",
+ "source": "Curated; Reinhold Messner variant",
+ "peaks": [
+  {
+   "name": "Mount Everest",
+   "lat": 27.9881,
+   "lon": 86.925,
+   "elevation_m": 8849,
+   "country": "NP",
+   "alt": [
+    "Sagarmatha",
+    "Chomolungma"
+   ],
+   "note": "Asia"
+  },
+  {
+   "name": "Aconcagua",
+   "lat": -32.6532,
+   "lon": -70.0109,
+   "elevation_m": 6961,
+   "country": "AR",
+   "note": "South America"
+  },
+  {
+   "name": "Denali",
+   "lat": 63.0692,
+   "lon": -151.007,
+   "elevation_m": 6190,
+   "country": "US",
+   "alt": [
+    "Mount McKinley"
+   ],
+   "note": "North America"
+  },
+  {
+   "name": "Kilimanjaro",
+   "lat": -3.0758,
+   "lon": 37.3533,
+   "elevation_m": 5895,
+   "country": "TZ",
+   "alt": [
+    "Kibo",
+    "Uhuru Peak"
+   ],
+   "note": "Africa"
+  },
+  {
+   "name": "Mount Elbrus",
+   "lat": 43.355,
+   "lon": 42.4392,
+   "elevation_m": 5642,
+   "country": "RU",
+   "alt": [
+    "Elbrus"
+   ],
+   "note": "Europe"
+  },
+  {
+   "name": "Vinson Massif",
+   "lat": -78.5254,
+   "lon": -85.6171,
+   "elevation_m": 4892,
+   "country": "AQ",
+   "alt": [
+    "Mount Vinson"
+   ],
+   "note": "Antarctica"
+  },
+  {
+   "name": "Puncak Jaya",
+   "lat": -4.0833,
+   "lon": 137.1833,
+   "elevation_m": 4884,
+   "country": "ID",
+   "alt": [
+    "Carstensz Pyramid"
+   ],
+   "note": "Australasia"
+  }
+ ]
+}

@@ -1,6 +1,26 @@
 # Changelog
 
-## 0.1.0 (in progress)
+## 0.2.0 (in progress)
+
+Phases 5 to 8: trips, timeline and replay, treks, peaks.
+
+- Trips: ordered stops with drag-and-drop, arrive/depart dates, leg modes with
+  great-circle arcs (split at the antimeridian), distance and time estimates,
+  status flow, "Complete trip" with a preview that logs all visits in one undoable step,
+  "Add to trip" from any place, and "promote from wishlist" in bulk
+- Timeline grouped by year with filters; animated replay with scrubber, speed,
+  step and jump-to-year; fuzzy dates spread inside their month or year
+- Treks: GPX import (tracks, routes, waypoints) with spike removal, elevation
+  smoothing, distance, climb, moving time; elevation profile linked both ways to
+  the map; camps and day-by-day stages; original file kept compressed; GPX export
+- Peaks: bundled lists with progress, logging ascents with fuzzy dates, "next up",
+  map overlay, user lists from CSV or JSON, and summit detection on GPX tracks
+- Stats: distance now uses completed trips' legs; trek and peak totals; country
+  cards show first/last visit, days spent and peaks bagged
+
+## 0.1.0
+
+First downloadable build (Windows installer, Linux AppImage and .deb).
 
 Phases 0 to 3 of the plan: foundation, map and places, visits and shading, stats.
 

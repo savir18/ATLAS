@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { arcGeometry, curvedLine, greatCirclePoints, splitAntimeridian } from './geo/arc';
+import { legDurationH, plannedPlaceIds, summarize, visitsForCompletion, type LegRow, type StopRow, type TripRow } from './trips';
+
+const delhi = { stopId: 's1', placeId: 'p1', lat: 28.6139, lon: 77.209, country: 'IN', region: 'IN-DL' };
+const london = { stopId: 's2', placeId: 'p2', lat: 51.5074, lon: -0.1278, country: 'GB', region: 'GB-ENG' };
+const paris = { stopId: 's3', placeId: 'p3', lat: 48.8566, lon: 2.3522, country: 'FR', region: 'FR-IDF' };
+
+describe('arcs', () => {
+  it('Tokyo to Los Angeles splits into two parts at the antimeridian', () => {
+    const g = arcGeometry([139.69, 35.69], [-118.24, 34.05]);
+    expect(g.coordinates).toHaveLength(2);
+    expect(g.coordinates[0].at(-1)![0]).toBe(180);
+    expect(g.coordinates[1][0][0]).toBe(-180);
+    expect(g.coordinates[0].at(-1)![1]).toBeCloseTo(g.coordinates[1][0][1], 6);
+  });
+  it('Delhi to London stays in one part and starts and ends at the stops', () => {
+    const pts = greatCirclePoints([77.209, 28.6139], [-0.1278, 51.5074]);
+    expect(pts).toHaveLength(65);
+    expect(pts[0][0]).toBeCloseTo(77.209, 6);
+    expect(pts[64][1]).toBeCloseTo(51.5074, 6);
+    expect(splitAntimeridian(pts)).toHaveLength(1);
+  });
+  it('great circles bulge toward the pole', () => {
+    const pts = greatCirclePoints([-74, 40.7], [139.7, 35.7]);
+    expect(Math.max(...pts.map((p) => p[1]))).toBeGreaterThan(60);
+  });
+  it('curved lines handle the antimeridian too', () => {
+    expect(curvedLine([178, -18], [-178, -17]).coordinates.length).toBe(2);
+  });
+});
+
+describe('trips', () => {
+  const trip: Pick<TripRow, 'start_date' | 'end_date' | 'date_precision'> = { start_date: '2025-05-01', end_date: '2025-05-10', date_precision: 'day' };
+  it('Delhi to London is about 6,700 km and defaults to a flight', () => {
+    const s = summarize([delhi, london], [], trip);
+    expect(Math.abs(s.totalKm - 6716) / 6716).toBeLessThan(0.01);
+    expect(s.legs[0].mode).toBe('flight');
+    expect(s.days).toBe(10);
+    expect(s.countries).toEqual(['IN', 'GB']);
+  });
+  it('uses the chosen mode and speed', () => {
+    const legs: LegRow[] = [{ id: 'l', trip_id: 't', from_stop_id: 's2', to_stop_id: 's3', mode: 'train', notes: null, deleted_at: null }];
+    const s = summarize([london, paris], legs, trip);
+    expect(s.legs[0].mode).toBe('train');
+    expect(s.legs[0].hours).toBeCloseTo(s.legs[0].km! / 80, 6);
+    expect(legDurationH(750, 'flight')).toBeCloseTo(3, 6);
+  });
+  it('completion dates come from stops, then the trip, then nothing', () => {
+    const stops = [
+      { id: 'a', place_id: 'p1', arrive_date: '2025-05-01', depart_date: '2025-05-03' },
+      { id: 'b', place_id: 'p2', arrive_date: null, depart_date: null },
+    ];
+    const v = visitsForCompletion(stops, trip);
+    expect(v[0]).toMatchObject({ start_date: '2025-05-01', end_date: '2025-05-03', date_precision: 'day' });
+    expect(v[1]).toMatchObject({ start_date: '2025-05-01', end_date: '2025-05-10' });
+    expect(visitsForCompletion(stops.slice(1), { start_date: null, end_date: null, date_precision: 'unknown' })[0].date_precision).toBe('unknown');
+  });
+  it('only planned and ongoing trips mark places as planned', () => {
+    const t = (id: string, status: TripRow['status']): TripRow => ({ id, name: id, status, start_date: null, end_date: null, date_precision: 'unknown', notes: null, created_at: '', updated_at: '', deleted_at: null });
+    const st = (trip_id: string, place_id: string): StopRow => ({ id: trip_id + place_id, trip_id, position: 0, place_id, arrive_date: null, depart_date: null, notes: null, links: null, deleted_at: null });
+    const ids = plannedPlaceIds([t('a', 'planned'), t('b', 'idea'), t('c', 'completed')], [st('a', 'x'), st('b', 'y'), st('c', 'z')]);
+    expect([...ids]).toEqual(['x']);
+  });
+});

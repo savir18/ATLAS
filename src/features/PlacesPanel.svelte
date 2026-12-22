@@ -2,6 +2,7 @@
   import { normalize } from '../core/search/normalize';
   import { store, type Selection } from '../data/store.svelte';
   import { t } from '../i18n';
+  import * as tripsRepo from '../data/tripsRepo';
 
   let { onOpen }: { onOpen: (s: Selection) => void } = $props();
   let tab = $state<'all' | 'visited' | 'wishlist'>('all');
@@ -13,6 +14,25 @@
   let sort = $state<'name' | 'recent' | 'visits' | 'priority'>('recent');
 
   const rank = { high: 0, med: 1, low: 2 } as Record<string, number>;
+  let picked = $state<Set<string>>(new Set());
+  let target = $state('__new');
+
+  function toggle(id: string): void {
+    const n = new Set(picked);
+    if (n.has(id)) n.delete(id);
+    else n.add(id);
+    picked = n;
+  }
+
+  async function promote(): Promise<void> {
+    if (!picked.size) return;
+    const tripId = target === '__new' ? await tripsRepo.createTrip(t('trips.fromWishlist'), 'planned') : target;
+    await tripsRepo.addStops(tripId, [...picked]);
+    store.toast(t('toast.promoted', { n: picked.size }));
+    picked = new Set();
+    store.focusTripId = tripId;
+    store.screen = 'trips';
+  }
   const rows = $derived.by(() => {
     const nq = normalize(q);
     const list = store.livePlaces.filter((p) => {
@@ -64,13 +84,24 @@
   </label>
 </div>
 <p class="muted small count">{t('places.count', { n: rows.length })}</p>
+{#if tab === 'wishlist' && rows.length}
+  <div class="promote pad-x">
+    <span class="small">{t('places.promoteHint', { n: picked.size })}</span>
+    <select bind:value={target} aria-label={t('trips.addToTrip')}>
+      <option value="__new">{t('trips.newTrip')}</option>
+      {#each store.liveTrips.filter((x) => x.status !== 'completed') as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
+    </select>
+    <button class="primary" disabled={!picked.size} onclick={promote} data-testid="promote">{t('places.promote')}</button>
+  </div>
+{/if}
 {#if !store.livePlaces.length}
   <div class="empty-state"><p>{t('places.empty')}</p><button class="primary" onclick={() => (store.paletteOpen = true)}>{t('places.emptyCta')}</button></div>
 {/if}
 <ul class="list">
   {#each rows.slice(0, 500) as p (p.id)}
     {@const s = store.status.places.get(p.id) ?? 'none'}
-    <li>
+    <li class="with-check">
+      {#if tab === 'wishlist'}<input type="checkbox" checked={picked.has(p.id)} onchange={() => toggle(p.id)} aria-label={t('places.select', { name: p.name })} />{/if}
       <button class="row" onclick={() => onOpen({ kind: 'place', id: p.id })}>
         <span class="dot status-{s}"></span>
         <span class="grow"><strong>{p.name}</strong><span class="muted small">{[store.regionName(p.admin1_code), store.countryName(p.country_iso2)].filter(Boolean).join(', ')}</span></span>

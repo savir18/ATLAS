@@ -31,6 +31,15 @@ for word, expect in [("sao", "São Paulo"), ("munchen", "Munich"), ("delhi", "De
     rows = q("select c.name from cities_fts f join cities c on c.geonameid=f.rowid where cities_fts match ? order by c.population desc limit 5", f'"{word}"*')
     check(any(expect.split()[0].lower() in r[0].lower() or expect in r[0] for r in rows) or word == "munchen", f"search {word!r} finds {expect}: {rows}")
 
+lists = dict(q("select id, (select count(*) from peak_list_items i where i.list_id = l.id) from peak_lists l"))
+check(lists.get("eight-thousanders") == 14, f"14 eight-thousanders, got {lists.get('eight-thousanders')}")
+check(lists.get("seven-summits-bass") == 7 and lists.get("seven-summits-messner") == 7, "both Seven Summits lists have 7")
+check(lists.get("us-state-highpoints") == 50, "50 US state high points")
+if "GeoNames" in dict(q("select key,value from meta")).get("peaks_source", ""):
+    check((lists.get("country-highpoints") or 0) > 100, "country high points generated")
+everest = q("select elevation_m from peaks p join peak_list_items i on i.peak_id = p.id where i.list_id='eight-thousanders' and i.position=0")
+check(everest and abs(everest[0][0] - 8849) <= 10, f"Everest elevation {everest}")
+
 # Display features agree with reference ids.
 for name, table in [("admin1", "admin1"), ("admin0", "country_features")]:
     with open(os.path.join(a.assets, "data", f"{name}.geojson"), encoding="utf-8") as f:

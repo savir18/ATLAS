@@ -15,14 +15,14 @@ WORLDVIEW ?= iso
 PYTHON ?= python3
 MAPSHAPER ?= npx --no-install mapshaper
 
-NE_FILES := ne_10m_admin_0_countries ne_10m_admin_0_countries_ind ne_10m_admin_1_states_provinces ne_10m_populated_places_simple
+NE_FILES := ne_10m_admin_0_countries ne_10m_admin_0_countries_ind ne_10m_admin_1_states_provinces ne_10m_populated_places_simple ne_10m_geography_regions_elevation_points
 
-.PHONY: all reference borders glyphs basemap licenses size-report clean dev
+.PHONY: all reference peaks borders glyphs basemap licenses size-report clean dev
 
-all: reference borders glyphs licenses basemap size-report
+all: reference peaks borders glyphs licenses basemap size-report
 
 # Everything except the large basemap download: enough to run the app.
-dev: reference borders glyphs licenses size-report
+dev: reference peaks borders glyphs licenses size-report
 
 $(CACHE)/%.geojson:
 	@mkdir -p $(CACHE)
@@ -38,6 +38,18 @@ CITY_DEP := $(if $(filter ne,$(CITIES)),,$(CACHE)/$(CITIES).txt)
 reference: $(addprefix $(CACHE)/,$(addsuffix .geojson,$(NE_FILES))) $(CITY_DEP)
 	$(PYTHON) build_reference.py --cache $(CACHE) --out $(ASSETS) --build $(BUILD) \
 	  --cities $(if $(filter ne,$(CITIES)),ne,geonames) --worldview $(WORLDVIEW)
+
+PEAKS ?= geonames
+
+$(CACHE)/allCountries.zip:
+	@mkdir -p $(CACHE)
+	curl -sfL --retry 3 -o $@.tmp https://download.geonames.org/export/dump/allCountries.zip && mv $@.tmp $@
+
+PEAK_DEP := $(if $(filter geonames,$(PEAKS)),$(CACHE)/allCountries.zip,)
+
+# Runs after reference: adds peaks and lists to reference.sqlite.
+peaks: reference $(PEAK_DEP)
+	$(PYTHON) build_peaks.py --assets $(ASSETS) --cache $(CACHE) $(if $(PEAK_DEP),--geonames $(CACHE)/allCountries.zip,)
 
 borders: reference
 	@mkdir -p $(ASSETS)/data

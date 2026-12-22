@@ -2,8 +2,14 @@
  * App state. User rows are loaded whole (thousands of rows is small) and
  * reloaded on each change event; derived status and stats recompute from them.
  */
+import { haversineKm } from '../core/geo/distance';
 import { computeStats, type Denominator, type Stats } from '../core/stats';
 import { computeStatus, type StatusResult } from '../core/status';
+import { DEFAULT_SPEEDS, plannedPlaceIds, type LegMode, type LegRow, type StopRow, type TripRow } from '../core/trips';
+import * as tripsRepo from './tripsRepo';
+import * as treksRepo from './treksRepo';
+import * as peaksRepo from './peaksRepo';
+import type { AscentRow, PeakRow } from '../core/peaks';
 import type { OverrideRow, PlaceRow, VisitRow } from '../core/types';
 import { onChange, type Table } from './events';
 import * as repo from './repo';
@@ -12,7 +18,7 @@ import { bridge } from './bridge';
 export type Theme = 'system' | 'light' | 'dark';
 export type Units = 'metric' | 'imperial';
 export type MapMode = 'explore' | 'status';
-export type Screen = 'map' | 'places' | 'stats' | 'countries' | 'settings' | 'about' | 'trash';
+export type Screen = 'map' | 'places' | 'trips' | 'treks' | 'peaks' | 'timeline' | 'stats' | 'countries' | 'achievements' | 'settings' | 'about' | 'trash';
 
 export interface Filters {
   visited: boolean;
@@ -33,6 +39,7 @@ export interface Settings {
   onboarded: boolean;
   camera: { center: [number, number]; zoom: number } | null;
   shadeRegions: boolean;
+  speeds: Record<LegMode, number>;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -45,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   camera: null,
   shadeRegions: true,
+  speeds: { ...DEFAULT_SPEEDS },
 };
 
 export type Selection =
@@ -67,6 +75,20 @@ class AppStore {
   places = $state.raw<PlaceRow[]>([]);
   visits = $state.raw<VisitRow[]>([]);
   overrides = $state.raw<OverrideRow[]>([]);
+  trips = $state.raw<TripRow[]>([]);
+  stops = $state.raw<StopRow[]>([]);
+  legs = $state.raw<LegRow[]>([]);
+  focusTripId = $state<string | null>(null);
+  treks = $state.raw<treksRepo.TrekRow[]>([]);
+  trekStops = $state.raw<treksRepo.TrekStopRow[]>([]);
+  focusTrekId = $state<string | null>(null);
+  trekHover = $state<{ lat: number; lon: number } | null>(null);
+  peakCheck = $state.raw<{ trekId: string; track: import('../core/gpx/gpx').ProcessedTrack } | null>(null);
+  liveTreks = $derived(this.treks.filter((t) => !t.deleted_at));
+  ascents = $state.raw<AscentRow[]>([]);
+  ascentPeaks = $state.raw<Map<string, PeakRow>>(new Map());
+  peakOverlay = $state.raw<{ peaks: PeakRow[]; listName: string } | null>(null);
+  replay = $state({ active: false, playing: false, t: 0, speed: 90 });
   settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));
   info = $state.raw<Record<string, unknown>>({});
 
@@ -77,14 +99,43 @@ class AppStore {
   toasts = $state<Toast[]>([]);
   version = $state(0);
 
+  planned = $derived(plannedPlaceIds(this.trips, this.stops));
+  liveTrips = $derived(this.trips.filter((t) => !t.deleted_at));
+  stopsByTrip = $derived.by(() => {
+    const m = new Map<string, StopRow[]>();
+    for (const st of this.stops) {
+      if (!m.has(st.trip_id)) m.set(st.trip_id, []);
+      m.get(st.trip_id)!.push(st);
+    }
+    for (const list of m.values()) list.sort((a, b) => a.position - b.position);
+    return m;
+  });
+
+  completedTrips = $derived.by(() =>
+    this.trips
+      .filter((t) => !t.deleted_at && t.status === 'completed')
+      .map((t) => {
+        const pts = (this.stopsByTrip.get(t.id) ?? [])
+          .map((st) => this.places.find((p) => p.id === st.place_id))
+          .filter((p) => p && p.lat !== null && p.lon !== null)
+          .map((p) => ({ lat: p!.lat!, lon: p!.lon! }));
+        let km = 0;
+        for (let i = 1; i < pts.length; i++) km += haversineKm(pts[i - 1].lat, pts[i - 1].lon, pts[i].lat, pts[i].lon);
+        return { id: t.id, km, first: pts[0] ?? null, last: pts[pts.length - 1] ?? null };
+      }),
+  );
+
   status: StatusResult = $derived(
-    computeStatus({ places: this.places, visits: this.visits, overrides: this.overrides, admin1: this.ref.admin1, countries: this.ref.countries }),
+    computeStatus({
+      places: this.places, visits: this.visits, overrides: this.overrides, admin1: this.ref.admin1, countries: this.ref.countries,
+      plannedPlaceIds: this.planned,
+    }),
   );
 
   stats: Stats = $derived(
     computeStats({
       status: this.status, countries: this.ref.countries, admin1: this.ref.admin1, places: this.places, visits: this.visits,
-      denominator: this.settings.denominator, home: this.settings.home,
+      denominator: this.settings.denominator, home: this.settings.home, trips: this.completedTrips,
     }),
   );
 
@@ -109,8 +160,8 @@ class AppStore {
       this.info = await bridge.appInfo();
       this.ref = await repo.loadRef();
       const s = await repo.loadSettings();
-      this.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(s as Partial<Settings>), filters: { ...DEFAULT_SETTINGS.filters, ...((s.filters as Partial<Filters>) ?? {}) } };
-      await this.reload(new Set<Table>(['places', 'visits', 'region_overrides']));
+      this.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(s as Partial<Settings>), filters: { ...DEFAULT_SETTINGS.filters, ...((s.filters as Partial<Filters>) ?? {}) }, speeds: { ...DEFAULT_SPEEDS, ...((s.speeds as Partial<Record<LegMode, number>>) ?? {}) } };
+      await this.reload(new Set<Table>(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks']));
       onChange((t) => void this.reload(t));
       this.ready = true;
     } catch (e) {
@@ -124,6 +175,28 @@ class AppStore {
     if (tables.has('places')) jobs.push(repo.loadPlaces().then((r) => void (this.places = r)));
     if (tables.has('visits')) jobs.push(repo.loadVisits().then((r) => void (this.visits = r)));
     if (tables.has('region_overrides')) jobs.push(repo.loadOverrides().then((r) => void (this.overrides = r)));
+    if (tables.has('peaks'))
+      jobs.push(
+        peaksRepo.loadAscents().then(async (r) => {
+          this.ascentPeaks = await peaksRepo.peaksByIds([...new Set(r.map((a) => a.peak_id))]);
+          this.ascents = r;
+        }),
+      );
+    if (tables.has('treks'))
+      jobs.push(
+        treksRepo.loadTreks().then((r) => {
+          this.treks = r.treks;
+          this.trekStops = r.stops;
+        }),
+      );
+    if (tables.has('trips'))
+      jobs.push(
+        tripsRepo.loadTrips().then((r) => {
+          this.trips = r.trips;
+          this.stops = r.stops;
+          this.legs = r.legs;
+        }),
+      );
     await Promise.all(jobs);
     this.version++;
   }

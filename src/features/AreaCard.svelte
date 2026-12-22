@@ -23,6 +23,14 @@
   );
   const regions = $derived(isCountry ? store.ref.admin1.filter((r) => r.iso2 === iso2).sort((a, b) => a.name.localeCompare(b.name)) : []);
   let showRegions = $state(false);
+  const peaksHere = $derived([...store.ascentPeaks.values()].filter((p) => p.country_iso2 === iso2 && store.ascents.some((a) => a.peak_id === p.id)).length);
+  const visitsHere = $derived(store.visits.filter((v) => !v.deleted_at && store.placeById.get(v.place_id)?.country_iso2 === iso2 && !store.placeById.get(v.place_id)?.deleted_at && v.start_date));
+  const firstLast = $derived.by(() => {
+    if (!visitsHere.length) return '';
+    const ds = visitsHere.map((v) => v.start_date!).sort();
+    return ds[0] === ds[ds.length - 1] ? ds[0].slice(0, 4) : `${ds[0].slice(0, 4)} – ${ds[ds.length - 1].slice(0, 4)}`;
+  });
+  const daysHere = $derived(store.stats.timeSpent.find((x) => x.iso2 === iso2)?.days ?? 0);
   let busy = $state(false);
 
   async function setOv(s: OverrideState | null): Promise<void> {
@@ -100,6 +108,9 @@
       <dt>{t('facts.iso')}</dt><dd>{country.iso2}</dd>
       <dt>{t('facts.un')}</dt><dd>{country.un_member ? t('common.yes') : country.un_observer ? t('facts.observer') : t('common.no')}</dd>
       {#if cState}<dt>{t('facts.yourVisits')}</dt><dd>{cState.visits}</dd>{/if}
+      {#if peaksHere}<dt>{t('facts.peaksBagged')}</dt><dd>{peaksHere}</dd>{/if}
+      {#if firstLast}<dt>{t('facts.firstLast')}</dt><dd>{firstLast}</dd>{/if}
+      {#if daysHere}<dt>{t('facts.daysSpent')}</dt><dd>{daysHere}</dd>{/if}
     </dl>
     <p class="muted tiny">{t('facts.dataset', { date: store.ref.meta.built_on ?? '' })}</p>
   {/if}

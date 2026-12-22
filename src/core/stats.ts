@@ -27,6 +27,8 @@ export interface StatsInput {
   visits: VisitRow[];
   denominator: Denominator;
   home: { lat: number; lon: number } | null;
+  /** Completed trips: their leg distance and first/last stop, used instead of home round trips. */
+  trips?: { id: string; km: number; first: { lat: number; lon: number } | null; last: { lat: number; lon: number } | null }[];
 }
 
 export function inDenominator(c: Pick<CountryRef, 'un_member' | 'un_observer'>, d: Denominator): boolean {
@@ -58,7 +60,7 @@ export interface Stats {
   continents: { covered: string[]; antarctica: boolean; byContinent: { continent: string; countries: number }[] };
   regions: { visited: number; perCountry: CountryProgress[] };
   land: { visitedKm2: number; totalKm2: number; percent: number };
-  distance: { km: number | null; aroundEarth: number | null; method: 'home-round-trip' };
+  distance: { km: number | null; aroundEarth: number | null; method: 'trips-and-home-round-trips' };
   visitsPerYear: { year: number; visits: number }[];
   cumulativeCountries: { year: number; countries: number }[];
   visitsTotal: number;
@@ -176,9 +178,17 @@ export function computeStats(input: StatsInput): Stats {
 
   // Distance
   let km: number | null = null;
+  const tripIds = new Set((input.trips ?? []).map((t) => t.id));
   if (input.home) {
     km = 0;
+    const home = input.home;
+    for (const t of input.trips ?? []) {
+      km += t.km;
+      if (t.first) km += haversineKm(home.lat, home.lon, t.first.lat, t.first.lon);
+      if (t.last) km += haversineKm(t.last.lat, t.last.lon, home.lat, home.lon);
+    }
     for (const v of liveVisits) {
+      if (v.trip_id && tripIds.has(v.trip_id)) continue;
       if (!v.start_date || v.date_precision === 'unknown') continue;
       const p = placeById.get(v.place_id)!;
       const pos = placePosition(p, countryByIso);
@@ -263,7 +273,7 @@ export function computeStats(input: StatsInput): Stats {
     },
     regions: { visited: regionsVisited, perCountry },
     land: { visitedKm2: Math.round(visitedKm2), totalKm2: Math.round(totalKm2), percent: totalKm2 ? Math.round((visitedKm2 / totalKm2) * 10000) / 100 : 0 },
-    distance: { km, aroundEarth: km === null ? null : Math.round((km / EARTH_CIRCUMFERENCE_KM) * 100) / 100, method: 'home-round-trip' },
+    distance: { km, aroundEarth: km === null ? null : Math.round((km / EARTH_CIRCUMFERENCE_KM) * 100) / 100, method: 'trips-and-home-round-trips' },
     visitsPerYear,
     cumulativeCountries,
     visitsTotal: liveVisits.length,

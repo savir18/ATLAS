@@ -102,6 +102,16 @@ describe('stats', () => {
     expect(s2.distance.km).toBeGreaterThan(20000);
     expect(s2.extremes.farthestFromHome?.name).toBe('Suva');
   });
+  it('completed trips count their legs plus home to first and last to home, not per-visit round trips', () => {
+    const home = { lat: 0, lon: 0 };
+    const a = place({ lat: 0, lon: 1 });
+    const b = place({ lat: 0, lon: 2 });
+    const vs = [visit({ place_id: a.id, start_date: '2020', date_precision: 'year', trip_id: 't' }), visit({ place_id: b.id, start_date: '2020', date_precision: 'year', trip_id: 't' })];
+    const s = run([a, b], vs, { home, trips: [{ id: 't', km: 111, first: { lat: 0, lon: 1 }, last: { lat: 0, lon: 2 } }] });
+    // 111 (leg) + ~111 (home to a) + ~222 (b to home)
+    expect(s.distance.km).toBeGreaterThan(440);
+    expect(s.distance.km).toBeLessThan(450);
+  });
   it('override visited on a country adds its whole area', () => {
     const s = run([], [], {}, [override('country', 'IN', 'visited')]);
     expect(s.land.visitedKm2).toBe(3000);

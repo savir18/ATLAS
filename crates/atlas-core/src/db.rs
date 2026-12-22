@@ -220,6 +220,33 @@ impl Db {
         Ok(out)
     }
 
+    /// Stores an original GPX file gzip-compressed, keeping the one-file promise.
+    pub fn save_trek_file(&self, trek_id: &str, original_name: &str, sha256: &str, text: &str) -> Result<()> {
+        use flate2::{write::GzEncoder, Compression};
+        use std::io::Write;
+        let mut enc = GzEncoder::new(Vec::new(), Compression::default());
+        enc.write_all(text.as_bytes()).map_err(|e| DbError(e.to_string()))?;
+        let gz = enc.finish().map_err(|e| DbError(e.to_string()))?;
+        let conn = self.conn.lock().map_err(|_| DbError("db lock poisoned".into()))?;
+        conn.execute(
+            "INSERT OR REPLACE INTO trek_files(trek_id, gpx_gzip, original_name, sha256) VALUES (?1, ?2, ?3, ?4)",
+            rusqlite::params![trek_id, gz, original_name, sha256],
+        )?;
+        Ok(())
+    }
+
+    pub fn read_trek_file(&self, trek_id: &str) -> Result<Option<String>> {
+        use std::io::Read;
+        let conn = self.conn.lock().map_err(|_| DbError("db lock poisoned".into()))?;
+        let mut stmt = conn.prepare_cached("SELECT gpx_gzip FROM trek_files WHERE trek_id = ?1")?;
+        let mut rows = stmt.query([trek_id])?;
+        let Some(row) = rows.next()? else { return Ok(None) };
+        let gz: Vec<u8> = row.get(0)?;
+        let mut out = String::new();
+        flate2::read::GzDecoder::new(&gz[..]).read_to_string(&mut out).map_err(|e| DbError(e.to_string()))?;
+        Ok(Some(out))
+    }
+
     /// Clean single-file copy of the user database (no WAL sidecars).
     pub fn backup_to(&self, target: &Path) -> Result<PathBuf> {
         if let Some(p) = target.parent() {
@@ -303,6 +330,21 @@ mod tests {
         assert!(r.is_err());
         let rows = db.select("SELECT count(*) AS n FROM settings", &[]).unwrap();
         assert_eq!(rows[0]["n"], json!(0));
+    }
+
+    #[test]
+    fn trek_files_round_trip_compressed() {
+        let d = tmp();
+        let db = Db::open(&d.path().join("a.sqlite"), None, &d.path().join("b")).unwrap();
+        let now = "2024-01-01";
+        db.execute("INSERT INTO places(id,type,name,created_at,updated_at) VALUES ('p','trek','T',?1,?1)", &[json!(now)]).unwrap();
+        db.execute("INSERT INTO treks(id,place_id,name,created_at,updated_at) VALUES ('t','p','T',?1,?1)", &[json!(now)]).unwrap();
+        let text = "<gpx>".to_string() + &"<trkpt lat=\"1\" lon=\"2\"/>".repeat(5000) + "</gpx>";
+        db.save_trek_file("t", "walk.gpx", "abc", &text).unwrap();
+        assert_eq!(db.read_trek_file("t").unwrap().as_deref(), Some(text.as_str()));
+        let rows = db.select("SELECT length(gpx_gzip) AS n FROM trek_files", &[]).unwrap();
+        assert!(rows[0]["n"].as_i64().unwrap() < (text.len() / 10) as i64);
+        assert!(db.read_trek_file("nope").unwrap().is_none());
     }
 
     #[test]

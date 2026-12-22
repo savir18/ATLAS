@@ -53,12 +53,14 @@
   </div>
 {/if}
 
+{#if !store.replay.active}
 <div class="legend" class:strong={store.settings.mode === 'status'} aria-label={t('legend.title')}>
   <span><i class="sw visited"></i>{t('status.visited')}</span>
   <span><i class="sw partial"></i>{t('status.partial')}</span>
   <span><i class="sw wishlist"></i>{t('status.wishlist')}</span>
   {#if store.settings.mode === 'status'}<span class="muted">{tn('legend.countries', store.stats.countries.visited + store.stats.countries.outside)} · {tn('legend.regions', store.stats.regions.visited)}</span>{/if}
 </div>
+{/if}
 
 {#if basemapMissing}
   <div class="notice" role="status">{t('notice.noBasemap')}</div>

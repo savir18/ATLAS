@@ -7,6 +7,7 @@
   import { t, tn } from '../i18n';
   import Icon from '../ui/Icon.svelte';
   import VisitEditor from './VisitEditor.svelte';
+  import * as tripsRepo from '../data/tripsRepo';
 
   let { id, onFly }: { id: string; onFly: () => void } = $props();
 
@@ -53,6 +54,15 @@
 
   async function saveNotes(): Promise<void> {
     if ((place?.notes ?? '') !== notes) await repo.updatePlace(id, { notes: notes.trim() || null });
+  }
+
+  const inTrips = $derived(store.liveTrips.filter((x) => (store.stopsByTrip.get(x.id) ?? []).some((s) => s.place_id === id)));
+
+  async function addToTrip(value: string): Promise<void> {
+    if (!value) return;
+    const tripId = value === '__new' ? await tripsRepo.createTrip(t('trips.defaultName', { name: place?.name ?? '' }), 'planned') : value;
+    await tripsRepo.addStops(tripId, [id]);
+    store.toast(t('toast.addedToTrip', { trip: store.trips.find((x) => x.id === tripId)?.name ?? t('trips.newTrip') }));
   }
 
   async function setHome(): Promise<void> {
@@ -102,6 +112,17 @@
           <option value="low">{t('priority.low')}</option><option value="med">{t('priority.med')}</option><option value="high">{t('priority.high')}</option>
         </select>
       </label>
+    {/if}
+
+    <label class="inline-label">{t('trips.addToTrip')}
+      <select value="" onchange={(e) => { void addToTrip(e.currentTarget.value); e.currentTarget.value = ''; }} data-testid="add-to-trip">
+        <option value="">{t('trips.choose')}</option>
+        {#each store.liveTrips.filter((x) => x.status !== 'completed') as x (x.id)}<option value={x.id}>{x.name}</option>{/each}
+        <option value="__new">{t('trips.newTrip')}</option>
+      </select>
+    </label>
+    {#if inTrips.length}
+      <p class="muted small">{t('trips.inTrips')} {#each inTrips as x, i (x.id)}{i ? ', ' : ''}<button class="link" onclick={() => { store.focusTripId = x.id; store.screen = 'trips'; }}>{x.name}</button>{/each}</p>
     {/if}
 
     {#if editing}

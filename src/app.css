@@ -224,3 +224,63 @@ form.inline { display: flex; gap: 6px; margin: 4px 0; }
 }
 .has-panel.has-card .search-btn kbd, .has-panel.has-card .search-btn span { display: none; }
 .has-panel.has-card .search-btn { flex: none; }
+
+/* Trips */
+.pad-x { padding-left: 18px; padding-right: 18px; }
+h3.pad-x { margin-top: 14px; }
+.back { align-self: flex-start; text-decoration: none; }
+.title-input { font-size: 1.3rem; font-weight: 700; border: 1px solid transparent !important; background: transparent !important; padding: 4px 6px !important; margin-left: -6px; }
+.title-input:hover, .title-input:focus { border-color: var(--border) !important; background: var(--bg) !important; }
+.trip-summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 4px; }
+.trip-summary div { background: var(--panelAlt); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; }
+.trip-summary b { font-size: 1.02rem; }
+.trip-summary span { font-size: 0.74rem; color: var(--muted); }
+.stops { list-style: none; margin: 0; padding: 0 12px; }
+.stops li { display: flex; gap: 10px; align-items: flex-start; padding: 8px 6px; border-radius: 8px; }
+.stops li:not(.leg) { background: var(--panel); border: 1px solid var(--border); cursor: grab; }
+.stops li.dragging { opacity: 0.4; }
+.stops .n { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--accent); color: var(--accentText); display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; }
+.stops li.leg { padding: 4px 6px 4px 40px; align-items: center; gap: 8px; border-left: 2px dashed var(--border); margin-left: 17px; border-radius: 0; }
+.stops li.leg select { width: auto; padding: 3px 6px; font-size: 0.82rem; }
+.row2.tight { gap: 4px; margin-top: 4px; }
+.row2.tight input { padding: 3px 6px; font-size: 0.8rem; }
+.row-actions.col { flex-direction: column; }
+.link.strong { font-weight: 600; text-decoration: none; color: var(--text); }
+.add-stop { margin: 10px 0; }
+.preview { background: var(--panelAlt); border-radius: var(--radius); padding: 10px 12px; margin: 10px 0; }
+.preview ul { margin: 4px 0; padding-left: 18px; font-size: 0.88rem; }
+button.wide { width: 100%; justify-content: center; padding: 9px; margin: 10px 0; }
+.promote { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 4px 0 8px; }
+.promote select { width: auto; flex: 1; }
+.with-check { display: flex; align-items: center; gap: 4px; padding-left: 8px; }
+
+/* Timeline and replay */
+.year { display: flex; gap: 6px; align-items: baseline; font-size: 1rem; color: var(--text); text-transform: none; letter-spacing: 0; }
+.replay { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); width: min(820px, calc(100% - 140px)); z-index: 3; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); padding: 10px 14px; }
+.replay-controls { display: flex; align-items: center; gap: 8px; }
+.replay-controls select { width: auto; padding: 4px 6px; font-size: 0.82rem; }
+.replay .round { border-radius: 50%; width: 38px; height: 38px; padding: 0; justify-content: center; }
+.replay .date { font-weight: 700; min-width: 76px; font-variant-numeric: tabular-nums; }
+.scrub { flex: 1; accent-color: var(--accent); }
+.replay-counters { display: flex; gap: 16px; margin-top: 6px; font-size: 0.86rem; color: var(--muted); flex-wrap: wrap; }
+.replay-counters b { color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Treks */
+label.button { flex-direction: row; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; margin: 0; color: var(--text); align-self: flex-start; }
+label.button.primary { background: var(--accent); color: var(--accentText); border-color: var(--accent); font-weight: 600; }
+.trek-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.trek-stats div { background: var(--panelAlt); border-radius: 8px; padding: 8px; display: flex; flex-direction: column; }
+.trek-stats b { font-size: 1rem; }
+.trek-stats span { font-size: 0.74rem; color: var(--muted); }
+.elev { width: 100%; }
+.elev .u-legend { display: none; }
+.days { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.days th, .days td { text-align: right; padding: 3px 4px; border-bottom: 1px solid var(--border); }
+.days th:nth-child(2), .days td:nth-child(2) { text-align: left; }
+.wp { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px; align-items: center; padding: 3px 0; }
+.wp input, .wp select { padding: 3px 6px; font-size: 0.84rem; }
+.small-btn { font-size: 0.82rem; padding: 4px 9px; margin: 4px 0; }
+
+.peak-row { align-items: flex-start; gap: 10px; }
+.peak-row .dot { margin-top: 6px; }
+.peak-row .grow > span { display: block; }

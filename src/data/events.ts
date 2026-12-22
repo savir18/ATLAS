@@ -1,5 +1,5 @@
 /** One change event for every write. Stores, map layers and stats listen here. */
-export type Table = 'places' | 'visits' | 'region_overrides' | 'settings' | 'trips';
+export type Table = 'places' | 'visits' | 'region_overrides' | 'settings' | 'trips' | 'treks' | 'peaks';
 type Listener = (tables: Set<Table>) => void;
 
 const listeners = new Set<Listener>();

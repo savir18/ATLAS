@@ -6,12 +6,18 @@ import { layers as protomapsLayers, namedFlavor } from '@protomaps/basemaps';
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
 import type { ThemeDef } from '../themes';
 
+export type MapMode = 'explore' | 'status' | 'scratch' | 'heatmap' | 'poster';
+
 export interface StyleOptions {
   theme: ThemeDef;
   base: string;
   basemap: { maxzoom: number } | null;
-  mode: 'explore' | 'status';
+  mode: MapMode;
+  globe: boolean;
 }
+
+/** Basemap layers that stay visible in scratch mode. */
+export const SCRATCH_KEEP = new Set(['background', 'earth', 'water', 'land', 'admin0-fill', 'admin1-fill', 'scratch-texture', 'admin0-line', 'heat-fill']);
 
 /** Basemap layers the brief excludes: buildings, POIs, minor streets, OSM boundaries. */
 const EXCLUDE = [
@@ -22,8 +28,15 @@ const EXCLUDE = [
 export const SHADING_LAYERS = ['admin0-fill', 'admin1-fill'];
 export const PIN_LAYERS = ['pins-cluster', 'pins-point'];
 
-export function fillOpacity(theme: ThemeDef, mode: 'explore' | 'status'): number {
+export function fillOpacity(theme: ThemeDef, mode: MapMode): number {
+  if (mode === 'heatmap') return 0;
+  if (mode === 'scratch') return 0.92;
   return mode === 'status' ? theme.map.fillOpacityStatus : theme.map.fillOpacityExplore;
+}
+
+/** Heat ramp from feature-state 'heat' in 0..1. */
+export function heatColor(theme: ThemeDef): unknown {
+  return ['interpolate', ['linear'], ['coalesce', ['feature-state', 'heat'], 0], 0, 'rgba(0,0,0,0)', 0.001, theme.map.wishlist, 0.5, theme.map.partial, 1, theme.map.visited];
 }
 
 function statusColor(theme: ThemeDef): unknown {
@@ -60,7 +73,8 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       maxzoom: o.basemap.maxzoom,
       attribution: '© OpenStreetMap contributors · Protomaps · Natural Earth',
     };
-    const all = (protomapsLayers('protomaps', namedFlavor(theme.flavor), { lang: 'en' }) as LayerSpecification[]).filter(
+    const flavor = { ...namedFlavor(theme.flavor), ...theme.flavorOverrides } as ReturnType<typeof namedFlavor>;
+    const all = (protomapsLayers('protomaps', flavor, { lang: 'en' }) as LayerSpecification[]).filter(
       (l) => !EXCLUDE.some((re) => re.test(l.id)),
     );
     const waterIdx = all.findIndex((l) => l.id === 'water');
@@ -87,6 +101,11 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
   const shading: LayerSpecification[] = [
     { id: 'admin0-fill', type: 'fill', source: 'admin0', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': op } },
     { id: 'admin1-fill', type: 'fill', source: 'admin1', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': op } },
+    {
+      id: 'scratch-texture', type: 'fill', source: 'admin0', layout: { visibility: o.mode === 'scratch' ? 'visible' : 'none' },
+      paint: { 'fill-pattern': 'scratch', 'fill-opacity': ['match', ['coalesce', ['feature-state', 'status'], 'none'], 'visited', 0.55, 'partial', 0.4, 0] as never },
+    },
+    { id: 'heat-fill', type: 'fill', source: 'admin1', layout: { visibility: o.mode === 'heatmap' ? 'visible' : 'none' }, paint: { 'fill-color': heatColor(theme) as never, 'fill-opacity': 0.85 } },
   ];
   const borders: LayerSpecification[] = [
     {
@@ -193,8 +212,16 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     },
   ];
 
+  const isDark = /dark|black/.test(theme.flavor);
   return {
     version: 8,
+    projection: { type: o.globe ? 'globe' : 'mercator' },
+    sky: {
+      'sky-color': isDark ? '#0b1220' : '#bcd9ea',
+      'horizon-color': isDark ? '#1d2b3a' : '#f2f6f8',
+      'fog-color': theme.map.water,
+      'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0],
+    },
     glyphs: `${base}/glyphs/{fontstack}/{range}.pbf`,
     sprite: o.basemap ? `${base}/sprites/${theme.flavor === 'dark' ? 'dark' : 'light'}` : undefined,
     sources,

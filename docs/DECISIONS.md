@@ -2,6 +2,10 @@
 
 One dated line per departure from SPEC.md or PLAN.md, newest first.
 
+- 2026-12-22: Phase 10 task 1 done. Mapterhorn's attribution.json lists only open terms: CC BY 2.5–4.0, CC0, public domain (USGS, ASTER), Datenlizenz Deutschland, UK/Canada/France/Taiwan/Romania/Estonia open government licences, the Copernicus DEM licence and Japan GSI terms; none is non-commercial or no-redistribution. Terrain stays on Mapterhorn, with the full source list shipped in About & Licenses.
+- 2026-12-22: Five themes (Light, Dark, Vintage, Minimal, High contrast) plus a colour-blind-safe option using Okabe–Ito colours. Every theme is unit-tested for WCAG AA text contrast and for wishlist/partial/visited separation under protanopia, deuteranopia and tritanopia.
+- 2026-12-22: Peak list matching rejects a same-name GeoNames feature whose height differs by more than 50 m and keeps the curated entry (Black Mesa, OK matched a different 1,597 m mesa).
+
 - 2026-12-22: Peaks come from GeoNames allCountries (PK, MT, VLC; surveyed heights from 800 m, DEM-only heights from 2,500 m) instead of Wikidata SPARQL, which is unreliable for bulk pulls from CI. Curated lists (eight-thousanders, both Seven Summits, US state high points, 25 Indian states) are matched to GeoNames by name and distance with a disagreement report; country high points and Alpine 4000ers are generated. Assam, Punjab and Uttar Pradesh are left out of the Indian list until verified.
 - 2026-12-22: The Alpine 4000ers list is "all named GeoNames summits of 4,000 m or more in the Alps", not the UIAA's 82; the list description says so.
 - 2026-12-22: Phase 0 size spike, measured in CI: the zoom 0-8 basemap is 566 MB (plan estimate 250-450 MB), the whole install 647 MB, inside the 1 GB budget. Zoom 8 stays.

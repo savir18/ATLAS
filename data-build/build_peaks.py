@@ -34,11 +34,16 @@ def numerals(s):
     return {w for w in norm(s).split() if w in NUMERALS}
 
 
-def sim(a, b):
+def _sim(a, b):
     x, y = trigrams(a), trigrams(b)
     if not x or not y:
         return 1.0 if norm(a) == norm(b) else 0.0
     return len(x & y) / len(x | y)
+
+
+def sim(a, b):
+    """Trigram similarity, also comparing with spaces removed (Guru Shikhar = Gurushikhar)."""
+    return max(_sim(a, b), _sim(norm(a).replace(" ", ""), norm(b).replace(" ", "")))
 
 
 def geonames_rows(path, min_elev):
@@ -117,10 +122,12 @@ def main():
                 score = s - dist / 60
                 if s >= 0.45 and dist < 25 and score > best_s:
                     best, best_s = c, score
+            if best and best[5] is not None and abs(best[5] - e["elevation_m"]) > 50:
+                # Same name, different height: most likely a different feature. Keep the curated entry.
+                report.append(f"{L['id']}: {e['name']} list {e['elevation_m']} m vs {best[5]} m ({best[1]}, {best[0]}); kept the curated entry")
+                best = None
             if best:
                 pid = best[0]
-                if best[5] is not None and abs(best[5] - e["elevation_m"]) > 50:
-                    report.append(f"{L['id']}: {e['name']} list {e['elevation_m']} m vs {best[5]} m ({best[1]})")
                 # Curated elevations are checked values: prefer them over a DEM estimate.
                 db.execute("UPDATE peaks SET elevation_m = ?, elevation_measured = 1 WHERE id = ? AND elevation_measured = 0", (e["elevation_m"], pid))
             else:

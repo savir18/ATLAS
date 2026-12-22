@@ -18,9 +18,12 @@
 <div class="toolbar">
   <button class="search-btn" onclick={onOpenPalette} data-testid="open-search"><Icon name="search" size={17} /> <span>{t('toolbar.search')}</span> <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd></button>
   <div class="seg modes" role="radiogroup" aria-label={t('toolbar.mode')}>
-    <button role="radio" aria-checked={store.settings.mode === 'explore'} class:on={store.settings.mode === 'explore'} onclick={() => store.setSetting('mode', 'explore')} title="E">{t('mode.explore')}</button>
-    <button role="radio" aria-checked={store.settings.mode === 'status'} class:on={store.settings.mode === 'status'} onclick={() => store.setSetting('mode', 'status')} title="S">{t('mode.status')}</button>
+    {#each [['explore', 'E'], ['status', 'S'], ['scratch', 'C'], ['heatmap', 'H']] as const as [m, key]}
+      <button role="radio" aria-checked={store.settings.mode === m} class:on={store.settings.mode === m} onclick={() => store.setSetting('mode', m)} title="{t(`mode.${m}`)} ({key})">{t(`mode.${m}`)}</button>
+    {/each}
   </div>
+  <button class="tool-btn" class:on={store.settings.globe} onclick={() => store.setSetting('globe', !store.settings.globe)} aria-pressed={store.settings.globe} title="{t('toolbar.globe')} (G)"><Icon name="globe" size={17} /> <span class="lbl">{t('toolbar.globe')}</span></button>
+  <button class="tool-btn" onclick={() => (store.poster = true)} title="{t('toolbar.poster')} (P)" aria-label={t('toolbar.poster')}><Icon name="frame" size={17} /></button>
   <button class="tool-btn" class:on={active} onclick={() => (showFilters = !showFilters)} aria-expanded={showFilters}><Icon name="layers" size={17} /> {t('toolbar.filters')}</button>
 </div>
 
@@ -49,15 +52,25 @@
         </select>
       </fieldset>
     {/if}
+    {#if store.settings.mode === 'heatmap'}
+      <fieldset>
+        <legend>{t('filters.heatBy')}</legend>
+        <div class="seg small"><button class:on={store.settings.heatBy === 'visits'} onclick={() => store.setSetting('heatBy', 'visits')}>{t('filters.heatVisits')}</button><button class:on={store.settings.heatBy === 'days'} onclick={() => store.setSetting('heatBy', 'days')}>{t('filters.heatDays')}</button></div>
+      </fieldset>
+    {/if}
     <button class="link" onclick={() => store.setSetting('filters', { visited: true, wishlist: true, other: true, yearFrom: null, yearTo: null, companion: null })}>{t('filters.reset')}</button>
   </div>
 {/if}
 
 {#if !store.replay.active}
-<div class="legend" class:strong={store.settings.mode === 'status'} aria-label={t('legend.title')}>
+<div class="legend" class:strong={store.settings.mode !== 'explore'} aria-label={t('legend.title')}>
+  {#if store.settings.mode === 'heatmap'}
+    <span>{t(store.settings.heatBy === 'days' ? 'legend.fewerDays' : 'legend.fewer')}</span><i class="ramp"></i><span>{t(store.settings.heatBy === 'days' ? 'legend.moreDays' : 'legend.more')}</span>
+  {:else}
   <span><i class="sw visited"></i>{t('status.visited')}</span>
-  <span><i class="sw partial"></i>{t('status.partial')}</span>
+  {#if store.settings.mode !== 'scratch'}<span><i class="sw partial"></i>{t('status.partial')}</span>{/if}
   <span><i class="sw wishlist"></i>{t('status.wishlist')}</span>
+  {/if}
   {#if store.settings.mode === 'status'}<span class="muted">{tn('legend.countries', store.stats.countries.visited + store.stats.countries.outside)} · {tn('legend.regions', store.stats.regions.visited)}</span>{/if}
 </div>
 {/if}

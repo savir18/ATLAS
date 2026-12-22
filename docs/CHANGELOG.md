@@ -1,6 +1,17 @@
 # Changelog
 
-## 0.2.0 (in progress)
+## 0.3.0 (in progress)
+
+Phase 9: globe, map modes, themes.
+
+- Globe projection toggle (G) with atmosphere, space background and an optional gentle idle spin
+- Scratch map (C): grey land, visited countries filled and hatched, no labels or roads
+- Heatmap (H): regions coloured by number of visits or days spent
+- Poster mode (P): hides every control for clean screenshots
+- Vintage, Minimal and High-contrast themes; colour-blind-safe shading option; UI size slider
+- Peak lists: stricter matching, spaceless name matching
+
+## 0.2.0
 
 Phases 5 to 8: trips, timeline and replay, treks, peaks.
 

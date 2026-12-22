@@ -15,9 +15,9 @@ import { onChange, type Table } from './events';
 import * as repo from './repo';
 import { bridge } from './bridge';
 
-export type Theme = 'system' | 'light' | 'dark';
+export type Theme = 'system' | 'light' | 'dark' | 'vintage' | 'minimal' | 'high-contrast';
 export type Units = 'metric' | 'imperial';
-export type MapMode = 'explore' | 'status';
+export type MapMode = 'explore' | 'status' | 'scratch' | 'heatmap';
 export type Screen = 'map' | 'places' | 'trips' | 'treks' | 'peaks' | 'timeline' | 'stats' | 'countries' | 'achievements' | 'settings' | 'about' | 'trash';
 
 export interface Filters {
@@ -40,6 +40,11 @@ export interface Settings {
   camera: { center: [number, number]; zoom: number } | null;
   shadeRegions: boolean;
   speeds: Record<LegMode, number>;
+  globe: boolean;
+  spin: boolean;
+  cbSafe: boolean;
+  heatBy: 'visits' | 'days';
+  uiScale: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -53,6 +58,11 @@ export const DEFAULT_SETTINGS: Settings = {
   camera: null,
   shadeRegions: true,
   speeds: { ...DEFAULT_SPEEDS },
+  globe: false,
+  spin: true,
+  cbSafe: false,
+  heatBy: 'visits',
+  uiScale: 1,
 };
 
 export type Selection =
@@ -89,6 +99,7 @@ class AppStore {
   ascentPeaks = $state.raw<Map<string, PeakRow>>(new Map());
   peakOverlay = $state.raw<{ peaks: PeakRow[]; listName: string } | null>(null);
   replay = $state({ active: false, playing: false, t: 0, speed: 90 });
+  poster = $state(false);
   settings = $state<Settings>(structuredClone(DEFAULT_SETTINGS));
   info = $state.raw<Record<string, unknown>>({});
 

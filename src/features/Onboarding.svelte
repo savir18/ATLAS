@@ -27,7 +27,7 @@
         <select value={store.settings.units} onchange={(e) => store.setSetting('units', e.currentTarget.value as 'metric')}><option value="metric">{t('units.metric')}</option><option value="imperial">{t('units.imperial')}</option></select>
       </label>
       <label>{t('settings.theme')}
-        <select value={store.settings.theme} onchange={(e) => store.setSetting('theme', e.currentTarget.value as 'system')}><option value="system">{t('theme.system')}</option><option value="light">{t('theme.light')}</option><option value="dark">{t('theme.dark')}</option></select>
+        <select value={store.settings.theme} onchange={(e) => store.setSetting('theme', e.currentTarget.value as 'system')}>{#each ['system', 'light', 'dark', 'vintage', 'minimal', 'high-contrast'] as th}<option value={th}>{t(`theme.${th}`)}</option>{/each}</select>
       </label>
       <label>{t('stats.denominator')}
         <select value={store.settings.denominator} onchange={(e) => store.setSetting('denominator', e.currentTarget.value as 'un193')}><option value="un193">{t('stats.den193')}</option><option value="un195">{t('stats.den195')}</option><option value="all">{t('stats.denAll', { n: store.ref.countries.length })}</option></select>

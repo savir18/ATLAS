@@ -8,7 +8,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FeatureCollection, Point } from 'geojson';
 import type { ThemeDef } from '../themes';
-import { buildStyle, fillOpacity, SHADING_LAYERS } from './style';
+import { buildStyle, fillOpacity, SCRATCH_KEEP, SHADING_LAYERS, type MapMode } from './style';
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -27,7 +27,8 @@ export interface ControllerOptions {
   base: string;
   basemap: { maxzoom: number } | null;
   theme: ThemeDef;
-  mode: 'explore' | 'status';
+  mode: MapMode;
+  globe: boolean;
   camera: { center: [number, number]; zoom: number } | null;
   onClick: (t: ClickTarget) => void;
   onMove: (camera: { center: [number, number]; zoom: number }) => void;
@@ -35,11 +36,19 @@ export interface ControllerOptions {
   onTrackHover?: (trekId: string | null, lngLat: { lat: number; lon: number } | null) => void;
 }
 
+function isDarkish(t: ThemeDef): boolean {
+  return /dark|black/.test(t.flavor);
+}
+
 export class MapController {
   map: maplibregl.Map;
   private opts: ControllerOptions;
   private theme: ThemeDef;
-  private mode: 'explore' | 'status';
+  private mode: MapMode;
+  private globe: boolean;
+  private heat = new Map<number, number>();
+  private spinning = false;
+  private lastInteraction = Date.now();
   private states0 = new Map<number, AreaState>();
   private states1 = new Map<number, AreaState>();
   private selected: { source: 'admin0' | 'admin1'; ids: number[] } | null = null;
@@ -58,6 +67,7 @@ export class MapController {
     this.opts = opts;
     this.theme = opts.theme;
     this.mode = opts.mode;
+    this.globe = opts.globe;
     const style = this.style();
     this.map = new maplibregl.Map({
       container: opts.container,
@@ -78,8 +88,13 @@ export class MapController {
 
     this.map.on('style.load', () => {
       this.styleReady = true;
+      this.addScratchTexture();
       this.reapply();
     });
+    this.map.on('styleimagemissing', (e) => {
+      if (e.id === 'scratch') this.addScratchTexture();
+    });
+    for (const ev of ['mousedown', 'wheel', 'touchstart', 'dragstart'] as const) this.map.on(ev, () => (this.lastInteraction = Date.now()));
     this.map.once('load', () => opts.onReady());
     this.map.on('moveend', () => {
       const c = this.map.getCenter();
@@ -90,8 +105,27 @@ export class MapController {
     this.map.on('mouseout', () => this.hoverPopup.remove());
   }
 
+  /** A diagonal hatch drawn at runtime: the "scratched off" look, no image file needed. */
+  private addScratchTexture(): void {
+    if (this.map.hasImage('scratch')) return;
+    const n = 16;
+    const c = document.createElement('canvas');
+    c.width = c.height = n;
+    const g = c.getContext('2d')!;
+    g.strokeStyle = this.theme.map.pinStroke;
+    g.globalAlpha = 0.9;
+    g.lineWidth = 2;
+    for (const off of [-n, 0, n]) {
+      g.beginPath();
+      g.moveTo(off, n);
+      g.lineTo(off + n, 0);
+      g.stroke();
+    }
+    this.map.addImage('scratch', g.getImageData(0, 0, n, n), { pixelRatio: 2 });
+  }
+
   private style() {
-    const s = buildStyle({ theme: this.theme, base: this.opts.base, basemap: this.opts.basemap, mode: this.mode });
+    const s = buildStyle({ theme: this.theme, base: this.opts.base, basemap: this.opts.basemap, mode: this.mode, globe: this.globe });
     if (!s.sprite) delete (s as { sprite?: unknown }).sprite;
     return s;
   }
@@ -103,10 +137,49 @@ export class MapController {
     this.map.setStyle(this.style(), { diff: false });
   }
 
-  setMode(mode: 'explore' | 'status'): void {
+  setMode(mode: MapMode): void {
     this.mode = mode;
     if (!this.styleReady) return;
     for (const id of SHADING_LAYERS) this.map.setPaintProperty(id, 'fill-opacity', fillOpacity(this.theme, mode));
+    this.map.setLayoutProperty('scratch-texture', 'visibility', mode === 'scratch' ? 'visible' : 'none');
+    this.map.setLayoutProperty('heat-fill', 'visibility', mode === 'heatmap' ? 'visible' : 'none');
+    // Scratch map: a clean poster look with only land, water and borders.
+    const scratch = mode === 'scratch';
+    for (const l of this.map.getStyle().layers ?? []) {
+      if (SCRATCH_KEEP.has(l.id) || l.id.startsWith('pins') || l.id.startsWith('trip') || l.id.startsWith('trek') || l.id.startsWith('peaks') || l.id.endsWith('-selected')) continue;
+      this.map.setLayoutProperty(l.id, 'visibility', scratch ? 'none' : 'visible');
+    }
+    this.map.setPaintProperty('admin0-fill', 'fill-color', scratch ? ['match', ['coalesce', ['feature-state', 'status'], 'none'], 'visited', this.theme.map.visited, 'partial', this.theme.map.visited, 'wishlist', this.theme.map.wishlist, isDarkish(this.theme) ? '#3a3f42' : '#cfcac2'] : ['match', ['coalesce', ['feature-state', 'status'], 'none'], 'visited', this.theme.map.visited, 'partial', this.theme.map.partial, 'wishlist', this.theme.map.wishlist, 'rgba(0,0,0,0)']);
+  }
+
+  setGlobe(on: boolean): void {
+    this.globe = on;
+    if (this.styleReady) this.map.setProjection({ type: on ? 'globe' : 'mercator' });
+  }
+
+  /** Heatmap values per admin-1 fid, already scaled to 0..1. */
+  setHeat(values: Map<number, number>): void {
+    if (this.styleReady) {
+      for (const id of this.heat.keys()) if (!values.has(id)) this.map.setFeatureState({ source: 'admin1', id }, { heat: 0 });
+      for (const [id, v] of values) this.map.setFeatureState({ source: 'admin1', id }, { heat: v });
+    }
+    this.heat = values;
+  }
+
+  /** Gentle idle spin on the globe; stops while the user interacts. */
+  setSpin(on: boolean): void {
+    if (on === this.spinning) return;
+    this.spinning = on;
+    const step = () => {
+      if (!this.spinning) return;
+      const idle = Date.now() - this.lastInteraction > 4000;
+      if (idle && this.globe && this.map.getZoom() < 3 && !this.map.isMoving()) {
+        const c = this.map.getCenter();
+        this.map.easeTo({ center: [c.lng + 6, c.lat], duration: 1000, easing: (x) => x });
+      }
+      setTimeout(step, 1000);
+    };
+    if (on) step();
   }
 
   /** Applies only the states that changed. */
@@ -190,6 +263,7 @@ export class MapController {
     this.setTrekHover(null);
     this.setDimmed(this.dimmed);
     this.setMode(this.mode);
+    this.setHeat(this.heat);
   }
 
   flyTo(lon: number, lat: number, zoom?: number): void {

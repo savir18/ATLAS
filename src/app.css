@@ -284,3 +284,25 @@ label.button.primary { background: var(--accent); color: var(--accentText); bord
 .peak-row { align-items: flex-start; gap: 10px; }
 .peak-row .dot { margin-top: 6px; }
 .peak-row .grow > span { display: block; }
+
+/* Modes, themes, poster */
+.poster { grid-template-columns: 0 0 1fr 0 !important; }
+.poster .rail { display: none; }
+.poster-exit { position: fixed; top: 14px; right: 14px; z-index: 10; opacity: 0.35; }
+.poster-exit:hover { opacity: 1; }
+.tool-btn .lbl { display: inline; }
+.has-panel.has-card .tool-btn .lbl { display: none; }
+.legend .ramp { width: 90px; height: 10px; border-radius: 3px; background: linear-gradient(90deg, var(--map-wishlist), var(--map-partial), var(--map-visited)); }
+.theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.theme-grid button { flex-direction: column; gap: 4px; font-size: 0.8rem; padding: 8px 4px; }
+.theme-grid button.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.swatch { width: 100%; height: 22px; border-radius: 5px; border: 1px solid var(--border); }
+.swatch.theme-system { background: linear-gradient(90deg, #efe9dd 50%, #2a3235 50%); }
+.swatch.theme-light { background: linear-gradient(90deg, #a9cfdc 30%, #efe9dd 30%, #efe9dd 70%, #1a8a7a 70%); }
+.swatch.theme-dark { background: linear-gradient(90deg, #1d3540 30%, #2a3235 30%, #2a3235 70%, #3fc1a8 70%); }
+.swatch.theme-vintage { background: linear-gradient(90deg, #b8cfc4 30%, #efe2c4 30%, #efe2c4 70%, #9c5a2c 70%); }
+.swatch.theme-minimal { background: linear-gradient(90deg, #dcdcdc 30%, #f7f7f7 30%, #f7f7f7 70%, #262626 70%); }
+.swatch.theme-high-contrast { background: linear-gradient(90deg, #002b5c 30%, #1a1a1a 30%, #1a1a1a 70%, #00c2ff 70%); }
+.toolbar .seg.modes button { padding: 5px 9px; }
+.map.globe { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--map-water) 35%, #0d1524) 0%, #070b14 70%); }
+[data-theme='vintage'] .map.globe, [data-theme='light'] .map.globe, [data-theme='minimal'] .map.globe { background: radial-gradient(circle at 50% 50%, #dbe8ef 0%, #b9cbd6 75%); }

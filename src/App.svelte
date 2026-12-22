@@ -40,8 +40,9 @@
 
   const theme = $derived.by(() => {
     void systemDark;
-    return resolveTheme(store.settings.theme);
+    return resolveTheme(store.settings.theme, store.settings.cbSafe);
   });
+  const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Shading follows the year/companion filters; with no filter it is the full status.
   const filtered = $derived(filterVisits(store.visits, store.settings.filters));
@@ -103,6 +104,7 @@
         basemap,
         theme,
         mode: store.settings.mode,
+        globe: store.settings.globe,
         camera: store.settings.camera,
         onClick: handleMapClick,
         onMove: (camera) => {
@@ -122,7 +124,39 @@
     ctl?.setTheme(theme);
   });
   $effect(() => {
-    ctl?.setMode(store.settings.mode);
+    ctl?.setMode(store.poster && store.settings.mode === 'explore' ? 'poster' : store.settings.mode);
+  });
+  $effect(() => {
+    ctl?.setGlobe(store.settings.globe);
+  });
+  $effect(() => {
+    ctl?.setSpin(store.settings.globe && store.settings.spin && !reducedMotion);
+  });
+  $effect(() => {
+    document.documentElement.style.setProperty('--ui-scale', String(store.settings.uiScale ?? 1));
+  });
+  // Heatmap: visits or days per region, log-scaled to 0..1.
+  $effect(() => {
+    if (!ctl) return;
+    if (store.settings.mode !== 'heatmap') {
+      ctl.setHeat(new Map());
+      return;
+    }
+    const raw = new Map<number, number>();
+    if (store.settings.heatBy === 'visits') {
+      for (const [code, r] of mapStatus.regions) if (r.visits > 0) raw.set(store.regionByCode.get(code)!.fid, r.visits);
+    } else {
+      for (const v of filtered) {
+        if (v.deleted_at || v.date_precision !== 'day' || !v.start_date) continue;
+        const p = store.placeById.get(v.place_id);
+        const r = p?.admin1_code ? store.regionByCode.get(p.admin1_code) : undefined;
+        if (!r || p?.deleted_at) continue;
+        const days = v.end_date ? Math.round((Date.parse(v.end_date) - Date.parse(v.start_date)) / 86_400_000) + 1 : 1;
+        raw.set(r.fid, (raw.get(r.fid) ?? 0) + Math.max(1, days));
+      }
+    }
+    const max = Math.max(1, ...raw.values());
+    ctl.setHeat(new Map([...raw].map(([k, v]) => [k, Math.max(0.05, Math.log1p(v) / Math.log1p(max))])));
   });
   const timeline = $derived(store.replay.active ? buildTimeline(store.visits, store.places) : null);
   const replayFrame = $derived(timeline ? frameAt(timeline, store.replay.t) : null);
@@ -255,7 +289,8 @@
       e.preventDefault();
       store.paletteOpen = !store.paletteOpen;
     } else if (e.key === 'Escape') {
-      if (store.paletteOpen) store.paletteOpen = false;
+      if (store.poster) store.poster = false;
+      else if (store.paletteOpen) store.paletteOpen = false;
       else if (store.movingPlaceId) store.movingPlaceId = null;
       else if (store.replay.active) store.replay.active = false;
       else if (store.selection) store.selection = null;
@@ -272,6 +307,10 @@
         store.paletteOpen = true;
       } else if (e.key === 'e') void store.setSetting('mode', 'explore');
       else if (e.key === 's') void store.setSetting('mode', 'status');
+      else if (e.key === 'c') void store.setSetting('mode', 'scratch');
+      else if (e.key === 'h') void store.setSetting('mode', 'heatmap');
+      else if (e.key === 'g') void store.setSetting('globe', !store.settings.globe);
+      else if (e.key === 'p') store.poster = !store.poster;
     }
   }
 
@@ -321,7 +360,7 @@
   }
 </script>
 
-<div class="app" class:has-panel={store.screen !== 'map'} class:has-card={!!store.selection}>
+<div class="app" class:has-panel={store.screen !== 'map' && !store.poster} class:has-card={!!store.selection && !store.poster} class:poster={store.poster}>
   <nav class="rail" aria-label={t('nav.label')}>
     <div class="brand" title="Atlas"><Icon name="pin" size={22} /></div>
     {#each screens as s}
@@ -332,7 +371,7 @@
     {/each}
   </nav>
 
-  {#if store.screen !== 'map'}
+  {#if store.screen !== 'map' && !store.poster}
     <section class="panel" aria-label={t(`nav.${store.screen}`)}>
       {#if store.screen === 'places'}<PlacesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'trips'}<TripsPanel onOpen={openFromPanel} onFit={fitTrip} />
@@ -348,8 +387,8 @@
   {/if}
 
   <main class="map-wrap">
-    <div class="map" bind:this={mapEl} data-testid="map" data-ready={mapReady ? 'true' : 'false'}></div>
-    {#if store.ready}
+    <div class="map" class:globe={store.settings.globe} bind:this={mapEl} data-testid="map" data-ready={mapReady ? 'true' : 'false'}></div>
+    {#if store.ready && !store.poster}
       <MapToolbar {basemapMissing} onOpenPalette={() => (store.paletteOpen = true)} />
     {/if}
     {#if store.replay.active && timeline}
@@ -363,7 +402,10 @@
     {/if}
   </main>
 
-  {#if store.selection}
+  {#if store.poster}
+    <button class="poster-exit" onclick={() => (store.poster = false)}>{t('poster.exit')}</button>
+  {/if}
+  {#if store.selection && !store.poster}
     <aside class="card" aria-label={t('card.label')}>
       <button class="icon-btn close" onclick={() => (store.selection = null)} aria-label={t('common.close')}><Icon name="close" /></button>
       {#key store.selection}

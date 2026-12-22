@@ -43,11 +43,18 @@
 <div class="settings">
   <section>
     <h2>{t('settings.appearance')}</h2>
-    <div class="seg" role="radiogroup" aria-label={t('settings.theme')}>
-      {#each ['system', 'light', 'dark'] as const as th}
-        <button role="radio" aria-checked={store.settings.theme === th} class:on={store.settings.theme === th} onclick={() => store.setSetting('theme', th)}>{t(`theme.${th}`)}</button>
+    <div class="theme-grid" role="radiogroup" aria-label={t('settings.theme')}>
+      {#each ['system', 'light', 'dark', 'vintage', 'minimal', 'high-contrast'] as const as th}
+        <button role="radio" aria-checked={store.settings.theme === th} class:on={store.settings.theme === th} onclick={() => store.setSetting('theme', th)}>
+          <span class="swatch theme-{th}"></span>{t(`theme.${th}`)}
+        </button>
       {/each}
     </div>
+    <label class="check"><input type="checkbox" checked={store.settings.cbSafe} onchange={(e) => store.setSetting('cbSafe', e.currentTarget.checked)} /> {t('settings.cbSafe')}</label>
+    <label class="check"><input type="checkbox" checked={store.settings.spin} onchange={(e) => store.setSetting('spin', e.currentTarget.checked)} /> {t('settings.spin')}</label>
+    <label>{t('settings.uiScale', { p: Math.round((store.settings.uiScale ?? 1) * 100) })}
+      <input type="range" min="0.85" max="1.4" step="0.05" value={store.settings.uiScale ?? 1} onchange={(e) => store.setSetting('uiScale', Number(e.currentTarget.value))} />
+    </label>
   </section>
   <section>
     <h2>{t('settings.units')}</h2>

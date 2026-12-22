@@ -15,6 +15,7 @@
   const meta = $derived(store.ref.meta);
   const shortcuts = [
     ['Ctrl/⌘ K', 'shortcut.search'], ['/', 'shortcut.search'], ['E', 'shortcut.explore'], ['S', 'shortcut.status'],
+    ['C', 'shortcut.scratch'], ['H', 'shortcut.heat'], ['G', 'shortcut.globe'], ['P', 'shortcut.poster'], ['Space', 'shortcut.replay'],
     ['Ctrl/⌘ Z', 'shortcut.undo'], ['Esc', 'shortcut.close'],
   ];
 </script>

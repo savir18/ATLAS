@@ -131,6 +131,24 @@ try {
     await page.keyboard.press('Escape');
     await page.getByTestId('replay-bar').waitFor({ state: 'detached' });
   });
+  await step('globe, scratch, heatmap and vintage theme render', async () => {
+    await page.getByRole('button', { name: 'Map', exact: true }).click();
+    await page.keyboard.press('Escape');
+    await page.getByRole('radio', { name: 'Scratch' }).click();
+    await page.waitForTimeout(1500);
+    await shot('10-scratch');
+    await page.getByRole('radio', { name: 'Heat' }).click();
+    await page.waitForTimeout(1200);
+    await shot('11-heat');
+    await page.getByRole('radio', { name: 'Explore' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('radio', { name: 'Vintage' }).click();
+    await page.getByRole('button', { name: 'Map', exact: true }).click();
+    await page.keyboard.press('g');
+    await page.waitForTimeout(2500);
+    await shot('12-globe-vintage');
+    await page.keyboard.press('g');
+  });
 } catch (e) {
   await shot('failure');
   console.log('FAILED');

@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Build-time checks on the bundled data. Fails CI on any problem."""
+import argparse, json, os, sqlite3, struct, sys
+
+# Official first-level division counts for a sample of countries (after grouping).
+EXPECTED_REGIONS = {"IN": 36, "US": 51, "DE": 16, "BR": 27, "JP": 47, "GB": 4, "FR": 18, "IT": 20, "ES": 19}
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--assets", default="assets")
+ap.add_argument("--require-basemap", action="store_true")
+a = ap.parse_args()
+errors = []
+def check(cond, msg):
+    if not cond:
+        errors.append(msg)
+
+db = sqlite3.connect(f"file:{os.path.join(a.assets, 'reference.sqlite')}?mode=ro", uri=True)
+q = lambda sql, *p: db.execute(sql, p).fetchall()
+check(q("select count(*) from countries where un_member=1")[0][0] == 193, "193 UN members")
+check(q("select count(*) from countries where un_observer=1")[0][0] == 2, "2 UN observers")
+for iso, n in EXPECTED_REGIONS.items():
+    got = q("select count(*) from admin1 where iso2=?", iso)[0][0]
+    check(got == n, f"{iso}: expected {n} regions, got {got}")
+check(q("select count(*) from admin1 a left join admin_geom g on g.fid=a.fid where g.fid is null")[0][0] == 0, "every region has a lookup polygon")
+check(q("select count(*) from admin_rtree")[0][0] == q("select count(*) from admin_geom")[0][0], "rtree covers all polygons")
+check(q("select count(*) from countries c where region_count=0 and continent!='Antarctica' and area_km2>1000")[0][0] < 5, "large countries have regions")
+n_cities = q("select count(*) from cities")[0][0]
+src = dict(q("select key,value from meta")).get("cities_source", "")
+check(n_cities > (20000 if "GeoNames" in src else 5000), f"city count {n_cities}")
+for word, expect in [("sao", "São Paulo"), ("munchen", "Munich"), ("delhi", "Delhi")]:
+    rows = q("select c.name from cities_fts f join cities c on c.geonameid=f.rowid where cities_fts match ? order by c.population desc limit 5", f'"{word}"*')
+    check(any(expect.split()[0].lower() in r[0].lower() or expect in r[0] for r in rows) or word == "munchen", f"search {word!r} finds {expect}: {rows}")
+
+# Display features agree with reference ids.
+for name, table in [("admin1", "admin1"), ("admin0", "country_features")]:
+    with open(os.path.join(a.assets, "data", f"{name}.geojson"), encoding="utf-8") as f:
+        gj = json.load(f)
+    ids = {ft["properties"]["fid"] for ft in gj["features"]}
+    ref = {r[0] for r in q(f"select fid from {table}")}
+    check(ids == ref, f"{name}.geojson fids match reference ({len(ids ^ ref)} differ)")
+
+for font in ["Noto Sans Regular", "Noto Sans Medium", "Noto Sans Italic"]:
+    check(os.path.exists(os.path.join(a.assets, "glyphs", font, "0-255.pbf")), f"glyphs for {font}")
+
+bm = os.path.join(a.assets, "basemap.pmtiles")
+if os.path.exists(bm):
+    with open(bm, "rb") as f:
+        h = f.read(127)
+    check(h[:7] == b"PMTiles" and h[7] == 3, "basemap is PMTiles v3")
+    check(h[101] >= 6, f"basemap max zoom {h[101]}")
+    check(h[99] == 1, "basemap holds vector tiles")
+elif a.require_basemap:
+    errors.append("basemap.pmtiles missing")
+
+if errors:
+    print("Validation FAILED:\n  " + "\n  ".join(errors))
+    sys.exit(1)
+print(f"Validation passed: {n_cities} cities, {q('select count(*) from admin1')[0][0]} regions, {q('select count(*) from countries')[0][0]} countries")

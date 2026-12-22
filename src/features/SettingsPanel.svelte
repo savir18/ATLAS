@@ -1,0 +1,106 @@
+<script lang="ts">
+  import { placesCsv, placesGeoJson, visitsCsv } from '../core/export';
+  import { bridge } from '../data/bridge';
+  import { pickBackupPath, saveText, stamp } from '../data/files';
+  import * as repo from '../data/repo';
+  import { store } from '../data/store.svelte';
+  import { t } from '../i18n';
+  import HomePicker from './HomePicker.svelte';
+
+  let busy = $state(false);
+  let fileInput: HTMLInputElement;
+
+  async function run(fn: () => Promise<unknown>, ok: (r: unknown) => string): Promise<void> {
+    busy = true;
+    try {
+      const r = await fn();
+      if (r !== null) store.toast(ok(r));
+    } catch (e) {
+      store.toast(t('toast.failed', { e: String(e) }), { kind: 'error' });
+    } finally {
+      busy = false;
+    }
+  }
+
+  const exportJson = () => run(async () => saveText(`atlas-export-${stamp()}.json`, JSON.stringify(await repo.exportAll(), null, 1), 'application/json'), (p) => t('toast.exported', { p: String(p) }));
+  const exportGeo = () => run(() => saveText(`atlas-places-${stamp()}.geojson`, placesGeoJson(store.places, store.status.places, store.status.visitCount), 'application/geo+json'), (p) => t('toast.exported', { p: String(p) }));
+  const exportPlacesCsv = () => run(() => saveText(`atlas-places-${stamp()}.csv`, placesCsv(store.places, store.status.places), 'text/csv'), (p) => t('toast.exported', { p: String(p) }));
+  const exportVisitsCsv = () => run(() => saveText(`atlas-visits-${stamp()}.csv`, visitsCsv(store.visits, store.places), 'text/csv'), (p) => t('toast.exported', { p: String(p) }));
+  const backupNow = () => run(() => bridge.backup(), (p) => t('toast.backup', { p: String(p) }));
+  const backupTo = () => run(async () => { const p = await pickBackupPath(`atlas-${stamp()}.sqlite`); return p ? bridge.backup(p) : null; }, (p) => t('toast.backup', { p: String(p) }));
+
+  async function importFile(e: Event): Promise<void> {
+    const f = (e.currentTarget as HTMLInputElement).files?.[0];
+    if (!f) return;
+    await run(async () => repo.importAll(JSON.parse(await f.text())), (n) => t('toast.imported', { n: String(n) }));
+    fileInput.value = '';
+  }
+
+  const info = $derived(store.info as { dataDir?: string; db?: { user_db?: string; schema_version?: number }; version?: string });
+</script>
+
+<header class="panel-head"><h1>{t('settings.title')}</h1></header>
+<div class="settings">
+  <section>
+    <h2>{t('settings.appearance')}</h2>
+    <div class="seg" role="radiogroup" aria-label={t('settings.theme')}>
+      {#each ['system', 'light', 'dark'] as const as th}
+        <button role="radio" aria-checked={store.settings.theme === th} class:on={store.settings.theme === th} onclick={() => store.setSetting('theme', th)}>{t(`theme.${th}`)}</button>
+      {/each}
+    </div>
+  </section>
+  <section>
+    <h2>{t('settings.units')}</h2>
+    <div class="seg" role="radiogroup" aria-label={t('settings.units')}>
+      <button role="radio" aria-checked={store.settings.units === 'metric'} class:on={store.settings.units === 'metric'} onclick={() => store.setSetting('units', 'metric')}>{t('units.metric')}</button>
+      <button role="radio" aria-checked={store.settings.units === 'imperial'} class:on={store.settings.units === 'imperial'} onclick={() => store.setSetting('units', 'imperial')}>{t('units.imperial')}</button>
+    </div>
+  </section>
+  <section>
+    <h2>{t('stats.denominator')}</h2>
+    <select value={store.settings.denominator} onchange={(e) => store.setSetting('denominator', e.currentTarget.value as 'un193')}>
+      <option value="un193">{t('stats.den193')}</option>
+      <option value="un195">{t('stats.den195')}</option>
+      <option value="all">{t('stats.denAll', { n: store.ref.countries.length })}</option>
+    </select>
+  </section>
+  <section>
+    <h2>{t('settings.home')}</h2>
+    <p class="muted small">{store.settings.home ? t('settings.homeIs', { name: store.settings.home.name }) : t('settings.noHome')}</p>
+    <HomePicker />
+  </section>
+  <section>
+    <h2>{t('settings.export')}</h2>
+    <p class="muted small">{t('settings.exportHelp')}</p>
+    <div class="actions wrap">
+      <button disabled={busy} onclick={exportJson}>{t('settings.exportJson')}</button>
+      <button disabled={busy} onclick={exportGeo}>{t('settings.exportGeo')}</button>
+      <button disabled={busy} onclick={exportPlacesCsv}>{t('settings.exportPlaces')}</button>
+      <button disabled={busy} onclick={exportVisitsCsv}>{t('settings.exportVisits')}</button>
+    </div>
+  </section>
+  <section>
+    <h2>{t('settings.import')}</h2>
+    <p class="muted small">{t('settings.importHelp')}</p>
+    <input bind:this={fileInput} type="file" accept=".json,application/json" onchange={importFile} aria-label={t('settings.import')} />
+  </section>
+  {#if bridge.isTauri}
+    <section>
+      <h2>{t('settings.backup')}</h2>
+      <p class="muted small">{t('settings.backupHelp')}</p>
+      <div class="actions wrap">
+        <button class="primary" disabled={busy} onclick={backupNow}>{t('settings.backupNow')}</button>
+        <button disabled={busy} onclick={backupTo}>{t('settings.backupTo')}</button>
+      </div>
+    </section>
+  {/if}
+  <section>
+    <h2>{t('settings.data')}</h2>
+    <p class="muted small">{t('settings.dataHelp')}</p>
+    <code class="path">{info.db?.user_db ?? ''}</code>
+    <p class="muted tiny">{t('settings.schema', { v: info.db?.schema_version ?? 0, app: info.version ?? '' })}</p>
+  </section>
+  <section>
+    <button class="link" onclick={() => store.setSetting('onboarded', false)}>{t('settings.rerunSetup')}</button>
+  </section>
+</div>

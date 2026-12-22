@@ -16,6 +16,7 @@
   "dependencies": {
     "@protomaps/basemaps": "^5.7.2",
     "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/plugin-dialog": "^2.9.0",
     "@turf/boolean-point-in-polygon": "^7.5.1",
     "@turf/helpers": "^7.5.1",
     "maplibre-gl": "^6.23.1"
@@ -25,7 +26,9 @@
     "@tauri-apps/cli": "^2.13.1",
     "@tsconfig/svelte": "^5.0.9",
     "@types/geojson": "^7946.0.16",
+    "@types/node": "^22.20.8",
     "mapshaper": "^0.8.25",
+    "playwright-core": "^1.66.1",
     "svelte": "^5.63.0",
     "svelte-check": "^4.8.2",
     "typescript": "5.9",

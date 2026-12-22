@@ -261,3 +261,31 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod real_archive {
+    use super::*;
+
+    /// Runs in CI after the data build; skipped when no basemap is present.
+    #[test]
+    fn reads_real_basemap_if_present() {
+        let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/basemap.pmtiles");
+        if !p.exists() {
+            eprintln!("no basemap; skipped");
+            return;
+        }
+        let a = Archive::open(&p).expect("open basemap");
+        assert_eq!(a.header.tile_type, 1, "vector tiles");
+        assert!(a.header.max_zoom >= 6);
+        let t = a.tile(0, 0, 0).unwrap().expect("tile 0/0/0");
+        assert!(t.len() > 1000, "decompressed MVT");
+        // A tile over Delhi at the max zoom must exist.
+        let z = a.header.max_zoom;
+        let n = 1u32 << z;
+        let (lon, lat) = (77.2f64, 28.6f64);
+        let x = ((lon + 180.0) / 360.0 * n as f64) as u32;
+        let y = ((1.0 - (lat.to_radians().tan() + 1.0 / lat.to_radians().cos()).ln() / std::f64::consts::PI) / 2.0 * n as f64) as u32;
+        assert!(a.tile(z, x, y).unwrap().is_some(), "tile over Delhi at z{z}");
+        assert!(a.metadata().unwrap().contains("vector_layers"));
+    }
+}

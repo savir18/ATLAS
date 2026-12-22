@@ -142,7 +142,7 @@ impl Assets {
                 },
                 None => Response::status(404),
             },
-            "glyphs" | "sprites" | "data" | "flags" => {
+            "glyphs" | "sprites" | "data" | "flags" | "licenses" => {
                 let Some(p) = safe_join(&self.root.join(kind), rest) else { return Response::status(400) };
                 match std::fs::read(&p) {
                     Ok(b) => Response::ok(mime_for(&p), b),

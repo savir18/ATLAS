@@ -1,0 +1,66 @@
+/**
+ * The only way the UI reaches the disk. Two transports with one interface:
+ * Tauri invoke in the app, HTTP to atlas-devserver in development.
+ */
+export type SqlValue = string | number | null | boolean;
+export type Row = Record<string, SqlValue>;
+export interface Stmt {
+  sql: string;
+  params?: SqlValue[];
+}
+export interface ExecResult {
+  changes: number;
+  last_insert_rowid: number;
+}
+
+type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
+
+const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
+let invokeFn: Invoke | null = null;
+
+async function getInvoke(): Promise<Invoke> {
+  if (!invokeFn) {
+    const core = await import('@tauri-apps/api/core');
+    invokeFn = core.invoke as Invoke;
+  }
+  return invokeFn;
+}
+
+async function call<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
+  if (isTauri) return (await getInvoke())<T>(cmd, args);
+  const res = await fetch(`/api/${cmd}`, { method: 'POST', body: JSON.stringify(args), headers: { 'Content-Type': 'application/json' } });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body.error ?? `request failed: ${res.status}`);
+  return body as T;
+}
+
+export const bridge = {
+  isTauri,
+  select<T = Row>(sql: string, params: SqlValue[] = []): Promise<T[]> {
+    return call<T[]>('db_select', { sql, params });
+  },
+  execute(sql: string, params: SqlValue[] = []): Promise<ExecResult> {
+    return call<ExecResult>('db_execute', { sql, params });
+  },
+  batch(stmts: Stmt[]): Promise<ExecResult[]> {
+    return call<ExecResult[]>('db_batch', { stmts: stmts.map((s) => ({ sql: s.sql, params: s.params ?? [] })) });
+  },
+  appInfo(): Promise<Record<string, unknown>> {
+    return call('app_info', {});
+  },
+  async writeTextFile(path: string, contents: string): Promise<void> {
+    return call('write_text_file', { path, contents });
+  },
+  async readTextFile(path: string): Promise<string> {
+    return call('read_text_file', { path });
+  },
+  async backup(path?: string): Promise<string> {
+    return call('backup_database', { path: path ?? null });
+  },
+};
+
+/** Base URL for map assets: the atlas:// protocol in the app, /atlas over HTTP in development. */
+export function assetBase(): string {
+  if (!isTauri) return `${location.origin}/atlas`;
+  return navigator.userAgent.includes('Windows') ? 'http://atlas.localhost' : 'atlas://localhost';
+}

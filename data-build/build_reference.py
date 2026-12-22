@@ -37,6 +37,48 @@ assert len(UN_MEMBERS) == 193 and len(set(UN_MEMBERS)) == 193, len(UN_MEMBERS)
 
 CONTINENT_FIX = {"Seven seas (open ocean)": "Oceania"}
 
+# Natural Earth's admin-1 is finer than the real first-level division for a
+# few countries. Group those features by an attribute into proper regions.
+# (field, region type). Features whose field is empty keep their own region.
+GROUP_ADMIN1 = {
+    "GB": ("geonunit", "Country"),
+    "FR": ("region", "Region"),
+    "IT": ("region", "Region"),
+    "ES": ("region", "Autonomous community"),
+    "PH": ("region", "Region"),
+    "SI": ("region", "Statistical region"),
+    "LV": ("region", "Planning region"),
+    "UG": ("region", "Region"),
+    "MK": ("region", "Statistical region"),
+}
+
+
+def slug(s):
+    return "".join(ch if ch.isalnum() else "-" for ch in norm(s)).strip("-")[:40] or "x"
+
+
+def group_admin1(features):
+    """Merge over-detailed admin-1 features into first-level regions."""
+    out, groups = [], {}
+    for f in features:
+        p = f["properties"]
+        iso2 = p.get("iso_a2")
+        rule = GROUP_ADMIN1.get(iso2)
+        key = p.get(rule[0]) if rule else None
+        if not rule or not key or str(key) in ("None", "-99"):
+            out.append(f)
+            continue
+        gid = (iso2, key)
+        polys = rings(f["geometry"]) if f["geometry"] else []
+        if gid not in groups:
+            props = dict(p)
+            props.update({"adm1_code": f"{iso2}-G-{slug(key)}", "name": key, "name_en": key, "type_en": rule[1],
+                          "iso_3166_2": None, "latitude": None, "longitude": None})
+            groups[gid] = {"type": "Feature", "properties": props, "geometry": {"type": "MultiPolygon", "coordinates": []}}
+            out.append(groups[gid])
+        groups[gid]["geometry"]["coordinates"].extend(polys)
+    return out
+
 
 def norm(s):
     """Lowercase, strip diacritics, keep letters/digits/spaces. Mirrors src/core/search/normalize.ts."""
@@ -149,7 +191,7 @@ def main():
     country_regions = {}
     fid = 100000
     seen_codes = set()
-    for f in a1["features"]:
+    for f in group_admin1(a1["features"]):
         p = f["properties"]
         g = f["geometry"]
         if not g:
@@ -164,8 +206,10 @@ def main():
         fid += 1
         area = geom_area_km2(g)
         bb = bbox(g)
-        lon = p.get("longitude") if p.get("longitude") is not None else (bb[0] + bb[2]) / 2
-        lat = p.get("latitude") if p.get("latitude") is not None else (bb[1] + bb[3]) / 2
+        if p.get("longitude") is not None:
+            lon, lat = p["longitude"], p["latitude"]
+        else:
+            lon, lat = largest_poly_centroid(g)
         name = p.get("name_en") or p.get("name") or code
         admin1_rows.append((code, fid, iso2, name, p.get("name") or name, p.get("type_en") or p.get("type"), p.get("iso_3166_2"), area, lon, lat))
         db.execute("INSERT INTO admin_geom(fid, level, code, iso2, geojson) VALUES (?,?,?,?,?)", (fid, "admin1", code, iso2, json.dumps(round_geom(g), separators=(",", ":"))))

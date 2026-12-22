@@ -1,0 +1,143 @@
+/**
+ * buildStyle(): one pure function from theme, mode and installed data to a
+ * MapLibre style. Adding a theme is a JSON file in src/themes.
+ */
+import { layers as protomapsLayers, namedFlavor } from '@protomaps/basemaps';
+import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { ThemeDef } from '../themes';
+
+export interface StyleOptions {
+  theme: ThemeDef;
+  base: string;
+  basemap: { maxzoom: number } | null;
+  mode: 'explore' | 'status';
+}
+
+/** Basemap layers the brief excludes: buildings, POIs, minor streets, OSM boundaries. */
+const EXCLUDE = [
+  /^buildings/, /^address_label/, /^pois/, /^roads_oneway/, /^roads_shields/, /^boundaries/,
+  /minor/, /_other/, /_link/, /^roads_pier/, /^landuse_pier/, /^landuse_pedestrian/, /runway/, /taxiway/,
+];
+
+export const SHADING_LAYERS = ['admin0-fill', 'admin1-fill'];
+export const PIN_LAYERS = ['pins-cluster', 'pins-point'];
+
+export function fillOpacity(theme: ThemeDef, mode: 'explore' | 'status'): number {
+  return mode === 'status' ? theme.map.fillOpacityStatus : theme.map.fillOpacityExplore;
+}
+
+function statusColor(theme: ThemeDef): unknown {
+  return [
+    'match', ['coalesce', ['feature-state', 'status'], 'none'],
+    'visited', theme.map.visited,
+    'partial', theme.map.partial,
+    'wishlist', theme.map.wishlist,
+    'rgba(0,0,0,0)',
+  ];
+}
+
+export function buildStyle(o: StyleOptions): StyleSpecification {
+  const { theme, base } = o;
+  const op = fillOpacity(theme, o.mode);
+  const sources: StyleSpecification['sources'] = {
+    admin0: { type: 'geojson', data: `${base}/data/admin0.geojson`, promoteId: 'fid', tolerance: 0.3 },
+    admin1: { type: 'geojson', data: `${base}/data/admin1.geojson`, promoteId: 'fid', tolerance: 0.3 },
+    pins: { type: 'geojson', data: { type: 'FeatureCollection', features: [] }, cluster: true, clusterRadius: 38, clusterMaxZoom: 7 },
+  };
+  let below: LayerSpecification[] = [];
+  let above: LayerSpecification[] = [];
+  let labels: LayerSpecification[] = [];
+
+  if (o.basemap) {
+    sources.protomaps = {
+      type: 'vector',
+      tiles: [`${base}/tiles/basemap/{z}/{x}/{y}`],
+      maxzoom: o.basemap.maxzoom,
+      attribution: '© OpenStreetMap contributors · Protomaps · Natural Earth',
+    };
+    const all = (protomapsLayers('protomaps', namedFlavor(theme.flavor), { lang: 'en' }) as LayerSpecification[]).filter(
+      (l) => !EXCLUDE.some((re) => re.test(l.id)),
+    );
+    const waterIdx = all.findIndex((l) => l.id === 'water');
+    below = all.slice(0, waterIdx);
+    const rest = all.slice(waterIdx);
+    above = rest.filter((l) => l.type !== 'symbol');
+    labels = rest.filter((l) => l.type === 'symbol');
+  } else {
+    sources['country-labels'] = { type: 'geojson', data: `${base}/data/country_labels.geojson` };
+    below = [
+      { id: 'background', type: 'background', paint: { 'background-color': theme.map.water } },
+      { id: 'land', type: 'fill', source: 'admin0', paint: { 'fill-color': theme.map.land } },
+    ];
+    labels = [
+      {
+        id: 'country-labels', type: 'symbol', source: 'country-labels',
+        filter: ['<=', ['get', 'rank'], ['+', ['zoom'], 2.5]],
+        layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': ['interpolate', ['linear'], ['zoom'], 1, 10, 6, 15], 'text-max-width': 7 },
+        paint: { 'text-color': theme.map.label, 'text-halo-color': theme.map.labelHalo, 'text-halo-width': 1.4 },
+      },
+    ];
+  }
+
+  const shading: LayerSpecification[] = [
+    { id: 'admin0-fill', type: 'fill', source: 'admin0', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': op } },
+    { id: 'admin1-fill', type: 'fill', source: 'admin1', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': op } },
+  ];
+  const borders: LayerSpecification[] = [
+    {
+      id: 'admin1-line', type: 'line', source: 'admin1', minzoom: 3,
+      paint: { 'line-color': theme.map.border1, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 0.3, 8, 1], 'line-dasharray': [3, 2], 'line-opacity': 0.8 },
+    },
+    {
+      id: 'admin0-line', type: 'line', source: 'admin0',
+      paint: { 'line-color': theme.map.border0, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.5, 8, 1.6], 'line-opacity': 0.85 },
+    },
+    {
+      id: 'admin1-selected', type: 'line', source: 'admin1',
+      paint: { 'line-color': theme.map.selected, 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, 0] },
+    },
+    {
+      id: 'admin0-selected', type: 'line', source: 'admin0',
+      paint: { 'line-color': theme.map.selected, 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, 0] },
+    },
+  ];
+  const pins: LayerSpecification[] = [
+    {
+      id: 'pins-cluster', type: 'circle', source: 'pins', filter: ['has', 'point_count'],
+      paint: {
+        'circle-color': theme.map.pin, 'circle-opacity': 0.85, 'circle-stroke-color': theme.map.pinStroke, 'circle-stroke-width': 1.5,
+        'circle-radius': ['step', ['get', 'point_count'], 11, 10, 14, 50, 18, 200, 23],
+      },
+    },
+    {
+      id: 'pins-count', type: 'symbol', source: 'pins', filter: ['has', 'point_count'],
+      layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-font': ['Noto Sans Medium'], 'text-size': 11, 'text-allow-overlap': true },
+      paint: { 'text-color': theme.map.pinStroke },
+    },
+    {
+      id: 'pins-point', type: 'circle', source: 'pins', filter: ['!', ['has', 'point_count']],
+      paint: {
+        'circle-color': ['match', ['get', 'status'], 'visited', theme.map.visited, 'wishlist', theme.map.wishlist, 'planned', theme.map.planned, theme.map.pin],
+        'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 4.5, 8, 7],
+        'circle-stroke-color': ['case', ['boolean', ['get', 'selected'], false], theme.map.selected, ['match', ['get', 'status'], 'none', theme.map.pinStroke, theme.map.pin]],
+        'circle-stroke-width': ['case', ['boolean', ['get', 'selected'], false], 3, 2],
+      },
+    },
+    {
+      id: 'pins-label', type: 'symbol', source: 'pins', minzoom: 4, filter: ['!', ['has', 'point_count']],
+      layout: {
+        'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 12, 'text-offset': [0, 1.1],
+        'text-anchor': 'top', 'text-optional': true, 'text-max-width': 9,
+      },
+      paint: { 'text-color': theme.map.label, 'text-halo-color': theme.map.labelHalo, 'text-halo-width': 1.5 },
+    },
+  ];
+
+  return {
+    version: 8,
+    glyphs: `${base}/glyphs/{fontstack}/{range}.pbf`,
+    sprite: o.basemap ? `${base}/sprites/${theme.flavor === 'dark' ? 'dark' : 'light'}` : undefined,
+    sources,
+    layers: [...below, ...shading, ...above, ...borders, ...labels, ...pins],
+  } as StyleSpecification;
+}

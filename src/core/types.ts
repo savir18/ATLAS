@@ -58,6 +58,8 @@ export interface CountryRef {
   lat: number | null;
   lon: number | null;
   population?: number | null;
+  official_name?: string | null;
+  bbox?: string | null;
 }
 
 export interface Admin1Ref {

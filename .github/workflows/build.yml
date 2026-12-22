@@ -1,0 +1,160 @@
+name: build
+
+on:
+  push:
+    branches: [main, "build/**"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: "Also build the macOS app"
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  BASEMAP_MAXZOOM: "8"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { key: check }
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests (core logic)
+        run: npm test
+      - name: Rust core tests
+        run: cargo test -p atlas-core
+      - name: Offline guard (static)
+        run: node tests/offline-guard.mjs
+
+  data:
+    runs-on: ubuntu-24.04
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        name: Data cache key (inputs + ISO week, so the basemap refreshes weekly)
+        run: echo "key=assets-v1-${{ hashFiles('data-build/**', 'package-lock.json') }}-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: assets
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Install pmtiles CLI
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O pmtiles.tgz
+          tar -xzf pmtiles.tgz pmtiles && sudo mv pmtiles /usr/local/bin/ && pmtiles version
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Build all data (Natural Earth, GeoNames, glyphs, basemap)
+        run: make -C data-build all BASEMAP_MAXZOOM=$BASEMAP_MAXZOOM
+      - name: Size report
+        run: python3 data-build/size_report.py --assets assets
+      - name: Validate reference data
+        run: python3 data-build/validate.py --assets assets --require-basemap
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { key: data }
+      - name: Read the real basemap from Rust
+        run: cargo test -p atlas-core real_archive -- --nocapture
+      - name: End-to-end smoke test with the real data (offline guard included)
+        run: |
+          npm run build
+          cargo build -p atlas-devserver
+          ATLAS_DATA_DIR=$RUNNER_TEMP/devdata ./target/debug/atlas-devserver &
+          sleep 2
+          SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/smoke.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: test-results/*.png
+          retention-days: 7
+          if-no-files-found: ignore
+
+  bundle:
+    needs: [check, data]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis
+          - os: ubuntu-22.04
+            bundles: deb,appimage
+          - os: macos-14
+            bundles: dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Skip macOS unless tagged or asked
+        id: gate
+        shell: bash
+        run: |
+          if [[ "${{ matrix.os }}" == macos* && "${{ github.ref_type }}" != "tag" && "${{ inputs.macos }}" != "true" ]]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; else echo "skip=false" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/checkout@v4
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: assets
+          key: ${{ needs.data.outputs.key }}
+          fail-on-cache-miss: true
+          enableCrossOsArchive: true
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: steps.gate.outputs.skip != 'true'
+        uses: dtolnay/rust-toolchain@stable
+      - if: steps.gate.outputs.skip != 'true'
+        uses: Swatinem/rust-cache@v2
+        with: { key: "${{ matrix.os }}" }
+      - if: steps.gate.outputs.skip != 'true' && startsWith(matrix.os, 'ubuntu')
+        name: Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - if: steps.gate.outputs.skip != 'true'
+        run: npm ci
+      - if: steps.gate.outputs.skip != 'true'
+        name: Build installer
+        shell: bash
+        run: npx tauri build --bundles ${{ matrix.bundles }}
+      - if: steps.gate.outputs.skip != 'true'
+        name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p out
+          find target/release/bundle -type f \( -name '*.exe' -o -name '*.deb' -o -name '*.AppImage' -o -name '*.dmg' \) -exec cp {} out/ \;
+          ls -la out
+      - if: steps.gate.outputs.skip != 'true'
+        name: Publish to the rolling pre-release
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${{ github.ref_name }}"; TITLE="Atlas ${{ github.ref_name }}"; FLAGS=""
+          else
+            BR="${{ github.head_ref || github.ref_name }}"; TAG="latest-${BR//\//-}"; TITLE="Atlas development build ($BR)"; FLAGS="--prerelease"
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" $FLAGS --target "${{ github.sha }}" --title "$TITLE" --notes "Built automatically from ${{ github.sha }}. Unsigned: see docs/USER_GUIDE.md for the one-time warning on first launch."
+          gh release upload "$TAG" out/* --clobber

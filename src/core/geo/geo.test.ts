@@ -1,3 +1,4 @@
+import type { Position } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import { bboxAround, haversineKm, wrapLon } from './distance';
 import { locateIn, type Candidate } from './locate';
@@ -31,7 +32,7 @@ describe('locate', () => {
   const ls: Candidate = { fid: 2, level: 'admin1', code: 'LS', iso2: 'LS', geometry: square(27, -30.7, 29.5, -28.5) };
   const fiji: Candidate = {
     fid: 3, level: 'admin1', code: 'FJ', iso2: 'FJ',
-    geometry: { type: 'MultiPolygon', coordinates: [square(177, -19, 180, -16).coordinates, square(-180, -19, -178, -16).coordinates] },
+    geometry: { type: 'MultiPolygon', coordinates: [square(177, -19, 180, -16).coordinates as Position[][], square(-180, -19, -178, -16).coordinates as Position[][]] },
   };
   it('finds an inland point', () => {
     expect(locateIn(25, -25, [za, ls])?.code).toBe('ZA');

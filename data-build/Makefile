@@ -43,7 +43,7 @@ borders: reference
 	@mkdir -p $(ASSETS)/data
 	$(MAPSHAPER) $(BUILD)/admin0_full.geojson -simplify 20% weighted keep-shapes -clean \
 	  -o $(ASSETS)/data/admin0.geojson precision=0.0001 id-field=fid format=geojson
-	$(MAPSHAPER) $(BUILD)/admin1_full.geojson -simplify 12% weighted keep-shapes -clean \
+	$(MAPSHAPER) $(BUILD)/admin1_full.geojson -dissolve2 fid copy-fields=code,iso2,name -simplify 12% weighted keep-shapes -clean \
 	  -o $(ASSETS)/data/admin1.geojson precision=0.0001 id-field=fid format=geojson
 
 $(CACHE)/basemaps-assets:

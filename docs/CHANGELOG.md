@@ -1,0 +1,134 @@
+# Changelog
+
+## 1.2.0
+
+New
+- Districts: 44,800 districts, counties and municipalities in 164 countries. Turn them on in Layers or with D; a
+  district counts once you have visited a place in it. Country and state cards show how many you have
+- Typical weather on every place card: day and night temperature and rain by month, corrected for height in the
+  mountains, with the usually mild and dry months, which can become your best months in one click
+- Trips warn when a stop falls in a month that is usually very hot, very wet or freezing
+- Itineraries export straight to PDF, with a small route map and the packing list, in any script
+- Assam, Punjab and Uttar Pradesh joined the Indian state high points, which now cover all 28 states
+- Search reaches every screen, map mode, theme, trip and trek; ? lists all shortcuts
+- A test version that runs in a browser and keeps its data there
+
+Better to look at and use
+- Names on the map are readable in every theme; shading fades as you zoom in; forests no longer look visited
+- No more town names printed twice under your own pins
+- Layouts for small windows and for 140% text; no text under 11 px; menus open next to their button
+- Opening a screen in a small window closes the card that would have covered it
+- Settings has a jump bar; opening the app shows a progress screen
+
+Fixed
+- Towns on small islands and quays (Tromsø, Ushuaia) had no country
+- Hill shading appeared after changing map mode with 3D off
+- Notes being typed were lost if the panel closed at that moment, or if a refresh of an earlier save arrived late
+- Many quick edits in a very large history could take a minute to go through
+- Contour lines never appeared on computers too busy to start them within 20 seconds
+
+## 1.1.0
+
+Most of the stretch backlog, and a full-scale test pass.
+
+New
+- Trips: packing lists from five templates, a budget with typed exchange rates, time-zone changes and
+  jet-lag estimates between stops, notes per stop, nearby wishlist suggestions, best-month warnings,
+  export as a printable page or a calendar file
+- Insights: on this day, year in review, yearly goals, closest countries to complete, travel companions
+- Create: travel posters (world or one country, five themes, PNG or SVG) and a recorded replay video
+- Treks: day stages with walking times, altitude hints, side-by-side comparison of two treks
+- Contour lines in 3D view, worked out on your computer from the installed terrain packs
+- Photos: find visits from the place and time in your pictures, previews on place cards
+- Google location history import (phone Timeline export and older Takeout files)
+- Place cards show the local time there and your best months
+- Country cards: flag and practical facts, with a committed and reviewed Wikidata snapshot
+- Trips can be restored from the trash
+
+Fixed
+- Notes typed just before pressing Escape were lost; they are now saved first
+- The JSON export left out treks, GPX files, summits and peak lists. It now carries everything
+- The JSON export no longer includes the backup passphrase
+- Importing a file from someone with a companion of the same name failed; files now merge without duplicates
+- Restoring a deleted trek's place now restores the trek; emptying the trash handles treks, trips and links
+- Bursts of edits no longer reload all data after each one
+- A damaged terrain pack is refused instead of possibly crashing the app
+- Arcs between points on the 180° meridian, and visits whose end date is before their start
+- The map's scale bar follows the miles setting
+- Dark themes stay dark with the colour-blind-safe option; status labels meet text contrast in every theme
+
+## 1.0.0
+
+Phase 12: import, backup, accessibility, performance, docs. All 13 phases of the plan are in.
+
+- CSV import with automatic column matching, a preview of problems and duplicates, and one-step undo
+- Backups: automatic rolling copies on a schedule (default every 7 days, keep 10), optional
+  AES-256-GCM passphrase encryption, restore that validates the file and keeps your current data first
+- Sample-data demo in a separate database, from first-run setup or Settings
+- Accessibility: axe checks on all 11 screens, WCAG AA text contrast in every theme,
+  keyboard-reachable panels, labelled controls, reduced motion respected
+- Performance on 5,000 places and 30,000 visits: stats 89 ms, badges 191 ms, replay frame 0.1 ms
+- Export/import round trip tested end to end; no hard-coded UI text (tested)
+- User guide, architecture and data sources documents; installer size gate in CI
+- Country cards: flag, capital, currency, official languages, time zones (as UTC offsets), driving side,
+  landlocked, clickable neighbours, calling code, internet domain, plug types and voltage
+
+## 0.4.0
+
+Phases 10 and 11: 3D terrain and achievements.
+
+- 3D terrain (T) from Mapterhorn elevation data: a coarse world layer built in,
+  regional packs (Himalaya, Alps, Western Ghats) published next to the installers;
+  exaggeration, tilt and hillshade controls; a hint where no detailed terrain exists;
+  pack manager in Settings validates files before installing
+- 39 achievements across bronze, silver and gold, computed from your data and
+  revoked if the qualifying data is deleted; unlock dates come from the qualifying
+  trip, visit, trek or ascent, and are marked approximate when the date is fuzzy
+- Fix: adding trip stops quickly no longer loses the next search
+
+## 0.3.0
+
+Phase 9: globe, map modes, themes.
+
+- Globe projection toggle (G) with atmosphere, space background and an optional gentle idle spin
+- Scratch map (C): grey land, visited countries filled and hatched, no labels or roads
+- Heatmap (H): regions coloured by number of visits or days spent
+- Poster mode (P): hides every control for clean screenshots
+- Vintage, Minimal and High-contrast themes; colour-blind-safe shading option; UI size slider
+- Peak lists: stricter matching, spaceless name matching
+
+## 0.2.0
+
+Phases 5 to 8: trips, timeline and replay, treks, peaks.
+
+- Trips: ordered stops with drag-and-drop, arrive/depart dates, leg modes with
+  great-circle arcs (split at the antimeridian), distance and time estimates,
+  status flow, "Complete trip" with a preview that logs all visits in one undoable step,
+  "Add to trip" from any place, and "promote from wishlist" in bulk
+- Timeline grouped by year with filters; animated replay with scrubber, speed,
+  step and jump-to-year; fuzzy dates spread inside their month or year
+- Treks: GPX import (tracks, routes, waypoints) with spike removal, elevation
+  smoothing, distance, climb, moving time; elevation profile linked both ways to
+  the map; camps and day-by-day stages; original file kept compressed; GPX export
+- Peaks: bundled lists with progress, logging ascents with fuzzy dates, "next up",
+  map overlay, user lists from CSV or JSON, and summit detection on GPX tracks
+- Stats: distance now uses completed trips' legs; trek and peak totals; country
+  cards show first/last visit, days spent and peaks bagged
+
+## 0.1.0
+
+First downloadable build (Windows installer, Linux AppImage and .deb).
+
+Phases 0 to 3 of the plan: foundation, map and places, visits and shading, stats.
+
+- Rust core: SQLite with versioned migrations and pre-migration backups, atomic
+  batches, read-only reference database, PMTiles v3 reader, `atlas://` asset protocol
+- Data pipeline: Natural Earth countries and regions (with over-detailed countries
+  grouped into real first-level divisions), GeoNames cities with FTS5 and trigram
+  search, simplified display borders, Noto glyphs, Protomaps basemap extract,
+  size gate and validator
+- App: map with explore and status modes, search palette, place and area cards,
+  visit editor with fuzzy dates, manual overrides, wishlist, places and countries
+  panels, stats panel, settings with export/import/backup, trash, onboarding
+- Offline guard: strict CSP, no URL literals in app code, no HTTP client crates,
+  and an end-to-end test that fails on any external request

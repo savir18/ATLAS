@@ -1,0 +1,48 @@
+Atlas bundles the following open data. Thank you to everyone who made it.
+
+Basemap
+  Map data (c) OpenStreetMap contributors, available under the Open Database
+  License (ODbL) 1.0: https://www.openstreetmap.org/copyright
+  Tiles built by Protomaps (https://protomaps.com) and distributed as an ODbL
+  Produced Work.
+
+Boundaries and country attributes
+  Natural Earth (https://www.naturalearthdata.com). Public domain.
+  Atlas uses Natural Earth's default worldview. Boundaries shown do not imply
+  any judgement on the legal status of any territory.
+
+Cities and search
+  GeoNames (https://www.geonames.org), cities15000, licensed under
+  Creative Commons Attribution 4.0 (CC BY 4.0).
+
+Country facts and flags
+  Unicode CLDR 45 (currencies, official languages), Unicode License v3
+  (see CLDR-LICENSE.txt). IANA Time Zone Database, public domain.
+  Wikidata (calling codes, internet domains, driving side, plug types,
+  mains voltage), CC0. Capitals from Natural Earth.
+  Flags from flag-icons by Panayiotis Lipiridis, MIT (see flag-icons-LICENSE.txt).
+
+Terrain
+  Mapterhorn (https://mapterhorn.com): open elevation data from many national
+  mapping agencies, Copernicus DEM, USGS and others. The full list of sources and
+  their licences is in TERRAIN.txt and terrain-sources.json.
+
+Peaks
+  GeoNames (CC BY 4.0) and Natural Earth (public domain), with lists curated for Atlas.
+
+Fonts
+  Noto Sans, (c) Google, SIL Open Font License 1.1 (see Noto-Sans-OFL.txt).
+  Glyph files from protomaps/basemaps-assets.
+
+Map sprites
+  protomaps/basemaps-assets sprites, derived from tangrams/icons (MIT).
+
+Map style
+  @protomaps/basemaps style layers (BSD-3-Clause).
+
+Software
+  MapLibre GL JS and maplibre-contour (BSD-3-Clause), Tauri (MIT/Apache-2.0), Svelte (MIT),
+  SQLite (public domain), Turf (MIT), rusqlite (MIT), flate2 (MIT/Apache-2.0).
+
+Climate averages: CHELSA V2.1 climatologies 1981-2010 (Karger et al. 2017, Climatologies at high resolution for the earth's land surface areas, Scientific Data 4, 170122), CC BY 4.0. Averaged to a 0.25 degree grid and rounded for Atlas.
+Districts: geoBoundaries (Runfola et al. 2020, geoBoundaries: A global database of political administrative boundaries, PLoS ONE 15(4)). Sources and licences by country are listed below.

@@ -1,0 +1,408 @@
+{
+ "id": "us-state-highpoints",
+ "name": "US state high points",
+ "description": "The highest natural point of each of the 50 states.",
+ "source": "Curated; positions matched to GeoNames",
+ "peaks": [
+  {
+   "name": "Cheaha Mountain",
+   "lat": 33.4857,
+   "lon": -85.809,
+   "elevation_m": 735,
+   "country": "US",
+   "note": "Alabama"
+  },
+  {
+   "name": "Denali",
+   "lat": 63.0692,
+   "lon": -151.007,
+   "elevation_m": 6190,
+   "country": "US",
+   "note": "Alaska"
+  },
+  {
+   "name": "Humphreys Peak",
+   "lat": 35.3463,
+   "lon": -111.6779,
+   "elevation_m": 3852,
+   "country": "US",
+   "note": "Arizona"
+  },
+  {
+   "name": "Mount Magazine",
+   "lat": 35.1673,
+   "lon": -93.6449,
+   "elevation_m": 839,
+   "country": "US",
+   "note": "Arkansas"
+  },
+  {
+   "name": "Mount Whitney",
+   "lat": 36.5785,
+   "lon": -118.2923,
+   "elevation_m": 4421,
+   "country": "US",
+   "note": "California"
+  },
+  {
+   "name": "Mount Elbert",
+   "lat": 39.1178,
+   "lon": -106.4454,
+   "elevation_m": 4401,
+   "country": "US",
+   "note": "Colorado"
+  },
+  {
+   "name": "Mount Frissell",
+   "lat": 42.0508,
+   "lon": -73.4825,
+   "elevation_m": 725,
+   "country": "US",
+   "note": "Connecticut"
+  },
+  {
+   "name": "Ebright Azimuth",
+   "lat": 39.8357,
+   "lon": -75.5197,
+   "elevation_m": 137,
+   "country": "US",
+   "note": "Delaware"
+  },
+  {
+   "name": "Britton Hill",
+   "lat": 30.9883,
+   "lon": -86.2819,
+   "elevation_m": 105,
+   "country": "US",
+   "note": "Florida"
+  },
+  {
+   "name": "Brasstown Bald",
+   "lat": 34.8742,
+   "lon": -83.8103,
+   "elevation_m": 1458,
+   "country": "US",
+   "note": "Georgia"
+  },
+  {
+   "name": "Mauna Kea",
+   "lat": 19.8207,
+   "lon": -155.4681,
+   "elevation_m": 4207,
+   "country": "US",
+   "note": "Hawaii"
+  },
+  {
+   "name": "Borah Peak",
+   "lat": 44.1374,
+   "lon": -113.7811,
+   "elevation_m": 3859,
+   "country": "US",
+   "note": "Idaho"
+  },
+  {
+   "name": "Charles Mound",
+   "lat": 42.5042,
+   "lon": -90.2393,
+   "elevation_m": 376,
+   "country": "US",
+   "note": "Illinois"
+  },
+  {
+   "name": "Hoosier Hill",
+   "lat": 40.0,
+   "lon": -84.8486,
+   "elevation_m": 383,
+   "country": "US",
+   "note": "Indiana"
+  },
+  {
+   "name": "Hawkeye Point",
+   "lat": 43.4602,
+   "lon": -95.7086,
+   "elevation_m": 509,
+   "country": "US",
+   "note": "Iowa"
+  },
+  {
+   "name": "Mount Sunflower",
+   "lat": 39.0219,
+   "lon": -102.0372,
+   "elevation_m": 1232,
+   "country": "US",
+   "note": "Kansas"
+  },
+  {
+   "name": "Black Mountain",
+   "lat": 36.914,
+   "lon": -82.8938,
+   "elevation_m": 1263,
+   "country": "US",
+   "note": "Kentucky"
+  },
+  {
+   "name": "Driskill Mountain",
+   "lat": 32.4249,
+   "lon": -92.8968,
+   "elevation_m": 163,
+   "country": "US",
+   "note": "Louisiana"
+  },
+  {
+   "name": "Mount Katahdin",
+   "lat": 45.9044,
+   "lon": -68.9213,
+   "elevation_m": 1606,
+   "country": "US",
+   "note": "Maine"
+  },
+  {
+   "name": "Backbone Mountain",
+   "lat": 39.2371,
+   "lon": -79.4847,
+   "elevation_m": 1024,
+   "country": "US",
+   "note": "Maryland"
+  },
+  {
+   "name": "Mount Greylock",
+   "lat": 42.6376,
+   "lon": -73.1662,
+   "elevation_m": 1064,
+   "country": "US",
+   "note": "Massachusetts"
+  },
+  {
+   "name": "Mount Arvon",
+   "lat": 46.7556,
+   "lon": -88.1556,
+   "elevation_m": 603,
+   "country": "US",
+   "note": "Michigan"
+  },
+  {
+   "name": "Eagle Mountain",
+   "lat": 47.8975,
+   "lon": -90.5601,
+   "elevation_m": 701,
+   "country": "US",
+   "note": "Minnesota"
+  },
+  {
+   "name": "Woodall Mountain",
+   "lat": 34.7876,
+   "lon": -88.242,
+   "elevation_m": 246,
+   "country": "US",
+   "note": "Mississippi"
+  },
+  {
+   "name": "Taum Sauk Mountain",
+   "lat": 37.5703,
+   "lon": -90.7287,
+   "elevation_m": 540,
+   "country": "US",
+   "note": "Missouri"
+  },
+  {
+   "name": "Granite Peak",
+   "lat": 45.1633,
+   "lon": -109.8075,
+   "elevation_m": 3904,
+   "country": "US",
+   "note": "Montana"
+  },
+  {
+   "name": "Panorama Point",
+   "lat": 41.0071,
+   "lon": -104.0314,
+   "elevation_m": 1654,
+   "country": "US",
+   "note": "Nebraska"
+  },
+  {
+   "name": "Boundary Peak",
+   "lat": 37.8462,
+   "lon": -118.3511,
+   "elevation_m": 4007,
+   "country": "US",
+   "note": "Nevada"
+  },
+  {
+   "name": "Mount Washington",
+   "lat": 44.2706,
+   "lon": -71.3033,
+   "elevation_m": 1917,
+   "country": "US",
+   "note": "New Hampshire"
+  },
+  {
+   "name": "High Point",
+   "lat": 41.3209,
+   "lon": -74.6616,
+   "elevation_m": 550,
+   "country": "US",
+   "note": "New Jersey"
+  },
+  {
+   "name": "Wheeler Peak",
+   "lat": 36.5568,
+   "lon": -105.4167,
+   "elevation_m": 4013,
+   "country": "US",
+   "note": "New Mexico"
+  },
+  {
+   "name": "Mount Marcy",
+   "lat": 44.1128,
+   "lon": -73.9237,
+   "elevation_m": 1629,
+   "country": "US",
+   "note": "New York"
+  },
+  {
+   "name": "Mount Mitchell",
+   "lat": 35.765,
+   "lon": -82.2652,
+   "elevation_m": 2037,
+   "country": "US",
+   "note": "North Carolina"
+  },
+  {
+   "name": "White Butte",
+   "lat": 46.3866,
+   "lon": -103.3024,
+   "elevation_m": 1069,
+   "country": "US",
+   "note": "North Dakota"
+  },
+  {
+   "name": "Campbell Hill",
+   "lat": 40.3701,
+   "lon": -83.7202,
+   "elevation_m": 472,
+   "country": "US",
+   "note": "Ohio"
+  },
+  {
+   "name": "Black Mesa",
+   "lat": 36.9318,
+   "lon": -102.9977,
+   "elevation_m": 1516,
+   "country": "US",
+   "note": "Oklahoma"
+  },
+  {
+   "name": "Mount Hood",
+   "lat": 45.3736,
+   "lon": -121.6959,
+   "elevation_m": 3429,
+   "country": "US",
+   "note": "Oregon"
+  },
+  {
+   "name": "Mount Davis",
+   "lat": 39.7863,
+   "lon": -79.1765,
+   "elevation_m": 979,
+   "country": "US",
+   "note": "Pennsylvania"
+  },
+  {
+   "name": "Jerimoth Hill",
+   "lat": 41.8494,
+   "lon": -71.7792,
+   "elevation_m": 247,
+   "country": "US",
+   "note": "Rhode Island"
+  },
+  {
+   "name": "Sassafras Mountain",
+   "lat": 35.0647,
+   "lon": -82.7774,
+   "elevation_m": 1085,
+   "country": "US",
+   "note": "South Carolina"
+  },
+  {
+   "name": "Black Elk Peak",
+   "lat": 43.866,
+   "lon": -103.5313,
+   "elevation_m": 2208,
+   "country": "US",
+   "note": "South Dakota"
+  },
+  {
+   "name": "Clingmans Dome",
+   "lat": 35.5628,
+   "lon": -83.4985,
+   "elevation_m": 2025,
+   "country": "US",
+   "note": "Tennessee"
+  },
+  {
+   "name": "Guadalupe Peak",
+   "lat": 31.8912,
+   "lon": -104.8607,
+   "elevation_m": 2667,
+   "country": "US",
+   "note": "Texas"
+  },
+  {
+   "name": "Kings Peak",
+   "lat": 40.7763,
+   "lon": -110.3729,
+   "elevation_m": 4123,
+   "country": "US",
+   "note": "Utah"
+  },
+  {
+   "name": "Mount Mansfield",
+   "lat": 44.5437,
+   "lon": -72.8143,
+   "elevation_m": 1339,
+   "country": "US",
+   "note": "Vermont"
+  },
+  {
+   "name": "Mount Rogers",
+   "lat": 36.6596,
+   "lon": -81.5446,
+   "elevation_m": 1746,
+   "country": "US",
+   "note": "Virginia"
+  },
+  {
+   "name": "Mount Rainier",
+   "lat": 46.8529,
+   "lon": -121.7604,
+   "elevation_m": 4392,
+   "country": "US",
+   "note": "Washington"
+  },
+  {
+   "name": "Spruce Knob",
+   "lat": 38.7,
+   "lon": -79.5328,
+   "elevation_m": 1482,
+   "country": "US",
+   "note": "West Virginia"
+  },
+  {
+   "name": "Timms Hill",
+   "lat": 45.4511,
+   "lon": -90.1951,
+   "elevation_m": 595,
+   "country": "US",
+   "note": "Wisconsin"
+  },
+  {
+   "name": "Gannett Peak",
+   "lat": 43.1842,
+   "lon": -109.6542,
+   "elevation_m": 4209,
+   "country": "US",
+   "note": "Wyoming"
+  }
+ ]
+}

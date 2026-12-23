@@ -1,0 +1,62 @@
+{
+  "name": "vintage",
+  "flavor": "light",
+  "flavorOverrides": {
+    "background": "#efe2c4",
+    "earth": "#efe2c4",
+    "water": "#b8cfc4",
+    "park_a": "#dfd8b0",
+    "park_b": "#dfd8b0",
+    "wood_a": "#dcd3ac",
+    "wood_b": "#dcd3ac",
+    "scrub_a": "#e2d7b4",
+    "scrub_b": "#e2d7b4",
+    "glacier": "#f6f1e4",
+    "sand": "#eadbb6",
+    "highway": "#e7c98f",
+    "major": "#f3e4c3",
+    "city_label": "#4a3b2a",
+    "state_label": "#8a7a63",
+    "country_label": "#6b5a44",
+    "ocean_label": "#5d7a74"
+  },
+  "ui": {
+    "bg": "#f3ead7",
+    "panel": "#fbf5e8",
+    "panelAlt": "#efe3c9",
+    "text": "#3b2f22",
+    "muted": "#6b5d4a",
+    "border": "#d9c8a7",
+    "accent": "#8a4b2a",
+    "accentText": "#fff8ec",
+    "danger": "#9c3326",
+    "focus": "#c8901e",
+    "shadow": "0 6px 24px rgba(59,47,34,0.18)"
+  },
+  "map": {
+    "water": "#b8cfc4",
+    "land": "#efe2c4",
+    "border0": "#7a6248",
+    "border1": "#b39f80",
+    "visited": "#9c5a2c",
+    "partial": "#d3a676",
+    "wishlist": "#5b7f8c",
+    "planned": "#7a4f7a",
+    "pin": "#3b2f22",
+    "pinStroke": "#fbf5e8",
+    "label": "#4a3b2a",
+    "labelHalo": "#f6ecd8",
+    "selected": "#c8901e",
+    "trek": "#b0451e",
+    "fillOpacityExplore": 0.45,
+    "fillOpacityStatus": 0.8
+  },
+  "chart": [
+    "#9c5a2c",
+    "#5b7f8c",
+    "#c8901e",
+    "#7a4f7a",
+    "#9c3326",
+    "#7a6a55"
+  ]
+}

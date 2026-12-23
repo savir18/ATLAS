@@ -1,0 +1,355 @@
+name: build
+
+on:
+  push:
+    branches: [main, "build/**"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      macos:
+        description: "Also build the macOS app"
+        type: boolean
+        default: false
+      packs:
+        description: "Build the regional terrain packs and attach them to the release"
+        type: boolean
+        default: false
+      web_only:
+        description: "Skip the desktop installers"
+        type: boolean
+        default: false
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  BASEMAP_MAXZOOM: "8"
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { key: check }
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests (core logic)
+        run: npm test
+      - name: Rust core tests
+        run: cargo test -p atlas-core
+      - name: Power-cut test (kills the app mid-write)
+        run: cargo build -p atlas-devserver && SERVER=target/debug/atlas-devserver node tests/e2e/crash.mjs
+      - name: Offline guard (static)
+        run: node tests/offline-guard.mjs
+
+  data:
+    runs-on: ubuntu-24.04
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: key
+        name: Data cache key (inputs + ISO week, so the basemap refreshes weekly)
+        run: echo "key=assets-v1-${{ hashFiles('data-build/**', 'package-lock.json') }}-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v4
+        with:
+          path: assets
+          key: ${{ steps.key.outputs.key }}
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Install pmtiles CLI
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O pmtiles.tgz
+          tar -xzf pmtiles.tgz pmtiles && sudo mv pmtiles /usr/local/bin/ && pmtiles version
+      - if: steps.cache.outputs.cache-hit != 'true'
+        name: Build all data (Natural Earth, GeoNames, glyphs, basemap)
+        run: make -C data-build all BASEMAP_MAXZOOM=$BASEMAP_MAXZOOM
+      - name: Size report
+        run: python3 data-build/size_report.py --assets assets
+      - name: Validate reference data
+        run: python3 data-build/validate.py --assets assets --require-basemap
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { key: data }
+      - name: Read the real basemap from Rust
+        run: cargo test -p atlas-core real_archive -- --nocapture
+      - name: End-to-end smoke test with the real data (offline guard included)
+        run: |
+          npm run build
+          cargo build -p atlas-devserver
+          ATLAS_DATA_DIR=$RUNNER_TEMP/devdata ./target/debug/atlas-devserver &
+          sleep 2
+          sudo apt-get install -y -qq qpdf poppler-utils fonts-noto-core >/dev/null
+          SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/smoke.mjs
+      - name: Planning, insights, photos, studio, trash and merge flows
+        if: ${{ !cancelled() }}
+        run: |
+          ATLAS_DATA_DIR=$RUNNER_TEMP/features PORT=8788 ./target/debug/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8788 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/features.mjs
+      - name: Random-action test
+        if: ${{ !cancelled() }}
+        run: |
+          ATLAS_DATA_DIR=$RUNNER_TEMP/monkey PORT=8790 ./target/debug/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8790 SHOTS=test-results ACTIONS=600 SEED=${{ github.run_number }} CHROME_PATH=$(which google-chrome) node tests/e2e/monkey.mjs
+      - name: Full-scale test (5,000 places, 30,000 visits)
+        if: ${{ !cancelled() }}
+        run: |
+          CARGO_PROFILE_RELEASE_LTO=off CARGO_PROFILE_RELEASE_CODEGEN_UNITS=16 cargo build --release -p atlas-devserver
+          ATLAS_DATA_DIR=$RUNNER_TEMP/scale PORT=8789 ./target/release/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8789 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/scale.mjs
+      - name: Look at every screen (cut-off, tiny, covered or overlapping parts)
+        if: ${{ !cancelled() }}
+        run: |
+          ATLAS_DATA_DIR=$RUNNER_TEMP/visual PORT=8791 ./target/release/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8791 SHOTS=test-results SIZES=1400x880,900x620 CHROME_PATH=$(which google-chrome) node tests/e2e/visual.mjs
+      - name: Publish screenshots to the ci-artifacts branch
+        if: always() && github.event_name == 'push'
+        run: |
+          mkdir -p "$RUNNER_TEMP/shots" && cp test-results/*.png "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          cp data-build/countries/wikidata-snapshot.json "$RUNNER_TEMP/shots/" 2>/dev/null || true
+          cd "$RUNNER_TEMP/shots" && [ -n "$(ls -A)" ] || exit 0
+          git init -q && git checkout -q -b ci-artifacts
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Screenshots for ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:ci-artifacts
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: test-results/*.png
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # The test version that runs in a browser. Always attached to the release as a zip;
+  # also published on GitHub Pages once Pages is switched on (Settings, Pages, Source: GitHub Actions).
+  web:
+    needs: [check, data]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write, pages: read }
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: assets
+          key: ${{ needs.data.outputs.key }}
+          fail-on-cache-miss: true
+          enableCrossOsArchive: true
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:web
+      - name: Test it as a static site
+        run: SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/web.mjs
+      - name: Attach to the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then TAG="${{ github.ref_name }}"; FLAGS=""; else BR="${{ github.head_ref || github.ref_name }}"; TAG="latest-${BR//\//-}"; FLAGS="--prerelease"; fi
+          cp tests/e2e/static-server.mjs dist-web/serve.mjs
+          printf 'Atlas test web version.\nWith Node.js 20 or newer installed, run this in this folder and open the address it prints:\n\n    node serve.mjs .\n' > dist-web/README.txt
+          (cd dist-web && zip -q -r -1 ../Atlas-web.zip .)
+          # Follow the README: unpack, start, use.
+          mkdir "$RUNNER_TEMP/try" && unzip -q Atlas-web.zip -d "$RUNNER_TEMP/try"
+          (cd "$RUNNER_TEMP/try" && exec node serve.mjs .) > "$RUNNER_TEMP/url" &
+          sleep 3
+          test -s "$RUNNER_TEMP/url"
+          BASE="$(cat "$RUNNER_TEMP/url")" SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/web.mjs
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Atlas development build" --notes "" --target "${{ github.sha }}" $FLAGS || true
+          gh release upload "$TAG" Atlas-web.zip --clobber
+      - id: pages
+        name: Is GitHub Pages switched on?
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ "$(gh api repos/${{ github.repository }}/pages --jq .build_type 2>/dev/null)" = workflow ]; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "::notice::GitHub Pages is off, so the web version is only attached to the release."; fi
+      - if: steps.pages.outputs.on == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: dist-web }
+
+  pages:
+    needs: [web]
+    if: needs.web.outputs.pages == 'true'
+    runs-on: ubuntu-24.04
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
+
+  packs:
+    if: github.ref_type == 'tag' || inputs.packs
+    needs: [data]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pmtiles CLI
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          gh release download -R protomaps/go-pmtiles -p '*Linux_x86_64.tar.gz' -O pmtiles.tgz
+          tar -xzf pmtiles.tgz pmtiles && sudo mv pmtiles /usr/local/bin/
+      - name: Build packs
+        run: make -C data-build packs PACKS_OUT=packs
+      - name: Attach to the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        shell: bash
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then TAG="${{ github.ref_name }}"; else BR="${{ github.ref_name }}"; TAG="latest-${BR//\//-}"; fi
+          for f in data-build/packs/*.pmtiles; do cp "$f" "pack-$(basename "$f")"; done
+          gh release upload "$TAG" pack-*.pmtiles --clobber
+
+  bundle:
+    if: ${{ !inputs.web_only }}
+    needs: [check, data]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis
+          - os: ubuntu-22.04
+            bundles: deb,appimage
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Gate
+        id: gate
+        shell: bash
+        run: echo "skip=false" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/checkout@v4
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: assets
+          key: ${{ needs.data.outputs.key }}
+          fail-on-cache-miss: true
+          enableCrossOsArchive: true
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: steps.gate.outputs.skip != 'true'
+        uses: dtolnay/rust-toolchain@stable
+      - if: steps.gate.outputs.skip != 'true'
+        uses: Swatinem/rust-cache@v2
+        with: { key: "${{ matrix.os }}" }
+      - if: steps.gate.outputs.skip != 'true' && startsWith(matrix.os, 'ubuntu')
+        name: Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - if: steps.gate.outputs.skip != 'true'
+        run: npm ci
+      - if: steps.gate.outputs.skip != 'true'
+        name: Build installer
+        shell: bash
+        run: npx tauri build --bundles ${{ matrix.bundles }}
+      - if: steps.gate.outputs.skip != 'true'
+        name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p out
+          find target/release/bundle -type f \( -iname 'atlas*.exe' -o -iname 'atlas*.deb' -o -iname 'atlas*.AppImage' -o -iname 'atlas*.dmg' \) -exec cp {} out/ \;
+          ls -la out
+          # Installed-size gate: no installer over 1.1 GB.
+          for f in out/*; do s=$(wc -c < "$f"); echo "$f $((s / 1000000)) MB"; if [ "$s" -gt 1100000000 ]; then echo "::error::$f is over budget"; exit 1; fi; done
+      - if: steps.gate.outputs.skip != 'true'
+        name: Publish to the rolling pre-release
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${{ github.ref_name }}"; TITLE="Atlas ${{ github.ref_name }}"; FLAGS=""
+          else
+            BR="${{ github.head_ref || github.ref_name }}"; TAG="latest-${BR//\//-}"; TITLE="Atlas development build ($BR)"; FLAGS="--prerelease"
+          fi
+          NOTES="Built automatically from ${{ github.sha }} on $(date -u +%Y-%m-%d). Unsigned: see docs/USER_GUIDE.md for the one-time warning on first launch."
+          if [[ "${{ github.ref_type }}" != "tag" ]]; then
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "${{ github.sha }}:refs/tags/$TAG" || true
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" $FLAGS --target "${{ github.sha }}" --title "$TITLE" --notes "$NOTES" || true
+          gh release edit "$TAG" --notes "$NOTES" || true
+          gh release upload "$TAG" out/* --clobber
+          VERSION=$(node -p "require('./package.json').version")
+          for a in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -v "^Atlas_${VERSION}_" | grep -v '^pack-' | grep -v '^Atlas-web'); do gh release delete-asset "$TAG" "$a" -y || true; done
+
+  bundle-macos:
+    if: github.ref_type == 'tag' || inputs.macos
+    needs: [check, data]
+    runs-on: macos-latest
+    steps:
+      - name: Gate
+        id: gate
+        shell: bash
+        run: echo "skip=false" >> "$GITHUB_OUTPUT"
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/checkout@v4
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: assets
+          key: ${{ needs.data.outputs.key }}
+          fail-on-cache-miss: true
+          enableCrossOsArchive: true
+      - if: steps.gate.outputs.skip != 'true'
+        uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - if: steps.gate.outputs.skip != 'true'
+        uses: dtolnay/rust-toolchain@stable
+      - if: steps.gate.outputs.skip != 'true'
+        uses: Swatinem/rust-cache@v2
+        with: { key: "macos-latest" }
+      - if: steps.gate.outputs.skip != 'true' && false
+        name: Linux build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - if: steps.gate.outputs.skip != 'true'
+        run: npm ci
+      - if: steps.gate.outputs.skip != 'true'
+        name: Build installer
+        shell: bash
+        run: npx tauri build --bundles dmg
+      - if: steps.gate.outputs.skip != 'true'
+        name: Collect installers
+        shell: bash
+        run: |
+          mkdir -p out
+          find target/release/bundle -type f \( -iname 'atlas*.exe' -o -iname 'atlas*.deb' -o -iname 'atlas*.AppImage' -o -iname 'atlas*.dmg' \) -exec cp {} out/ \;
+          ls -la out
+          # Installed-size gate: no installer over 1.1 GB.
+          for f in out/*; do s=$(wc -c < "$f"); echo "$f $((s / 1000000)) MB"; if [ "$s" -gt 1100000000 ]; then echo "::error::$f is over budget"; exit 1; fi; done
+      - if: steps.gate.outputs.skip != 'true'
+        name: Publish to the rolling pre-release
+        shell: bash
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            TAG="${{ github.ref_name }}"; TITLE="Atlas ${{ github.ref_name }}"; FLAGS=""
+          else
+            BR="${{ github.head_ref || github.ref_name }}"; TAG="latest-${BR//\//-}"; TITLE="Atlas development build ($BR)"; FLAGS="--prerelease"
+          fi
+          NOTES="Built automatically from ${{ github.sha }} on $(date -u +%Y-%m-%d). Unsigned: see docs/USER_GUIDE.md for the one-time warning on first launch."
+          if [[ "${{ github.ref_type }}" != "tag" ]]; then
+            git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "${{ github.sha }}:refs/tags/$TAG" || true
+          fi
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" $FLAGS --target "${{ github.sha }}" --title "$TITLE" --notes "$NOTES" || true
+          gh release edit "$TAG" --notes "$NOTES" || true
+          gh release upload "$TAG" out/* --clobber
+          VERSION=$(node -p "require('./package.json').version")
+          for a in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -v "^Atlas_${VERSION}_" | grep -v '^pack-' | grep -v '^Atlas-web'); do gh release delete-asset "$TAG" "$a" -y || true; done

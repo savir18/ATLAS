@@ -1,0 +1,46 @@
+name: data snapshot
+# Rebuilds the climate grid and district borders. Runs only when the data-job branch is pushed:
+#   git push origin HEAD:data-job
+# Results land on the data-snapshots branch; data-build/snapshots/PIN names the reviewed commit.
+on:
+  push:
+    branches: [data-job]
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: pip install --break-system-packages rasterio numpy
+      - run: mkdir -p out && make -C data-build cache/ne_10m_admin_0_countries.geojson
+      - name: Districts
+        run: |
+          python3 data-build/snapshots/fetch_districts.py out
+          for f in out/raw/*.geojson; do
+            NODE_OPTIONS=--max-old-space-size=6000 npx --no-install mapshaper "$f" -simplify 60% weighted keep-shapes -clean -o "out/raw/$(basename "$f" .geojson).s.json" precision=0.0005 format=geojson || cp "$f" "out/raw/$(basename "$f" .geojson).s.json"
+          done
+          python3 - <<'PY'
+          import glob, gzip, json
+          with gzip.open("out/districts.ndjson.gz", "wt", compresslevel=9, encoding="utf-8") as o:
+              n = 0
+              for p in sorted(glob.glob("out/raw/*.s.json")):
+                  for f in json.load(open(p))["features"]:
+                      if f.get("geometry"):
+                          o.write(json.dumps({"p": f["properties"], "g": f["geometry"]}, ensure_ascii=False, separators=(",", ":")) + "\n"); n += 1
+          print(n)
+          PY
+          rm -r out/raw; ls -la out
+      - name: Climate (several GB; only when the committed grid is removed)
+        if: ${{ !cancelled() && hashFiles('data-build/snapshots/climate.bin.gz') == '' }}
+        run: python3 data-build/snapshots/make_climate.py data-build/cache/ne_10m_admin_0_countries.geojson out/climate.bin.gz
+      - name: Push to data-snapshots
+        if: ${{ !cancelled() }}
+        run: |
+          ls -la out && cd out && git init -q && git checkout -q -b data-snapshots && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Data snapshot from ${{ github.sha }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:data-snapshots

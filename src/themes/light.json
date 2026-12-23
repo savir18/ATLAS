@@ -1,0 +1,44 @@
+{
+  "name": "light",
+  "flavor": "light",
+  "ui": {
+    "bg": "#f6f3ee",
+    "panel": "#fffdf9",
+    "panelAlt": "#f1ece3",
+    "text": "#1f2a30",
+    "muted": "#5f6b70",
+    "border": "#ddd5c8",
+    "accent": "#12708f",
+    "accentText": "#ffffff",
+    "danger": "#b3412e",
+    "focus": "#e0a028",
+    "shadow": "0 6px 24px rgba(31,42,48,0.14)"
+  },
+  "map": {
+    "water": "#a9cfdc",
+    "land": "#efe9dd",
+    "border0": "#6d6a64",
+    "border1": "#a39d92",
+    "visited": "#1a8a7a",
+    "partial": "#7cc4b5",
+    "wishlist": "#e3a233",
+    "planned": "#7b5ea7",
+    "pin": "#1f2a30",
+    "pinStroke": "#ffffff",
+    "label": "#3b4448",
+    "labelHalo": "#ffffff",
+    "selected": "#e0a028",
+    "fillOpacityExplore": 0.42,
+    "fillOpacityStatus": 0.78,
+    "trek": "#c2410c"
+  },
+  "chart": [
+    "#1a8a7a",
+    "#12708f",
+    "#e3a233",
+    "#7b5ea7",
+    "#b3412e",
+    "#5f6b70"
+  ],
+  "flavorOverrides": {}
+}

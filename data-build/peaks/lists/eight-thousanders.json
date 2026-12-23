@@ -1,0 +1,129 @@
+{
+ "id": "eight-thousanders",
+ "name": "The 14 eight-thousanders",
+ "description": "Every mountain more than 8,000 m above sea level.",
+ "source": "Curated; positions matched to GeoNames",
+ "peaks": [
+  {
+   "name": "Mount Everest",
+   "lat": 27.9881,
+   "lon": 86.925,
+   "elevation_m": 8849,
+   "country": "NP",
+   "alt": [
+    "Sagarmatha",
+    "Chomolungma",
+    "Qomolangma"
+   ]
+  },
+  {
+   "name": "K2",
+   "lat": 35.8825,
+   "lon": 76.5133,
+   "elevation_m": 8611,
+   "country": "PK",
+   "alt": [
+    "Chhogori"
+   ]
+  },
+  {
+   "name": "Kangchenjunga",
+   "lat": 27.7025,
+   "lon": 88.1475,
+   "elevation_m": 8586,
+   "country": "NP",
+   "alt": [
+    "Kanchenjunga"
+   ]
+  },
+  {
+   "name": "Lhotse",
+   "lat": 27.9617,
+   "lon": 86.9333,
+   "elevation_m": 8516,
+   "country": "NP"
+  },
+  {
+   "name": "Makalu",
+   "lat": 27.8897,
+   "lon": 87.0886,
+   "elevation_m": 8485,
+   "country": "NP"
+  },
+  {
+   "name": "Cho Oyu",
+   "lat": 28.0942,
+   "lon": 86.6608,
+   "elevation_m": 8188,
+   "country": "NP"
+  },
+  {
+   "name": "Dhaulagiri I",
+   "lat": 28.6967,
+   "lon": 83.4875,
+   "elevation_m": 8167,
+   "country": "NP",
+   "alt": [
+    "Dhaulagiri"
+   ]
+  },
+  {
+   "name": "Manaslu",
+   "lat": 28.5497,
+   "lon": 84.5597,
+   "elevation_m": 8163,
+   "country": "NP"
+  },
+  {
+   "name": "Nanga Parbat",
+   "lat": 35.2375,
+   "lon": 74.5892,
+   "elevation_m": 8126,
+   "country": "PK"
+  },
+  {
+   "name": "Annapurna I",
+   "lat": 28.5961,
+   "lon": 83.8203,
+   "elevation_m": 8091,
+   "country": "NP",
+   "alt": [
+    "Annapurna"
+   ]
+  },
+  {
+   "name": "Gasherbrum I",
+   "lat": 35.7244,
+   "lon": 76.6964,
+   "elevation_m": 8080,
+   "country": "PK",
+   "alt": [
+    "Hidden Peak"
+   ]
+  },
+  {
+   "name": "Broad Peak",
+   "lat": 35.8106,
+   "lon": 76.5681,
+   "elevation_m": 8051,
+   "country": "PK"
+  },
+  {
+   "name": "Gasherbrum II",
+   "lat": 35.7575,
+   "lon": 76.6533,
+   "elevation_m": 8035,
+   "country": "PK"
+  },
+  {
+   "name": "Shishapangma",
+   "lat": 28.3525,
+   "lon": 85.7797,
+   "elevation_m": 8027,
+   "country": "CN",
+   "alt": [
+    "Xixabangma"
+   ]
+  }
+ ]
+}

@@ -19,6 +19,16 @@ sources. `data-build/manifest.json` records sizes and hashes after each build;
 | Sprites | protomaps/basemaps-assets | MIT (from tangrams/icons) | copied |
 | Map style | `@protomaps/basemaps` | BSD-3-Clause | generated at runtime |
 
+## Added in 1.2
+
+| Data | Source | Licence |
+| --- | --- | --- |
+| Districts | geoBoundaries gbOpen ADM2, 164 countries | per country, listed in `assets/licenses/DISTRICTS.txt`; combined file ODbL 1.0 |
+| Weather by month | CHELSA V2.1, 1981-2010 | CC BY 4.0 |
+
+To refresh them, push to the `data-job` branch (`.github/workflows/snapshot.yml`), review the result on
+`data-snapshots`, then update `data-build/snapshots/PIN`.
+
 ## Worldview
 
 Borders follow Natural Earth's default (de facto) worldview. A boundary shown

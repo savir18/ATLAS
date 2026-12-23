@@ -85,7 +85,17 @@ for (const line of gunzipSync(readFileSync(`${snap}/districts.ndjson.gz`)).toStr
   const geometry = { type: 'MultiPolygon', coordinates: polys };
   let [x0, y0, x1, y1] = [180, 90, -180, -90];
   for (const q of polys) for (const [x, y] of q[0]) [x0, y0, x1, y1] = [Math.min(x0, x), Math.min(y0, y), Math.max(x1, x), Math.max(y1, y)];
-  const a1 = region(inside(polys), iso);
+  // Small islands and coastal strips can fall outside the simplified regions: ask the outline instead.
+  let a1 = region(inside(polys), iso);
+  if (!a1) {
+    const votes = new Map();
+    const pts = polys.flatMap((q) => q[0]);
+    for (let i = 0; i < pts.length; i += Math.max(1, Math.floor(pts.length / 60))) {
+      const r = region(pts[i], iso);
+      if (r) votes.set(r, (votes.get(r) ?? 0) + 1);
+    }
+    a1 = [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
+  }
   if (a1) linked++;
   insD.run(id, code, iso, a1, name);
   insG.run(id, JSON.stringify(geometry));

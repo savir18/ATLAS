@@ -57,6 +57,17 @@ Deleting moves things to the **Trash**, and `Ctrl Z` undoes most actions.
 
 **Layers** filters the map by status, year range and travel companion.
 
+### Districts
+
+Open Layers and tick **Show districts**, or press D, then zoom in. Districts with a place you have visited are shaded.
+Click one to see its name and how many districts of that state you have been to. Data covers 164 countries; a few,
+Japan and Spain among them, are missing because of their licence.
+
+### Typical weather
+
+Each place card shows average day and night temperatures and rain by month (1981 to 2010; recent years are often
+warmer). The shaded months are usually mild and fairly dry. **Use these as my best months** copies them to your own.
+
 ## Trips
 
 Create a trip, add stops (search a city or one of your places), drag to
@@ -179,3 +190,13 @@ Syncthing, as long as Atlas is only open on one computer at a time.
 Atlas works with the keyboard alone, follows your system's reduced-motion
 setting, has a High contrast theme and a colour-blind-safe option, and a text
 size slider in Settings.
+
+## The test web version
+
+The same app in a browser, for trying it without installing. What you add stays in that one browser, and clearing the
+site's data deletes it, so export from Settings if you want to keep it. The export file opens in the desktop app.
+Contour lines, extra terrain packs and automatic backups need the desktop app.
+
+To publish it as a link: on GitHub open Settings, Pages and set Source to **GitHub Actions**. For a private repository
+this needs a paid GitHub plan, and **the page is public** even though the code is not. The next build of `main` then
+publishes it. Without Pages, download `Atlas-web.zip` from the release and follow its README.txt.

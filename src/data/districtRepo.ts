@@ -59,9 +59,9 @@ export async function locateDistrict(lon: number, lat: number, iso2: string | nu
 }
 
 /** Fills in places that are new, moved, or looked up with older data. Returns how many were done. */
-export async function syncCache(dataset: string, alive: () => boolean, onProgress: () => Promise<void>): Promise<number> {
+export async function syncCache(dataset: string, onProgress: () => Promise<void>): Promise<number> {
   let done = 0;
-  while (alive()) {
+  for (;;) {
     const todo = await bridge.select<{ id: string; lat: number; lon: number; country_iso2: string | null }>(
       `SELECT p.id, p.lat, p.lon, p.country_iso2 FROM places p LEFT JOIN place_district_cache c ON c.place_id = p.id
        WHERE p.lat IS NOT NULL AND p.lon IS NOT NULL AND p.type NOT IN ('country', 'region') AND p.deleted_at IS NULL
@@ -75,6 +75,7 @@ export async function syncCache(dataset: string, alive: () => boolean, onProgres
       const code = await locateDistrict(p.lon, p.lat, p.country_iso2);
       stmts.push({ sql: 'INSERT OR REPLACE INTO place_district_cache(place_id, code, lat, lon, dataset) VALUES (?1,?2,?3,?4,?5)', params: [p.id, code, p.lat, p.lon, dataset] });
     }
+    // A place deleted for good meanwhile would break the batch; the next round sees the change.
     await bridge.batch(stmts);
     done += todo.length;
     await onProgress();

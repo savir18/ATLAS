@@ -24,7 +24,7 @@ const measure = () => page.evaluate(() => {
     const r = e.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     const cs = getComputedStyle(e);
-    if (cs.visibility === 'hidden') continue;
+    if (cs.visibility === 'hidden' || !e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true })) continue;
     const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
     if (own) {
       if (parseFloat(cs.fontSize) < 11) bad.push(`tiny text ${cs.fontSize}: ${name(e)}`);

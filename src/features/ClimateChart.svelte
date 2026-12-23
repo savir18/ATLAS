@@ -44,7 +44,7 @@
         </g>
       {/each}
     </svg>
-    <p class="key muted small"><span><i class="k temp"></i>{t('climate.keyTemp')}</span><span><i class="k rain"></i>{t('climate.keyRain', { max: rain(Math.max(...c.rain)) })}</span></p>
+    <p class="legend-row muted small"><span><i class="k temp"></i>{t('climate.keyTemp')}</span><span><i class="k rain"></i>{t('climate.keyRain', { max: rain(Math.max(...c.rain)) })}</span></p>
     {#if !same && good.months.length < 12}<button class="link" onclick={() => onUse(good.months)} data-testid="use-months">{t('climate.use')}</button>{/if}
     <p class="muted tiny">{t('climate.note')}</p>
   </section>
@@ -60,8 +60,8 @@
   .temp { fill: var(--map-wishlist); }
   .rain { fill: var(--map-planned); opacity: 0.85; }
   g:hover .hit { fill: var(--text); opacity: 0.06; }
-  .key { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; }
-  .key span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0; }
+  .legend-row span { display: inline-flex; align-items: center; gap: 5px; }
   .k { width: 9px; height: 9px; border-radius: 3px; }
   .k.temp { background: var(--map-wishlist); }
   .k.rain { background: var(--map-planned); }

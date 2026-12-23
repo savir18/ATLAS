@@ -37,7 +37,7 @@ export function fillOpacity(theme: ThemeDef, mode: MapMode, districts = false): 
   if (mode === 'heatmap') return 0;
   const op = mode === 'scratch' ? 0.92 : mode === 'status' ? theme.map.fillOpacityStatus : theme.map.fillOpacityExplore;
   // With districts on, countries and regions step back so that the districts read as the main shading.
-  if (districts) return ['interpolate', ['linear'], ['zoom'], 4, op, 5.5, op * 0.3, 10, op * 0.1];
+  if (districts) return ['interpolate', ['linear'], ['zoom'], 4, op, 5.5, op * 0.25, 10, op * 0.08];
   return ['interpolate', ['linear'], ['zoom'], 5, op, 8, op * (mode === 'explore' ? 0.35 : 0.5), 11, op * (mode === 'explore' ? 0.12 : 0.25)];
 }
 
@@ -45,12 +45,12 @@ export function fillOpacity(theme: ThemeDef, mode: MapMode, districts = false): 
 export function districtOpacity(theme: ThemeDef, mode: MapMode): unknown {
   if (mode === 'heatmap') return 0;
   const op = mode === 'scratch' ? 0.92 : mode === 'status' ? theme.map.fillOpacityStatus : theme.map.fillOpacityExplore;
-  return ['interpolate', ['linear'], ['zoom'], 4, 0, 5.5, op, 8, op * 0.6, 11, op * 0.25];
+  return ['interpolate', ['linear'], ['zoom'], 4, 0, 5.5, Math.min(0.92, op * 1.35), 8, op, 11, op * 0.45];
 }
 
 /** Forests and deserts, kept faint so that green land never reads as "visited". */
 export function landcoverOpacity(mode: MapMode): number {
-  return mode === 'explore' ? 0.28 : 0;
+  return mode === 'explore' ? 0.2 : 0;
 }
 
 export interface LabelColors {

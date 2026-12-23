@@ -81,6 +81,25 @@ if os.path.exists(bm):
 elif a.require_basemap:
     errors.append("basemap.pmtiles missing")
 
+# Weather and districts.
+with open(os.path.join(a.assets, "data", "climate.bin"), "rb") as f:
+    c = f.read()
+n_cells = struct.unpack_from("<I", c, 18)[0]
+check(c[:4] == b"ATCL" and c[4] == 2 and len(c) == 22 + 42 * n_cells and n_cells > 200000, "climate grid is whole")
+if q("select count(*) from sqlite_master where name='districts'")[0][0]:
+    n_d = q("select count(*) from districts")[0][0]
+    check(n_d > 40000, f"district count {n_d}")
+    check(700 < q("select count(*) from districts where iso2='IN'")[0][0] < 800, "India's districts")
+    check(q("select count(*) from districts where iso2='IN' and admin1_code is null")[0][0] == 0, "India's districts all have a state")
+    check(q("select count(*) from district_geom")[0][0] == n_d == q("select count(*) from district_rtree")[0][0], "district lookup covers all")
+    check(os.path.getsize(os.path.join(a.assets, "licenses", "DISTRICTS.txt")) > 5000, "district licences")
+    with open(os.path.join(a.assets, "districts.pmtiles"), "rb") as f:
+        check(f.read(7) == b"PMTiles", "district tiles")
+elif a.require_basemap:
+    errors.append("districts missing")
+hp = q("select count(*) from peak_list_items where list_id='india-state-highpoints'")[0][0]
+check(hp == 28, f"28 Indian state high points, got {hp}")
+
 if errors:
     print("Validation FAILED:\n  " + "\n  ".join(errors))
     sys.exit(1)

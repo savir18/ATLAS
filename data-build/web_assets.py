@@ -19,7 +19,7 @@ for d in ["data", "glyphs", "sprites", "flags", "licenses"]:
         shutil.copytree(os.path.join(a.assets, d), os.path.join(a.out, d), dirs_exist_ok=True)
 
 archives = []
-for name, maxz in [("basemap", a.maxzoom), ("terrain", 5), ("districts", 9)]:
+for name, maxz in [("basemap", a.maxzoom), ("terrain", 5), ("districts", 7)]:
     src = os.path.join(a.assets, f"{name}.pmtiles")
     if not os.path.exists(src):
         continue
@@ -35,12 +35,12 @@ for name, maxz in [("basemap", a.maxzoom), ("terrain", 5), ("districts", 9)]:
     print(name, os.path.getsize(dst) // 10**6, "MB")
 json.dump(archives, open(os.path.join(a.out, "index.json"), "w"))
 
-# Lookup polygons keep about 100 m of detail, which is finer than the coast they were drawn from.
-def coarse(geojson):
+# Lookup polygons keep about 100 m of detail (districts 500 m) to make the first visit quicker.
+def coarse(geojson, per_degree):
     def ring(c):
         out = []
         for x, y in c:
-            p = [round(x, 3), round(y, 3)]
+            p = [round(round(x * per_degree) / per_degree, 3), round(round(y * per_degree) / per_degree, 3)]
             if not out or p != out[-1]:
                 out.append(p)
         return out if len(out) >= 4 else None
@@ -56,11 +56,11 @@ def coarse(geojson):
 tmp = os.path.join(a.out, "reference.sqlite")
 shutil.copyfile(os.path.join(a.assets, "reference.sqlite"), tmp)
 db = sqlite3.connect(tmp)
-db.create_function("coarse", 1, coarse, deterministic=True)
+db.create_function("coarse", 2, coarse, deterministic=True)
 db.execute("PRAGMA journal_mode = OFF")
-db.execute("UPDATE admin_geom SET geojson = coarse(geojson)")
+db.execute("UPDATE admin_geom SET geojson = coarse(geojson, 1000)")
 if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'district_geom'").fetchone():
-    db.execute("UPDATE district_geom SET geojson = coarse(geojson)")
+    db.execute("UPDATE district_geom SET geojson = coarse(geojson, 200)")
 db.commit()
 db.execute("VACUUM")
 db.close()

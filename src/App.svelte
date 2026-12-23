@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { computeStatus } from './core/status';
   import { tallyDistricts } from './core/districts';
   import { assetBase, mapArchives } from './data/bridge';
@@ -356,6 +356,23 @@
     else store.selection = null;
   }
 
+  let panelEl = $state<HTMLElement>();
+  /** In smaller windows a card covers the panel, so opening a screen has to close the card. */
+  async function uncoverPanel(): Promise<void> {
+    await tick();
+    if (store.selection && panelEl && getComputedStyle(panelEl).visibility === 'hidden') store.selection = null;
+  }
+  function goTo(id: (typeof screens)[number]['id']): void {
+    store.screen = id;
+    void uncoverPanel();
+  }
+  let lastScreen = store.screen;
+  $effect(() => {
+    if (store.screen === lastScreen) return;
+    lastScreen = store.screen;
+    void uncoverPanel();
+  });
+
   function select(sel: Selection): void {
     store.selection = sel;
   }
@@ -448,7 +465,7 @@
   <nav class="rail" aria-label={t('nav.label')}>
     <div class="brand" title="Atlas"><Icon name="pin" size={22} /></div>
     {#each screens as s}
-      <button class="rail-btn" class:active={store.screen === s.id} onclick={() => (store.screen = s.id)} aria-label={t(s.label)} title={t(s.label)} aria-current={store.screen === s.id ? 'page' : undefined}>
+      <button class="rail-btn" class:active={store.screen === s.id} onclick={() => goTo(s.id)} aria-label={t(s.label)} title={t(s.label)} aria-current={store.screen === s.id ? 'page' : undefined}>
         <Icon name={s.icon} size={20} />
         <span class="cap">{t(s.label)}</span>
       </button>
@@ -456,7 +473,7 @@
   </nav>
 
   {#if store.screen !== 'map' && !store.poster}
-    <section class="panel" aria-label={t(`nav.${store.screen}`)} tabindex="0">
+    <section class="panel" bind:this={panelEl} aria-label={t(`nav.${store.screen}`)} tabindex="0">
       {#if store.screen === 'places'}<PlacesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'trips'}<TripsPanel onOpen={openFromPanel} onFit={fitTrip} />
       {:else if store.screen === 'treks'}<TreksPanel onOpen={openFromPanel} onFit={(bb) => ctl?.fitBounds(bb, 13)} onDetectPeaks={detectPeaks} />

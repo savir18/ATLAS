@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.2.0
+
+New
+- Districts: 44,800 districts, counties and municipalities in 164 countries. Turn them on in Layers or with D; a
+  district counts once you have visited a place in it. Country and state cards show how many you have
+- Typical weather on every place card: day and night temperature and rain by month, corrected for height in the
+  mountains, with the usually mild and dry months, which can become your best months in one click
+- Trips warn when a stop falls in a month that is usually very hot, very wet or freezing
+- Itineraries export straight to PDF, with a small route map and the packing list, in any script
+- Assam, Punjab and Uttar Pradesh joined the Indian state high points, which now cover all 28 states
+- Search reaches every screen, map mode, theme, trip and trek; ? lists all shortcuts
+- A test version that runs in a browser and keeps its data there
+
+Better to look at and use
+- Names on the map are readable in every theme; shading fades as you zoom in; forests no longer look visited
+- No more town names printed twice under your own pins
+- Layouts for small windows and for 140% text; no text under 11 px; menus open next to their button
+- Opening a screen in a small window closes the card that would have covered it
+- Settings has a jump bar; opening the app shows a progress screen
+
+Fixed
+- Towns on small islands and quays (Tromsø, Ushuaia) had no country
+- Hill shading appeared after changing map mode with 3D off
+
 ## 1.1.0
 
 Most of the stretch backlog, and a full-scale test pass.

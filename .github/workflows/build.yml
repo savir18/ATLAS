@@ -42,6 +42,8 @@ jobs:
         run: npm test
       - name: Rust core tests
         run: cargo test -p atlas-core
+      - name: Power-cut test (kills the app mid-write)
+        run: cargo build -p atlas-devserver && SERVER=target/debug/atlas-devserver node tests/e2e/crash.mjs
       - name: Offline guard (static)
         run: node tests/offline-guard.mjs
 
@@ -106,6 +108,12 @@ jobs:
           ATLAS_DATA_DIR=$RUNNER_TEMP/scale PORT=8789 ./target/release/atlas-devserver &
           sleep 2
           BASE=http://127.0.0.1:8789 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/scale.mjs
+      - name: Look at every screen (cut-off, tiny, covered or overlapping parts)
+        if: ${{ !cancelled() }}
+        run: |
+          ATLAS_DATA_DIR=$RUNNER_TEMP/visual PORT=8791 ./target/release/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8791 SHOTS=test-results SIZES=1400x880,900x620 CHROME_PATH=$(which google-chrome) node tests/e2e/visual.mjs
       - name: Publish screenshots to the ci-artifacts branch
         if: always() && github.event_name == 'push'
         run: |
@@ -123,6 +131,56 @@ jobs:
           path: test-results/*.png
           retention-days: 7
           if-no-files-found: ignore
+
+  # The test version that runs in a browser. Always attached to the release as a zip;
+  # also published on GitHub Pages once Pages is switched on (Settings, Pages, Source: GitHub Actions).
+  web:
+    needs: [check, data]
+    runs-on: ubuntu-24.04
+    permissions: { contents: write, pages: read }
+    outputs:
+      pages: ${{ steps.pages.outputs.on }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with:
+          path: assets
+          key: ${{ needs.data.outputs.key }}
+          fail-on-cache-miss: true
+          enableCrossOsArchive: true
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run build:web
+      - name: Test it as a static site
+        run: SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/web.mjs
+      - name: Attach to the release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then TAG="${{ github.ref_name }}"; FLAGS=""; else BR="${{ github.head_ref || github.ref_name }}"; TAG="latest-${BR//\//-}"; FLAGS="--prerelease"; fi
+          cp tests/e2e/static-server.mjs dist-web/serve.mjs
+          printf 'Atlas test web version.\nWith Node.js 20 or newer installed, run this in this folder and open the address it prints:\n\n    node serve.mjs .\n' > dist-web/README.txt
+          (cd dist-web && zip -q -r -1 ../Atlas-web.zip .)
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Atlas development build" --notes "" --target "${{ github.sha }}" $FLAGS || true
+          gh release upload "$TAG" Atlas-web.zip --clobber
+      - id: pages
+        name: Is GitHub Pages switched on?
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ "$(gh api repos/${{ github.repository }}/pages --jq .build_type 2>/dev/null)" = workflow ]; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "::notice::GitHub Pages is off, so the web version is only attached to the release."; fi
+      - if: steps.pages.outputs.on == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with: { path: dist-web }
+
+  pages:
+    needs: [web]
+    if: needs.web.outputs.pages == 'true'
+    runs-on: ubuntu-24.04
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
 
   packs:
     if: github.ref_type == 'tag' || inputs.packs

@@ -2,6 +2,13 @@
 
 One dated line per departure from SPEC.md or PLAN.md, newest first.
 
+- 2026-12-23: Districts come from geoBoundaries gbOpen, only for countries whose own licence allows redistribution with attribution (164). Share-alike licences other than ODbL are left out (AUT, AZE, CYP, HRV, JPN, KGZ, SAU, TKM, TGO, TWN, URY, XKX), as are custom terms (CHE, ESP, LSO, OMN). They are bundled as one 43 MB tile file, not as separate packs. The snapshot is 23 MB, so it lives on the `data-snapshots` branch and `data-build/snapshots/PIN` names the reviewed commit: do not delete that branch.
+- 2026-12-23: The district of a place is looked up once and kept in `place_district_cache` (migration 0003). It is a cache of a lookup, not a visited flag: whether a district is visited is still derived from visits. It is not exported.
+- 2026-12-23: Weather comes from CHELSA V2.1 averages for 1981-2010 (CC BY 4.0), averaged to 0.25 degrees and committed as a 5 MB snapshot. WorldClim was ruled out: its terms forbid redistribution. "Mild and fairly dry" means a day high of 13 to 34.5 °C and at most 140 mm in the month; the app says "closest" when no month qualifies.
+- 2026-12-23: Itineraries now export as PDF directly, which replaces the decision below. Pages are drawn by the web view, which shapes every script, and saved as pictures with invisible Latin text for searching. Text in other scripts looks right but cannot be searched or copied.
+- 2026-12-23: Three high points were added to the Indian list. Punjab (1,000 m) and Uttar Pradesh (957 m; some sources say 945 m) agree with the terrain model to within 60 m. Assam (1,960 m) has one source for its position and is marked unverified.
+- 2026-12-23: The owner asked for a test web version. `npm run build:web` makes a separate build with SQLite in WebAssembly and its data in IndexedDB. It reads files only from the site it is served from; the desktop build contains none of this code and stays fully offline. No contour lines, terrain packs, scheduled backups or encryption there.
+
 - 2026-12-23: Contour lines are computed in the app by maplibre-contour (BSD-3-Clause, no dependencies) from the terrain packs, instead of a separate contour pack. No extra download, and lines match the 3D surface. Detail follows the packs (zoom 9 to 10).
 
 - 2026-12-23: The owner asked for as many features as possible, so SPEC section 12 (stretch backlog, "do NOT build now") is now in scope. Built: nearby wishes, season tags, time zones, packing, budget, itinerary and calendar export, stage planner, trek comparison, photos, on this day, companions, year in review, goals, gap finder, posters, replay video, Google Takeout, merging files. Not built: climate-derived seasons (no suitable openly licensed grid checked yet), district packs.

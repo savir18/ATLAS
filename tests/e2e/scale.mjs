@@ -133,7 +133,24 @@ await step('export and re-import the whole file', async () => {
   within('import it again, nothing new', r.imp, 15000);
 });
 
+await step('every place gets its district', async () => {
+  if (!(await page.evaluate(() => !!window.__atlas.store.districtTotals))) return;
+  const ms = await page.evaluate(async () => {
+    const { bridge, store } = window.__atlas;
+    while (store.districtsPending) await new Promise((r) => setTimeout(r, 50));
+    await bridge.execute('DELETE FROM place_district_cache');
+    store.districtOf = new Map();
+    const t = performance.now();
+    store.syncDistricts(0);
+    await new Promise((r) => setTimeout(r, 20));
+    while ((await bridge.select("SELECT count(*) AS n FROM places p WHERE lat IS NOT NULL AND type NOT IN ('country','region') AND deleted_at IS NULL AND id NOT IN (SELECT place_id FROM place_district_cache)"))[0].n) await new Promise((r) => setTimeout(r, 200));
+    return Math.round(performance.now() - t);
+  });
+  within('look up the districts of all places', ms, 60000);
+});
+
 await step('300 rapid edits and undos leave the data as it was', async () => {
+  const t0 = Date.now();
   const r = await page.evaluate(async () => {
     const { repo, bridge, store } = window.__atlas;
     const sum = async () => JSON.stringify(await bridge.select('SELECT (SELECT count(*) FROM places WHERE deleted_at IS NULL) AS p, (SELECT count(*) FROM visits WHERE deleted_at IS NULL) AS v, (SELECT count(*) FROM region_overrides) AS o'));
@@ -149,6 +166,7 @@ await step('300 rapid edits and undos leave the data as it was', async () => {
     return { before, after: await sum() };
   });
   if (r.before !== r.after) throw new Error(`before ${r.before}, after ${r.after}`);
+  within('300 edits and undos', Date.now() - t0, 60000);
 });
 
 const cdp = await page.context().newCDPSession(page);

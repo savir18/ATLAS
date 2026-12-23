@@ -17,12 +17,12 @@ MAPSHAPER ?= npx --no-install mapshaper
 
 NE_FILES := ne_10m_admin_0_countries ne_10m_admin_0_countries_ind ne_10m_admin_1_states_provinces ne_10m_populated_places_simple ne_10m_geography_regions_elevation_points
 
-.PHONY: all reference peaks facts borders glyphs basemap terrain packs licenses size-report clean dev
+.PHONY: climate districts all reference peaks facts borders glyphs basemap terrain packs licenses size-report clean dev
 
-all: reference peaks facts borders glyphs licenses basemap terrain size-report
+all: reference peaks facts borders climate districts glyphs licenses basemap terrain size-report
 
 # Everything except the large basemap download: enough to run the app.
-dev: reference peaks facts borders glyphs licenses size-report
+dev: reference peaks facts borders climate glyphs licenses size-report
 
 $(CACHE)/%.geojson:
 	@mkdir -p $(CACHE)
@@ -70,6 +70,21 @@ borders: reference
 	  -o $(ASSETS)/data/admin0.geojson precision=0.0001 id-field=fid format=geojson
 	$(MAPSHAPER) $(BUILD)/admin1_full.geojson -dissolve2 fid copy-fields=code,iso2,name -simplify 12% weighted keep-shapes -clean \
 	  -o $(ASSETS)/data/admin1.geojson precision=0.0001 id-field=fid format=geojson
+
+climate: reference
+	gzip -dc snapshots/climate.bin.gz > $(ASSETS)/data/climate.bin
+
+# The district snapshot is too large for this branch; snapshots/PIN names its reviewed commit
+# on the data-snapshots branch of this same repository.
+SNAPSHOT := $(shell cat snapshots/PIN)
+$(CACHE)/snapshot-$(SNAPSHOT)/districts.ndjson.gz:
+	@mkdir -p $(@D)
+	git cat-file -e $(SNAPSHOT) 2>/dev/null || git fetch -q --depth=1 origin $(SNAPSHOT)
+	git -C .. archive $(SNAPSHOT) | tar -x -C $(@D)
+
+districts: peaks facts $(CACHE)/snapshot-$(SNAPSHOT)/districts.ndjson.gz
+	node build_districts.mjs $(CACHE)/snapshot-$(SNAPSHOT) $(ASSETS) $(BUILD)
+	$(PYTHON) pack_tiles.py $(BUILD)/districts.tiles $(ASSETS)/districts.pmtiles
 
 $(CACHE)/basemaps-assets:
 	@mkdir -p $(CACHE)

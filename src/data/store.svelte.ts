@@ -228,7 +228,7 @@ class AppStore {
       this.unlocked = await achievementsRepo.loadUnlocked();
       this.listMembership = await achievementsRepo.loadListMembership();
       this.districtTotals = await districtRepo.loadTotals(this.ref.meta).catch(() => null);
-      void this.syncDistricts();
+      this.syncDistricts(0);
       onChange((t) => this.queueReload(t));
       this.ready = true;
     } catch (e) {
@@ -298,22 +298,46 @@ class AppStore {
     await Promise.all(jobs);
     if (tables.has('peaks')) this.listMembership = await achievementsRepo.loadListMembership();
     this.version++;
-    if (this.ready && tables.has('places')) void this.syncDistricts();
+    if (this.ready && tables.has('places')) this.syncDistricts();
   }
 
-  private districtRun = 0;
-  /** Looks up the district of each new or moved place in the background. */
-  async syncDistricts(): Promise<void> {
-    const totals = this.districtTotals;
-    if (!totals) return;
-    const run = ++this.districtRun;
+  private districtTimer: ReturnType<typeof setTimeout> | undefined;
+  private districtBusy = false;
+  private districtAgain = false;
+  districtsPending = $state(false);
+  /** Looks up the district of each new or moved place once the edits pause; never two runs at a time. */
+  syncDistricts(wait = 400): void {
+    if (!this.districtTotals) return;
+    clearTimeout(this.districtTimer);
+    this.districtTimer = setTimeout(() => void this.runDistricts(), wait);
+  }
+  private async runDistricts(): Promise<void> {
+    if (this.districtBusy) {
+      this.districtAgain = true;
+      return;
+    }
+    this.districtBusy = true;
     const refresh = async () => void (this.districtOf = await districtRepo.loadPlaceDistricts());
     try {
       if (!this.districtOf.size) await refresh();
-      const n = await districtRepo.syncCache(totals.dataset, () => run === this.districtRun, refresh);
+      let shown = Date.now();
+      const n = await districtRepo.syncCache(this.districtTotals!.dataset, async () => {
+        this.districtsPending = true;
+        // Showing progress redraws the map, so not after every batch.
+        if (Date.now() - shown < 3000) return;
+        await refresh();
+        shown = Date.now();
+      });
       if (n) await refresh();
     } catch (e) {
       console.warn('district lookup failed', e);
+    } finally {
+      this.districtBusy = false;
+      this.districtsPending = false;
+      if (this.districtAgain) {
+        this.districtAgain = false;
+        this.syncDistricts();
+      }
     }
   }
 

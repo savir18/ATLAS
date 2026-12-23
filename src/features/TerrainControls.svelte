@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { bridge } from '../data/bridge';
   import { store } from '../data/store.svelte';
   import { t } from '../i18n';
   import Icon from '../ui/Icon.svelte';
@@ -15,7 +16,7 @@
     <input type="range" min="0" max="80" step="5" value="60" oninput={(e) => onPitch(Number(e.currentTarget.value))} />
   </label>
   <label class="check"><input type="checkbox" bind:checked={store.terrain.hillshade} /> {t('terrain.hillshade')}</label>
-  <label class="check"><input type="checkbox" bind:checked={store.terrain.contours} data-testid="contours" /> {t('terrain.contours')}</label>
+  {#if !bridge.isWeb}<label class="check"><input type="checkbox" bind:checked={store.terrain.contours} data-testid="contours" /> {t('terrain.contours')}</label>{/if}
   <button class="small-btn" onclick={onNorth}>{t('terrain.north')}</button>
   <p class="muted tiny">{t('terrain.howto')}</p>
   {#if !covered}<p class="hint" role="status">{t('terrain.noData')} <button class="link" onclick={() => (store.screen = 'settings')}>{t('terrain.installPack')}</button></p>{/if}

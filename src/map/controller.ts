@@ -112,6 +112,7 @@ export class MapController {
     for (const ev of ['mousedown', 'wheel', 'touchstart', 'dragstart'] as const) this.map.on(ev, () => (this.lastInteraction = Date.now()));
     this.map.once('load', () => opts.onReady());
     this.map.on('moveend', () => {
+      this.hideDoubledNames();
       const c = this.map.getCenter();
       opts.onMove({ center: [c.lng, c.lat], zoom: this.map.getZoom() });
     });
@@ -329,13 +330,35 @@ export class MapController {
     this.hideDoubledNames();
   }
 
-  /** Where one of your places is labelled, the basemap's own label for the same town is left out. */
+  private hiddenNames = '';
+  private hideTimer: ReturnType<typeof setTimeout> | undefined;
+  /**
+   * Where one of your places is labelled, the basemap's own label for the same town is left out.
+   * A new filter makes the map lay out its labels again, so it only covers places near the view
+   * and is only set when that list changes.
+   */
   private hideDoubledNames(): void {
-    if (!this.styleReady || !this.map.getLayer('places_locality')) return;
-    const names = [...new Set(this.pins.features.map((f) => String(f.properties?.name ?? '')))].slice(0, 3000);
-    const town = ['==', ['get', 'kind'], 'locality'];
-    // Below zoom 4 pins carry no names, so the basemap keeps its labels.
-    this.map.setFilter('places_locality', ['all', town, ['any', ['<', ['zoom'], 4], ['!', ['in', ['coalesce', ['get', 'name:en'], ['get', 'name'], ''], ['literal', names]]]]] as never);
+    clearTimeout(this.hideTimer);
+    this.hideTimer = setTimeout(() => {
+      if (!this.styleReady || !this.map.getLayer('places_locality')) return;
+      const names = new Set<string>();
+      // Below zoom 4 pins carry no names, so the basemap keeps its labels.
+      if (this.map.getZoom() >= 4) {
+        const b = this.map.getBounds();
+        const [dx, dy] = [(b.getEast() - b.getWest()) / 2, (b.getNorth() - b.getSouth()) / 2];
+        for (const f of this.pins.features) {
+          const [lon, lat] = f.geometry.coordinates;
+          if (lat > b.getSouth() - dy && lat < b.getNorth() + dy && [lon - 360, lon, lon + 360].some((x) => x > b.getWest() - dx && x < b.getEast() + dx)) names.add(String(f.properties?.name ?? ''));
+          if (names.size >= 400) break;
+        }
+      }
+      const list = [...names].sort();
+      const key = list.join('\n');
+      if (key === this.hiddenNames) return;
+      this.hiddenNames = key;
+      const town = ['==', ['get', 'kind'], 'locality'];
+      this.map.setFilter('places_locality', (list.length ? ['all', town, ['!', ['in', ['coalesce', ['get', 'name:en'], ['get', 'name'], ''], ['literal', list]]]] : town) as never);
+    }, 250);
   }
 
   setTrips(lines: FeatureCollection, stops: FeatureCollection): void {
@@ -393,6 +416,7 @@ export class MapController {
     this.setTrekHover(null);
     this.setDimmed(this.dimmed);
     this.setMode(this.mode);
+    this.hiddenNames = ''; // the new style starts with its own filter
     this.hideDoubledNames();
     this.setHeat(this.heat);
     this.setTerrain(this.terrain);
@@ -485,6 +509,7 @@ export class MapController {
   }
 
   destroy(): void {
+    clearTimeout(this.hideTimer);
     this.map.remove();
   }
 }

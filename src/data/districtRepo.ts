@@ -1,6 +1,7 @@
 /** Districts: reference lookups and the per-place cache behind the district map. */
 import type { DistrictRef } from '../core/districts';
 import { locateIn, nearestIn, type Candidate } from '../core/geo/locate';
+import { decodeShape } from '../core/geo/shape';
 import { bridge, type Stmt } from './bridge';
 
 export interface DistrictTotals {
@@ -39,8 +40,8 @@ async function around(lon: number, lat: number, pad: number): Promise<Candidate[
     rows.map(async (r) => {
       let c = cache.get(r.fid);
       if (!c) {
-        const [g] = await bridge.select<{ geojson: string }>('SELECT geojson FROM ref.district_geom WHERE fid = ?1', [r.fid]);
-        c = { fid: r.fid, level: 'district', code: r.code, iso2: r.iso2, geometry: JSON.parse(g.geojson) };
+        const [g] = await bridge.select<{ shape: string }>('SELECT shape FROM ref.district_geom WHERE fid = ?1', [r.fid]);
+        c = { fid: r.fid, level: 'district', code: r.code, iso2: r.iso2, geometry: decodeShape(g.shape) };
         if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
         cache.set(r.fid, c);
       }

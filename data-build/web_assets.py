@@ -35,7 +35,7 @@ for name, maxz in [("basemap", a.maxzoom), ("terrain", 5), ("districts", 7)]:
     print(name, os.path.getsize(dst) // 10**6, "MB")
 json.dump(archives, open(os.path.join(a.out, "index.json"), "w"))
 
-# Lookup polygons keep about 100 m of detail (districts 500 m) to make the first visit quicker.
+# Lookup polygons keep about 100 m of detail to make the first visit quicker.
 def coarse(geojson, per_degree):
     def ring(c):
         out = []
@@ -59,8 +59,6 @@ db = sqlite3.connect(tmp)
 db.create_function("coarse", 2, coarse, deterministic=True)
 db.execute("PRAGMA journal_mode = OFF")
 db.execute("UPDATE admin_geom SET geojson = coarse(geojson, 1000)")
-if db.execute("SELECT 1 FROM sqlite_master WHERE name = 'district_geom'").fetchone():
-    db.execute("UPDATE district_geom SET geojson = coarse(geojson, 200)")
 db.commit()
 db.execute("VACUUM")
 db.close()

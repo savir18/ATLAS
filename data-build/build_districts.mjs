@@ -16,7 +16,7 @@ const db = new DatabaseSync(`${assets}/reference.sqlite`);
 db.exec(`PRAGMA journal_mode = OFF;
 DROP TABLE IF EXISTS districts; DROP TABLE IF EXISTS district_geom; DROP TABLE IF EXISTS district_rtree;
 CREATE TABLE districts (fid INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, iso2 TEXT NOT NULL, admin1_code TEXT, name TEXT NOT NULL);
-CREATE TABLE district_geom (fid INTEGER PRIMARY KEY, geojson TEXT NOT NULL);
+CREATE TABLE district_geom (fid INTEGER PRIMARY KEY, shape TEXT NOT NULL);
 CREATE VIRTUAL TABLE district_rtree USING rtree(fid, minx, maxx, miny, maxy);`);
 
 const iso2 = new Map(db.prepare('SELECT iso3, adm0_a3, iso2 FROM countries').all().flatMap((r) => [[r.iso3, r.iso2], [r.adm0_a3, r.iso2]]));
@@ -30,6 +30,34 @@ function region(pt, iso) {
     if (booleanPointInPolygon(pt, cache.get(r.fid))) return r.code;
   }
   return null;
+}
+
+// Same format as src/core/geo/shape.ts.
+const STEP = 1e4;
+function encodeShape(g) {
+  let out = '';
+  const put = (v) => {
+    let n = v < 0 ? ~(v << 1) : v << 1;
+    while (n >= 32) {
+      out += String.fromCharCode((32 | (n & 31)) + 63);
+      n >>= 5;
+    }
+    out += String.fromCharCode(n + 63);
+  };
+  for (const poly of g.coordinates) {
+    for (const ring of poly) {
+      let [px, py] = [0, 0];
+      for (const [lon, lat] of ring) {
+        const [x, y] = [Math.round(lon * STEP), Math.round(lat * STEP)];
+        put(x - px);
+        put(y - py);
+        [px, py] = [x, y];
+      }
+      out += ' ';
+    }
+    out += '\n';
+  }
+  return out;
 }
 
 /** A point inside the largest part: the middle of the widest stretch across its centre line. */
@@ -98,7 +126,7 @@ for (const line of gunzipSync(readFileSync(`${snap}/districts.ndjson.gz`)).toStr
   }
   if (a1) linked++;
   insD.run(id, code, iso, a1, name);
-  insG.run(id, JSON.stringify(geometry));
+  insG.run(id, encodeShape(geometry));
   insR.run(id, x0, x1, y0, y1);
   features.push({ type: 'Feature', id, properties: { code, name, iso2: iso }, geometry });
   boxes.push([x0, y0, x1, y1]);

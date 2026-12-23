@@ -275,7 +275,7 @@ jobs:
           gh release edit "$TAG" --notes "$NOTES" || true
           gh release upload "$TAG" out/* --clobber
           VERSION=$(node -p "require('./package.json').version")
-          for a in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -v "^Atlas_${VERSION}_" | grep -v '^pack-'); do gh release delete-asset "$TAG" "$a" -y || true; done
+          for a in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -v "^Atlas_${VERSION}_" | grep -v '^pack-' | grep -v '^Atlas-web'); do gh release delete-asset "$TAG" "$a" -y || true; done
 
   bundle-macos:
     if: github.ref_type == 'tag' || inputs.macos
@@ -341,4 +341,4 @@ jobs:
           gh release edit "$TAG" --notes "$NOTES" || true
           gh release upload "$TAG" out/* --clobber
           VERSION=$(node -p "require('./package.json').version")
-          for a in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -v "^Atlas_${VERSION}_" | grep -v '^pack-'); do gh release delete-asset "$TAG" "$a" -y || true; done
+          for a in $(gh release view "$TAG" --json assets --jq '.assets[].name' | grep -v "^Atlas_${VERSION}_" | grep -v '^pack-' | grep -v '^Atlas-web'); do gh release delete-asset "$TAG" "$a" -y || true; done

@@ -256,7 +256,12 @@ class AppStore {
           }
           const next = this.queued;
           this.queued = new Set();
+          const t0 = performance.now();
           await this.reload(next);
+          // With a very large history a reload is slow, and would hold up the next edit: leave room
+          // between reloads in proportion to what they cost. Only while more edits are waiting, so a single one still shows at once.
+          const cost = performance.now() - t0;
+          if (cost > 150 && this.queued.size && this.visits.length + this.places.length > 3000) await new Promise((r) => setTimeout(r, Math.min(2000, cost * 2)));
         }
       } catch (e) {
         this.toast(String(e), { kind: 'error' });

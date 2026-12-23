@@ -427,6 +427,7 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
 @container map (max-width: 43rem) {
   .toolbar { flex-wrap: wrap; }
   .toolbar .tool-btn .lbl.keep { display: none; }
+  .legend { bottom: 62px; }
   .maplibregl-ctrl-scale { display: none; }
   .filters { top: 104px; }
   .replay { width: calc(100% - 24px); bottom: 80px; }

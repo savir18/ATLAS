@@ -201,6 +201,7 @@ await step('photos become visits with previews, and are never added twice', asyn
   await page.getByTestId('photos-input').setInputFiles(files);
   await page.getByText('0 visits found').waitFor();
   await page.getByText('3 are already in Atlas').waitFor();
+  await page.waitForFunction(() => window.__atlas.store.photos.length > 0);
   await page.evaluate(() => { const s = window.__atlas.store; s.selection = { kind: 'place', id: s.photos[0].place_id }; });
   await page.getByTestId('photo-grid').locator('button').first().click();
   await page.locator('.photo-view img').waitFor();

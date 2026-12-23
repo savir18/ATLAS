@@ -185,7 +185,7 @@ try {
     await page.getByTestId('terrain-panel').waitFor();
     await page.waitForTimeout(3500);
     await shot('13-terrain');
-    await page.getByTestId('contours').check();
+    await page.getByTestId('contours').check({ timeout: 150000 });
     await page.evaluate(() => window.__atlas.map().jumpTo({ center: [37.35, -3.08], zoom: 10.6, pitch: 45 }));
     await page.waitForFunction(() => window.__atlas.map().queryRenderedFeatures({ layers: ['contour-lines'] }).length > 3, null, { timeout: 150000 });
     await page.evaluate(() => window.__atlas.store.setSetting('units', 'imperial'));

@@ -128,6 +128,8 @@
   }
 
   const preview = $derived(trip && confirmComplete ? visitsForCompletion(stops, trip) : []);
+  /** A field can be saved while its panel is closing, when the open item is already gone: ask the field whose it is. */
+  const owner = (e: { currentTarget: HTMLElement }) => e.currentTarget.dataset.id!;
 </script>
 
 {#if !trip}
@@ -156,7 +158,7 @@
 {:else}
   <header class="panel-head" data-testid="trip-detail">
     <button class="link back" onclick={() => (store.focusTripId = null)}>← {t('trips.all')}</button>
-    <input class="title-input" value={trip.name} onchange={(e) => tripsRepo.updateTrip(trip.id, { name: e.currentTarget.value.trim() || trip.name })} aria-label={t('trips.name')} />
+    <input data-id={trip.id} class="title-input" value={trip.name} onchange={(e) => tripsRepo.updateTrip(owner(e), { name: e.currentTarget.value.trim() || (trip?.name ?? t('trips.name')) })} aria-label={t('trips.name')} />
     <div class="seg small" role="radiogroup" aria-label={t('trips.status')}>
       {#each ['idea', 'planned', 'ongoing', 'completed'] as const as st}
         <button role="radio" aria-checked={trip.status === st} class:on={trip.status === st} onclick={() => tripsRepo.updateTrip(trip.id, { status: st })} disabled={st === 'completed' && trip.status !== 'completed'} title={st === 'completed' ? t('trips.useComplete') : ''}>{t(`tripStatus.${st}`)}</button>
@@ -223,7 +225,7 @@
   {#if summary}{#key trip.id}<TripTools {trip} {stops} {summary} />{/key}{/if}
 
   <div class="pad-x">
-    <label>{t('place.notes')}<textarea rows="2" value={trip.notes ?? ''} onchange={(e) => tripsRepo.updateTrip(trip.id, { notes: e.currentTarget.value || null })}></textarea></label>
+    <label>{t('place.notes')}<textarea data-id={trip.id} rows="2" value={trip.notes ?? ''} onchange={(e) => tripsRepo.updateTrip(owner(e), { notes: e.currentTarget.value || null })}></textarea></label>
     {#if trip.status !== 'completed' && stops.length}
       {#if confirmComplete}
         <div class="preview" data-testid="complete-preview">

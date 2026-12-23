@@ -135,6 +135,8 @@
     }
     return out;
   });
+  /** A field can be saved while its panel is closing, when the open item is already gone: ask the field whose it is. */
+  const owner = (e: { currentTarget: HTMLElement }) => e.currentTarget.dataset.id!;
 </script>
 
 {#if !trek}
@@ -167,7 +169,7 @@
 {:else}
   <header class="panel-head" data-testid="trek-detail">
     <button class="link back" onclick={() => (store.focusTrekId = null)}>← {t('treks.all')}</button>
-    <input class="title-input" value={trek.name} onchange={(e) => treksRepo.updateTrek(trek.id, { name: e.currentTarget.value.trim() || trek.name })} aria-label={t('trips.name')} />
+    <input data-id={trek.id} class="title-input" value={trek.name} onchange={(e) => treksRepo.updateTrek(owner(e), { name: e.currentTarget.value.trim() || (trek?.name ?? t('trips.name')) })} aria-label={t('trips.name')} />
     <p class="muted small">{trek.start_date ? formatRange(fuzzy(trek.start_date, trek.date_precision), trek.end_date ? fuzzy(trek.end_date, trek.date_precision) : null) : t('visit.undated')} · <button class="link" onclick={() => onOpen({ kind: 'place', id: trek.place_id })}>{store.countryName(store.placeById.get(trek.place_id)?.country_iso2)}</button></p>
   </header>
   <div class="trek-stats pad-x">
@@ -220,19 +222,19 @@
     <h3>{t('treks.details')}</h3>
     <div class="row2">
       <label>{t('treks.difficulty')}
-        <select value={trek.difficulty ?? ''} onchange={(e) => treksRepo.updateTrek(trek.id, { difficulty: e.currentTarget.value || null })}>
+        <select data-id={trek.id} value={trek.difficulty ?? ''} onchange={(e) => treksRepo.updateTrek(owner(e), { difficulty: e.currentTarget.value || null })}>
           <option value="">—</option>{#each ['easy', 'moderate', 'hard', 'very-hard', 'extreme'] as d}<option value={d}>{t(`difficulty.${d}`)}</option>{/each}
         </select>
       </label>
       <label>{t('visit.rating')}
-        <select value={trek.rating ?? ''} onchange={(e) => treksRepo.updateTrek(trek.id, { rating: e.currentTarget.value ? Number(e.currentTarget.value) : null })}>
+        <select data-id={trek.id} value={trek.rating ?? ''} onchange={(e) => treksRepo.updateTrek(owner(e), { rating: e.currentTarget.value ? Number(e.currentTarget.value) : null })}>
           <option value="">—</option>{#each [1, 2, 3, 4, 5] as n}<option value={n}>{'★'.repeat(n)}</option>{/each}
         </select>
       </label>
     </div>
-    <label>{t('treks.weather')}<input value={trek.weather ?? ''} onchange={(e) => treksRepo.updateTrek(trek.id, { weather: e.currentTarget.value || null })} /></label>
-    <label>{t('treks.gear')}<input value={trek.gear ?? ''} onchange={(e) => treksRepo.updateTrek(trek.id, { gear: e.currentTarget.value || null })} /></label>
-    <label>{t('place.notes')}<textarea rows="3" value={trek.notes ?? ''} onchange={(e) => treksRepo.updateTrek(trek.id, { notes: e.currentTarget.value || null })}></textarea></label>
+    <label>{t('treks.weather')}<input data-id={trek.id} value={trek.weather ?? ''} onchange={(e) => treksRepo.updateTrek(owner(e), { weather: e.currentTarget.value || null })} /></label>
+    <label>{t('treks.gear')}<input data-id={trek.id} value={trek.gear ?? ''} onchange={(e) => treksRepo.updateTrek(owner(e), { gear: e.currentTarget.value || null })} /></label>
+    <label>{t('place.notes')}<textarea data-id={trek.id} rows="3" value={trek.notes ?? ''} onchange={(e) => treksRepo.updateTrek(owner(e), { notes: e.currentTarget.value || null })}></textarea></label>
     <div class="actions wrap subtle">
       {#if detail}<button onclick={() => onDetectPeaks(trek.id, detail!)}><Icon name="mountain" size={15} /> {t('treks.findPeaks')}</button>{/if}
       <button onclick={() => { const bb = treksRepo.trekBbox(trek); if (bb) onFit(bb); }}><Icon name="map" size={15} /> {t('trips.showAll')}</button>

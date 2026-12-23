@@ -253,6 +253,26 @@ await step('text typed just before pressing Escape is kept', async () => {
   eq(await page.evaluate(async ([p, t]) => { const b = window.__atlas.bridge; return [(await b.select('SELECT notes FROM places WHERE id = ?1', [p]))[0].notes, (await b.select('SELECT notes FROM trips WHERE id = ?1', [t]))[0].notes]; }, [id, tripId]), ['Ramen near the station', 'Bring cash'], 'saved notes');
 });
 
+await step('notes are saved even when the panel closes under the cursor, and typing survives a refresh', async () => {
+  const note = (table, id) => page.evaluate(async ([t, i]) => (await window.__atlas.bridge.select(`SELECT notes FROM ${t} WHERE id = ?1`, [i]))[0].notes, [table, id]);
+  await page.evaluate((id) => { const { store } = window.__atlas; store.selection = null; store.screen = 'trips'; store.focusTripId = id; }, tripId);
+  await page.locator('.panel textarea').last().fill('typed, then closed');
+  await page.evaluate(() => window.__atlas.store.reload(new Set(['trips', 'places'])));
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { window.__atlas.store.focusTripId = null; });
+  await page.waitForTimeout(500);
+  eq(await note('trips', tripId), 'typed, then closed', 'trip note');
+  const pid = await page.evaluate(() => { const { store } = window.__atlas; store.selection = { kind: 'place', id: store.livePlaces[0].id }; return store.livePlaces[0].id; });
+  const box = page.getByTestId('place-card').locator('textarea');
+  await box.fill('half a sentence');
+  await page.evaluate(() => window.__atlas.store.reload(new Set(['places'])));
+  await page.waitForTimeout(300);
+  eq(await box.inputValue(), 'half a sentence', 'text being typed');
+  await page.evaluate(() => { window.__atlas.store.selection = null; });
+  await page.waitForTimeout(500);
+  eq(await note('places', pid), 'half a sentence', 'place note');
+});
+
 await step('insights: on this day, review, goals, gaps and companions', async () => {
   await page.evaluate(async () => {
     const { repo, store } = window.__atlas;

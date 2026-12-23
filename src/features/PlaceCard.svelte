@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { formatRange, fuzzy } from '../core/dates';
   import { formatCoord } from '../core/format';
   import type { VisitRow } from '../core/types';
@@ -29,8 +30,10 @@
   let editingName = $state(false);
   let name = $state('');
   let notes = $state('');
+  // Follows the saved text only when that text changes, so a refresh never wipes what is being typed.
+  const savedNotes = $derived(place?.notes ?? '');
   $effect(() => {
-    notes = place?.notes ?? '';
+    notes = savedNotes;
   });
 
   async function saveVisit(v: repo.VisitInput): Promise<void> {
@@ -63,9 +66,11 @@
     editingName = false;
   }
 
+  // Notes can be saved while the card is closing, when the selection is already gone. Each place gets its own card.
+  const noteOwner = untrack(() => id);
   async function saveNotes(): Promise<void> {
-    const saved = store.placeById.get(id);
-    if (saved && (saved.notes ?? '') !== notes) await repo.updatePlace(id, { notes: notes.trim() || null });
+    const saved = store.placeById.get(noteOwner);
+    if (saved && (saved.notes ?? '') !== notes) await repo.updatePlace(noteOwner, { notes: notes.trim() || null });
   }
 
   const months = $derived(parseMonths(place?.best_months));

@@ -16,7 +16,8 @@
       <p>{t('onboard.lead')}</p>
       <ul class="bullets"><li>{t('onboard.b1')}</li><li>{t('onboard.b2')}</li><li>{t('onboard.b3')}</li></ul>
       <div class="actions"><button class="primary" onclick={() => (step = 1)}>{t('onboard.start')}</button><button onclick={finish} data-testid="onboard-skip">{t('onboard.skip')}</button></div>
-      {#if bridge.isTauri}<p class="muted small">{t('demo.offer')} <button class="link" onclick={() => store.setDemo(true)}>{t('demo.try')}</button></p>{/if}
+      {#if bridge.isWeb}<p class="hint small">{t('web.note')}</p>{/if}
+      {#if bridge.isTauri || bridge.isWeb}<p class="muted small">{t('demo.offer')} <button class="link" onclick={() => store.setDemo(true)}>{t('demo.try')}</button></p>{/if}
     {:else if step === 1}
       <h1 id="ob-title">{t('onboard.homeTitle')}</h1>
       <p class="muted">{t('onboard.homeLead')}</p>

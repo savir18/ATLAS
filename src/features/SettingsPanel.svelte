@@ -211,6 +211,7 @@
   </section>
   <section>
     <button class="link" onclick={() => store.setSetting('onboarded', false)}>{t('settings.rerunSetup')}</button>
-    {#if bridge.isTauri}<p><button class="link" onclick={() => store.setDemo(!store.demo)}>{store.demo ? t('demo.leave') : t('demo.try')}</button></p>{/if}
+    {#if bridge.isWeb}<p class="hint small">{t('web.note')}</p>{/if}
+    {#if bridge.isTauri || bridge.isWeb}<p><button class="link" onclick={() => store.setDemo(!store.demo)}>{store.demo ? t('demo.leave') : t('demo.try')}</button></p>{/if}
   </section>
 </div>

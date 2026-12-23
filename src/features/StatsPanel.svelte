@@ -86,6 +86,7 @@
   </section>
 
   <section class="grid2">
+    {#if store.districtTotals}<div class="kpi small"><span class="num">{formatNumber(store.districts.visited)}</span><span class="lbl">{t('stats.districts')}</span></div>{/if}
     <div class="kpi small"><span class="num">{s.placesVisited}</span><span class="lbl">{t('stats.placesVisited')}</span></div>
     <div class="kpi small"><span class="num">{s.visitsTotal}</span><span class="lbl">{t('stats.visits')}</span></div>
     <div class="kpi small"><span class="num">{s.wishlistCount}</span><span class="lbl">{t('stats.wishlist')}</span></div>

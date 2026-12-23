@@ -9,7 +9,8 @@ export const fixture = (n) => new URL(`../fixtures/${n}`, import.meta.url).pathn
 
 export async function start({ width = 1400, height = 880 } = {}) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const page = await browser.newPage({ viewport: { width, height }, acceptDownloads: true });
+  const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
+  const page = await context.newPage();
   page.setDefaultTimeout(30000);
   const external = [];
   const open = new Set();

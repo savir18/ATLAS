@@ -5,7 +5,10 @@
   import { nearbyWishes, outOfSeason } from '../core/insights';
   import { EXPENSE_CATEGORIES, formatMoney, formatShift, PACK_TEMPLATES, packingItems, summarizeBudget, tripHtml, tripIcs, zoneStep, type ExpenseCategory, type ExpenseRow, type Itinerary, type PackTemplate, type ZoneStep } from '../core/tripTools';
   import { formatDuration, type StopRow, type TripRow, type TripSummary } from '../core/trips';
-  import { safeName, saveText } from '../data/files';
+  import { notable, type MonthlyClimate } from '../core/climate';
+  import { climateOf } from '../data/climateRepo';
+  import { itineraryPdf } from './itineraryPdf';
+  import { safeName, saveBlob, saveText } from '../data/files';
   import * as plan from '../data/planRepo';
   import { store } from '../data/store.svelte';
   import * as tripsRepo from '../data/tripsRepo';
@@ -23,6 +26,28 @@
     ).slice(0, 8),
   );
   const offSeason = $derived(stops.map((s) => ({ s, p: store.placeById.get(s.place_id) })).filter(({ s, p }) => outOfSeason(p?.best_months, s.arrive_date ?? (trip.date_precision === 'day' ? trip.start_date : null))));
+
+  // Weather worth knowing about in the month of each stop.
+  let climates = $state.raw<Map<string, MonthlyClimate>>(new Map());
+  $effect(() => {
+    const list = stops.map((s) => store.placeById.get(s.place_id)).filter((p) => !!p);
+    let live = true;
+    void Promise.all(list.map(async (p) => [p.id, await climateOf(p)] as const)).then((r) => live && (climates = new Map(r.filter((x): x is [string, MonthlyClimate] => !!x[1]))));
+    return () => void (live = false);
+  });
+  const deg = (v: number) => `${Math.round(store.settings.units === 'imperial' ? v * 1.8 + 32 : v)}°`;
+  const weather = $derived(
+    stops.flatMap((s) => {
+      const p = store.placeById.get(s.place_id);
+      const c = p && climates.get(p.id);
+      const date = s.arrive_date ?? (trip.date_precision !== 'unknown' && trip.date_precision !== 'year' ? trip.start_date : null);
+      const m = date ? Number(date.slice(5, 7)) : 0;
+      const kind = c && m ? notable(c, m) : null;
+      if (!kind || !c || !p) return [];
+      const month = new Date(Date.UTC(2024, m - 1, 1)).toLocaleDateString(undefined, { month: 'long', timeZone: 'UTC' });
+      return [{ id: s.id, text: t(`climate.warn.${kind}`, { name: p.name, month, hi: deg(c.hi[m - 1]), lo: deg(c.lo[m - 1]), rain: store.settings.units === 'imperial' ? `${(c.rain[m - 1] / 25.4).toFixed(1)} in` : `${Math.round(c.rain[m - 1])} mm` }) }];
+    }),
+  );
 
   // ---------- time zones ----------
   let zones = $state.raw<{ name: string; zone: string | null }[]>([]);
@@ -113,7 +138,21 @@
     const p = await saveText(`${safeName(trip.name)}.ics`, tripIcs(itinerary(), new Date().toISOString()), 'text/calendar');
     if (p) store.toast(t('toast.exported', { p }));
   }
-  const html = () => tripHtml(itinerary(), { packing: t('pack.title'), notes: t('place.notes'), made: t('itinerary.made') }, groups.map((g) => ({ category: t(`pack.cat.${g.c}`), items: g.list.map((x) => ({ name: x.name, qty: x.qty, packed: !!x.packed })) })));
+  const packGroups = () => groups.map((g) => ({ category: t(`pack.cat.${g.c}`), items: g.list.map((x) => ({ name: x.name, qty: x.qty, packed: !!x.packed })) }));
+  const html = () => tripHtml(itinerary(), { packing: t('pack.title'), notes: t('place.notes'), made: t('itinerary.made') }, packGroups());
+  let making = $state(false);
+  async function exportPdf(): Promise<void> {
+    making = true;
+    try {
+      const blob = await itineraryPdf(itinerary(), packGroups(), { packing: t('pack.title'), made: t('itinerary.made'), page: (n, total) => t('itinerary.page', { n, total }) }, store.settings.units === 'imperial');
+      const p = await saveBlob(`${safeName(trip.name)}.pdf`, blob);
+      if (p) store.toast(t('toast.exported', { p }));
+    } catch (e) {
+      store.toast(String(e), { kind: 'error' });
+    } finally {
+      making = false;
+    }
+  }
   async function exportHtml(): Promise<void> {
     const p = await saveText(`${safeName(trip.name)}.html`, html(), 'text/html');
     if (p) store.toast(t('toast.exported', { p }));
@@ -135,6 +174,8 @@
   {#each offSeason as { s, p } (s.id)}
     <p class="hint small">{t('season.clash', { name: p?.name ?? '' })}</p>
   {/each}
+
+  {#each weather as w (w.id)}<p class="hint small" data-testid="weather-hint">{w.text}</p>{/each}
 
   {#if shifts.length}
     <details>
@@ -214,6 +255,7 @@
       <summary>{t('itinerary.title')}</summary>
       <p class="muted small">{t('itinerary.help')}</p>
       <div class="actions wrap">
+        <button class="primary" onclick={exportPdf} disabled={making} data-testid="export-pdf"><Icon name="download" size={15} /> {t('itinerary.pdf')}</button>
         <button onclick={exportHtml} data-testid="export-html"><Icon name="download" size={15} /> {t('itinerary.html')}</button>
         <button onclick={exportIcs} disabled={!datable} title={datable ? '' : t('itinerary.needDates')} data-testid="export-ics"><Icon name="download" size={15} /> {t('itinerary.ics')}</button>
       </div>

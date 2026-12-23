@@ -9,7 +9,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FeatureCollection, Point } from 'geojson';
 import { isDarkTheme, type ThemeDef } from '../themes';
-import { buildStyle, fillOpacity, landcoverOpacity, SCRATCH_KEEP, SHADING_LAYERS, type MapMode } from './style';
+import { buildStyle, districtOpacity, fillOpacity, landcoverOpacity, SCRATCH_KEEP, SHADING_LAYERS, type MapMode } from './style';
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -20,6 +20,7 @@ export interface ClickTarget {
   id?: string;
   code?: string;
   iso2?: string;
+  district?: { code: string; name: string; fid: number };
   lngLat: { lat: number; lon: number };
 }
 
@@ -31,6 +32,9 @@ export interface ControllerOptions {
   mode: MapMode;
   globe: boolean;
   dem: { maxzoom: number } | null;
+  districts: { maxzoom: number } | null;
+  /** The browser build reads tiles through its own protocol. */
+  transformRequest?: maplibregl.RequestTransformFunction;
   camera: { center: [number, number]; zoom: number } | null;
   onClick: (t: ClickTarget) => void;
   onMove: (camera: { center: [number, number]; zoom: number }) => void;
@@ -55,6 +59,9 @@ export class MapController {
   private states0 = new Map<number, AreaState>();
   private states1 = new Map<number, AreaState>();
   private selected: { source: 'admin0' | 'admin1'; ids: number[] } | null = null;
+  private districtsOn = false;
+  private districtStates = new Map<number, 'visited' | 'wishlist'>();
+  private districtPick: number | null = null;
   private pins: FeatureCollection<Point> = { type: 'FeatureCollection', features: [] };
   private tripLines: FeatureCollection = { type: 'FeatureCollection', features: [] };
   private tripStops: FeatureCollection = { type: 'FeatureCollection', features: [] };
@@ -83,6 +90,7 @@ export class MapController {
       maxZoom: 14,
       minZoom: 0.5,
       attributionControl: { compact: true },
+      transformRequest: opts.transformRequest,
       dragRotate: false,
       pitchWithRotate: false,
       localIdeographFontFamily: "'Noto Sans CJK SC', 'Microsoft YaHei', 'PingFang SC', 'Hiragino Sans', 'Malgun Gothic', sans-serif",
@@ -132,7 +140,7 @@ export class MapController {
   }
 
   private style() {
-    const s = buildStyle({ theme: this.theme, base: this.opts.base, basemap: this.opts.basemap, mode: this.mode, globe: this.globe, dem: this.opts.dem });
+    const s = buildStyle({ theme: this.theme, base: this.opts.base, basemap: this.opts.basemap, mode: this.mode, globe: this.globe, dem: this.opts.dem, districts: this.opts.districts });
     if (!s.sprite) delete (s as { sprite?: unknown }).sprite;
     return s;
   }
@@ -147,19 +155,49 @@ export class MapController {
   setMode(mode: MapMode): void {
     this.mode = mode;
     if (!this.styleReady) return;
-    for (const id of SHADING_LAYERS) this.map.setPaintProperty(id, 'fill-opacity', fillOpacity(this.theme, mode) as never);
+    for (const id of SHADING_LAYERS) this.map.setPaintProperty(id, 'fill-opacity', fillOpacity(this.theme, mode, this.districtsOn) as never);
     if (this.map.getLayer('landcover')) this.map.setPaintProperty('landcover', 'fill-opacity', landcoverOpacity(mode));
     this.map.setLayoutProperty('scratch-texture', 'visibility', mode === 'scratch' ? 'visible' : 'none');
     this.map.setLayoutProperty('heat-fill', 'visibility', mode === 'heatmap' ? 'visible' : 'none');
     // Scratch map: a clean poster look with only land, water and borders.
     const scratch = mode === 'scratch';
     for (const l of this.map.getStyle().layers ?? []) {
-      if (SCRATCH_KEEP.has(l.id) || l.id.startsWith('pins') || l.id.startsWith('trip') || l.id.startsWith('trek') || l.id.startsWith('peaks') || l.id.endsWith('-selected')) continue;
+      if (SCRATCH_KEEP.has(l.id) || l.id.startsWith('pins') || l.id.startsWith('trip') || l.id.startsWith('trek') || l.id.startsWith('peaks') || l.id.startsWith('district') || l.id.endsWith('-selected')) continue;
       // Hill shading and contours follow the 3D switch, not the mode.
       const on = !scratch && (l.id !== 'hillshade' || (this.terrain.on && this.terrain.hillshade));
       this.map.setLayoutProperty(l.id, 'visibility', on ? 'visible' : 'none');
     }
+    this.applyDistricts();
     this.map.setPaintProperty('admin0-fill', 'fill-color', scratch ? ['match', ['coalesce', ['feature-state', 'status'], 'none'], 'visited', this.theme.map.visited, 'partial', this.theme.map.visited, 'wishlist', this.theme.map.wishlist, isDarkish(this.theme) ? '#3a3f42' : '#cfcac2'] : ['match', ['coalesce', ['feature-state', 'status'], 'none'], 'visited', this.theme.map.visited, 'partial', this.theme.map.partial, 'wishlist', this.theme.map.wishlist, 'rgba(0,0,0,0)']);
+  }
+
+  /** Turns the district layer on or off and shades it. */
+  setDistricts(on: boolean, states: Map<number, 'visited' | 'wishlist'>): void {
+    on = on && !!this.opts.districts;
+    const before = this.districtStates;
+    const switched = on !== this.districtsOn;
+    this.districtsOn = on;
+    this.districtStates = states;
+    if (!this.styleReady || !this.opts.districts) return;
+    const at = (id: number) => ({ source: 'districts', sourceLayer: 'districts', id });
+    for (const id of before.keys()) if (!states.has(id)) this.map.setFeatureState(at(id), { status: 'none' });
+    for (const [id, s] of states) if (before.get(id) !== s) this.map.setFeatureState(at(id), { status: s });
+    if (switched) this.applyDistricts();
+  }
+
+  private applyDistricts(): void {
+    if (!this.map.getLayer('district-fill')) return;
+    const vis = this.districtsOn && this.mode !== 'heatmap' ? 'visible' : 'none';
+    for (const id of ['district-fill', 'district-line', 'district-selected']) this.map.setLayoutProperty(id, 'visibility', vis);
+    this.map.setPaintProperty('district-fill', 'fill-opacity', districtOpacity(this.theme, this.mode) as never);
+    for (const id of SHADING_LAYERS) this.map.setPaintProperty(id, 'fill-opacity', fillOpacity(this.theme, this.mode, this.districtsOn) as never);
+  }
+
+  selectDistrict(fid: number | null): void {
+    const set = (id: number | null, selected: boolean) => id !== null && this.styleReady && this.map.getSource('districts') && this.map.setFeatureState({ source: 'districts', sourceLayer: 'districts', id }, { selected });
+    set(this.districtPick, false);
+    this.districtPick = fid;
+    set(fid, true);
   }
 
   setGlobe(on: boolean): void {
@@ -347,6 +385,8 @@ export class MapController {
     for (const [id, s] of this.states0) this.map.setFeatureState({ source: 'admin0', id }, { status: s });
     for (const [id, s] of this.states1) this.map.setFeatureState({ source: 'admin1', id }, { status: s });
     if (this.selected) this.select(this.selected);
+    if (this.map.getSource('districts')) for (const [id, s] of this.districtStates) this.map.setFeatureState({ source: 'districts', sourceLayer: 'districts', id }, { status: s });
+    this.selectDistrict(this.districtPick);
     this.setTrips(this.tripLines, this.tripStops);
     this.setTreks(this.trekLines);
     this.setPeaks(this.peakPts);
@@ -387,7 +427,7 @@ export class MapController {
       this.opts.onClick({ kind: 'empty', lngLat });
       return;
     }
-    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['trip-stops', 'pins-cluster', 'pins-point', 'treks-line', 'admin1-fill', 'admin0-fill'].filter((id) => this.map.getLayer(id)) });
+    const hits = this.map.queryRenderedFeatures(e.point, { layers: ['trip-stops', 'pins-cluster', 'pins-point', 'treks-line', 'district-fill', 'admin1-fill', 'admin0-fill'].filter((id) => this.map.getLayer(id)) });
     const trek = hits.find((f) => f.layer.id === 'treks-line');
     if (trek && !hits.some((f) => f.layer.id === 'pins-point' || f.layer.id === 'trip-stops')) {
       this.opts.onClick({ kind: 'trek', id: trek.properties.trekId as string, lngLat });
@@ -415,7 +455,10 @@ export class MapController {
     const region = hits.find((f) => f.layer.id === 'admin1-fill');
     const country = hits.find((f) => f.layer.id === 'admin0-fill');
     if (region && this.map.getZoom() >= 3.2) {
-      this.opts.onClick({ kind: 'region', code: region.properties.code as string, iso2: region.properties.iso2 as string, lngLat });
+      // Where two countries' district maps overlap, take the one of the region that was clicked.
+      const d = this.districtsOn ? hits.find((f) => f.layer.id === 'district-fill' && f.properties.iso2 === region.properties.iso2) : undefined;
+      const district = d ? { code: d.properties.code as string, name: d.properties.name as string, fid: d.id as number } : undefined;
+      this.opts.onClick({ kind: 'region', code: region.properties.code as string, iso2: region.properties.iso2 as string, district, lngLat });
     } else if (country && country.properties.iso2) {
       this.opts.onClick({ kind: 'country', iso2: country.properties.iso2 as string, lngLat });
     } else if (region) {

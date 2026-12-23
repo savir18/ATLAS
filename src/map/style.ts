@@ -16,6 +16,8 @@ export interface StyleOptions {
   mode: MapMode;
   globe: boolean;
   dem: { maxzoom: number } | null;
+  /** Set when the bundled data has districts. */
+  districts?: { maxzoom: number } | null;
 }
 
 /** Basemap layers that stay visible in scratch mode. */
@@ -31,10 +33,19 @@ export const SHADING_LAYERS = ['admin0-fill', 'admin1-fill'];
 export const PIN_LAYERS = ['pins-cluster', 'pins-point'];
 
 /** Shading fades as you zoom in: far out it is the point of the map, close up it would bury streets and names. */
-export function fillOpacity(theme: ThemeDef, mode: MapMode): unknown {
+export function fillOpacity(theme: ThemeDef, mode: MapMode, districts = false): unknown {
   if (mode === 'heatmap') return 0;
   const op = mode === 'scratch' ? 0.92 : mode === 'status' ? theme.map.fillOpacityStatus : theme.map.fillOpacityExplore;
+  // With districts on, countries and regions step back so that the districts read as the main shading.
+  if (districts) return ['interpolate', ['linear'], ['zoom'], 4, op, 5.5, op * 0.3, 10, op * 0.1];
   return ['interpolate', ['linear'], ['zoom'], 5, op, 8, op * (mode === 'explore' ? 0.35 : 0.5), 11, op * (mode === 'explore' ? 0.12 : 0.25)];
+}
+
+/** District shading takes over from the regions as you zoom in. */
+export function districtOpacity(theme: ThemeDef, mode: MapMode): unknown {
+  if (mode === 'heatmap') return 0;
+  const op = mode === 'scratch' ? 0.92 : mode === 'status' ? theme.map.fillOpacityStatus : theme.map.fillOpacityExplore;
+  return ['interpolate', ['linear'], ['zoom'], 4, 0, 5.5, op, 8, op * 0.6, 11, op * 0.25];
 }
 
 /** Forests and deserts, kept faint so that green land never reads as "visited". */
@@ -254,6 +265,17 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     },
   ];
 
+  const districtLayers: LayerSpecification[] = [];
+  if (o.districts) {
+    sources.districts = { type: 'vector', tiles: [`${base}/tiles/districts/{z}/{x}/{y}`], minzoom: 4, maxzoom: o.districts.maxzoom, attribution: 'Districts: geoBoundaries' };
+    const common = { source: 'districts', 'source-layer': 'districts', minzoom: 4, layout: { visibility: 'none' } } as const;
+    districtLayers.push(
+      { ...common, id: 'district-fill', type: 'fill', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': districtOpacity(theme, o.mode) as never } },
+      { ...common, id: 'district-line', type: 'line', minzoom: 4.8, paint: { 'line-color': theme.map.border1, 'line-width': ['interpolate', ['linear'], ['zoom'], 5, 0.4, 10, 1.1], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 4.8, 0, 5.6, 0.6] } },
+      { ...common, id: 'district-selected', type: 'line', paint: { 'line-color': theme.map.selected, 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, 0] } },
+    );
+  }
+
   const isDark = /dark|black/.test(theme.flavor);
   return {
     version: 8,
@@ -267,6 +289,6 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     glyphs: `${base}/glyphs/{fontstack}/{range}.pbf`,
     sprite: o.basemap ? `${base}/sprites/${theme.flavor === 'dark' ? 'dark' : 'light'}` : undefined,
     sources,
-    layers: [...below, ...shading, ...above, ...borders, ...treks, ...trips, ...labels, ...pins, ...peakLayers, ...tripStops, ...trekHover],
+    layers: [...below, ...shading, ...districtLayers.slice(0, 2), ...above, ...borders, ...districtLayers.slice(2), ...treks, ...trips, ...labels, ...pins, ...peakLayers, ...tripStops, ...trekHover],
   } as StyleSpecification;
 }

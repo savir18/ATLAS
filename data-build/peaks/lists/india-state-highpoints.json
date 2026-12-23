@@ -1,7 +1,7 @@
 {
  "id": "india-state-highpoints",
  "name": "Highest peaks of Indian states",
- "description": "The highest point of 25 of India's 28 states. Assam, Punjab and Uttar Pradesh are left out until their high points are verified.",
+ "description": "The highest point of each of India's 28 states. Several are unnamed or their exact spot is disputed; those are marked unverified.",
  "source": "Curated; entries marked unverified need a second source",
  "peaks": [
   {
@@ -21,6 +21,15 @@
    "country": "IN",
    "note": "Arunachal Pradesh",
    "verified": true
+  },
+  {
+   "name": "Unnamed peak, Dima Hasao",
+   "lat": 25.3214,
+   "lon": 93.4529,
+   "elevation_m": 1960,
+   "country": "IN",
+   "note": "Assam",
+   "verified": false
   },
   {
    "name": "Someshwar Fort",
@@ -167,6 +176,15 @@
    "verified": false
   },
   {
+   "name": "Unnamed peak, Naina Devi Range",
+   "lat": 31.259,
+   "lon": 76.601,
+   "elevation_m": 1000,
+   "country": "IN",
+   "note": "Punjab",
+   "verified": true
+  },
+  {
    "name": "Guru Shikhar",
    "lat": 24.65,
    "lon": 72.7789,
@@ -210,6 +228,15 @@
    "country": "IN",
    "note": "Tripura",
    "verified": false
+  },
+  {
+   "name": "Amsot Peak",
+   "lat": 30.3798,
+   "lon": 77.6865,
+   "elevation_m": 957,
+   "country": "IN",
+   "note": "Uttar Pradesh",
+   "verified": true
   },
   {
    "name": "Nanda Devi",

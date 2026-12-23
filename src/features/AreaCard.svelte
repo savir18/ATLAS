@@ -4,6 +4,8 @@
   import { assetBase } from '../data/bridge';
   import type { OverrideState } from '../core/types';
   import * as repo from '../data/repo';
+  import type { DistrictRef } from '../core/districts';
+  import { districtsOf } from '../data/districtRepo';
   import { store, type Selection } from '../data/store.svelte';
   import { t } from '../i18n';
   import Icon from '../ui/Icon.svelte';
@@ -41,6 +43,17 @@
   );
   const regions = $derived(isCountry ? store.ref.admin1.filter((r) => r.iso2 === iso2).sort((a, b) => a.name.localeCompare(b.name)) : []);
   let showRegions = $state(false);
+  const dTotal = $derived(isCountry ? (store.districtTotals?.byCountry.get(iso2) ?? 0) : (store.districtTotals?.byRegion.get(code) ?? 0));
+  const dVisited = $derived(isCountry ? (store.districts.byCountry.get(iso2) ?? 0) : (store.districts.byRegion.get(code) ?? 0));
+  const picked = $derived(selection.kind === 'region' ? selection.district : undefined);
+  let showDistricts = $state(false);
+  let districtList = $state.raw<DistrictRef[]>([]);
+  $effect(() => {
+    if (!showDistricts) return;
+    let live = true;
+    void districtsOf(isCountry ? { iso2 } : { region: code }).then((l) => live && (districtList = l));
+    return () => void (live = false);
+  });
   const peaksHere = $derived([...store.ascentPeaks.values()].filter((p) => p.country_iso2 === iso2 && store.ascents.some((a) => a.peak_id === p.id)).length);
   const visitsHere = $derived(store.visits.filter((v) => !v.deleted_at && store.placeById.get(v.place_id)?.country_iso2 === iso2 && !store.placeById.get(v.place_id)?.deleted_at && v.start_date));
   const firstLast = $derived.by(() => {
@@ -103,6 +116,16 @@
     </div>
   {/if}
 
+  {#if picked}
+    <p class="picked" data-testid="picked-district"><span class="dot status-{store.districts.status.get(picked.code) ?? 'none'}"></span> {t('district.here', { name: picked.name })}</p>
+  {/if}
+  {#if dTotal > 0}
+    <div class="progress-block">
+      <div class="progress-label">{t('district.visited', { n: formatNumber(dVisited), total: formatNumber(dTotal) })}</div>
+      <div class="bar" role="progressbar" aria-label={t('district.title')} aria-valuemin="0" aria-valuemax={dTotal} aria-valuenow={dVisited}><span style="width:{(100 * dVisited) / dTotal}%"></span></div>
+    </div>
+  {/if}
+
   <div class="actions wrap">
     <button class="primary" onclick={addVisit}><Icon name="plus" size={16} /> {t('area.addVisit')}</button>
     {#if !isCountry}<button onclick={addPlaceHere} disabled={busy}><Icon name="pin" size={16} /> {t('area.addPlaceHere')}</button>{/if}
@@ -151,6 +174,14 @@
     {/each}
   </ul>
 
+  {#if dTotal > 0 && !isCountry}
+    <p><button class="link" onclick={() => (showDistricts = !showDistricts)} aria-expanded={showDistricts} data-testid="show-districts">{showDistricts ? t('district.hide') : t('district.show', { n: dTotal })}</button></p>
+    {#if showDistricts}
+      <ul class="list compact">
+        {#each districtList as d (d.code)}<li class="row static"><span class="dot status-{store.districts.status.get(d.code) ?? 'none'}"></span>{d.name}</li>{/each}
+      </ul>
+    {/if}
+  {/if}
   {#if isCountry && regions.length}
     <button class="link" onclick={() => (showRegions = !showRegions)} aria-expanded={showRegions}>{showRegions ? t('area.hideRegions') : t('area.showRegions', { n: regions.length })}</button>
     {#if showRegions}

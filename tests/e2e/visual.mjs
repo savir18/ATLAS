@@ -100,10 +100,12 @@ const SCREENS = {
   'visit-form': async () => { await page.locator('.toolbar').getByRole('button', { name: 'Layers' }).click(); await pick(() => { const s = window.__atlas.store; s.selection = { kind: 'place', id: s.livePlaces.find((p) => s.visitsByPlace.get(p.id)?.length)?.id }; }); await page.getByTestId('place-card').getByRole('button', { name: 'Add visit' }).click(); },
   'new-pin': () => pick(() => { window.__atlas.store.selection = { kind: 'draft', lat: 15.3, lon: 74.1, name: 'Dudhsagar Falls', iso2: 'IN', admin1: null, cityId: null, snappedKm: null }; }),
   'region-card': () => pick(() => { const s = window.__atlas.store; const r = s.ref.admin1.find((x) => x.code === 'IN-KA') ?? s.ref.admin1[0]; s.selection = { kind: 'region', code: r.code, lat: r.lat, lon: r.lon }; }),
-  replay: async () => { await nav('Timeline'); await page.getByTestId('play-replay').click(); },
+  districts: async () => { await nav('Map'); await pick(async () => { const s = window.__atlas.store; await s.setSetting('districts', true); window.__atlas.map().jumpTo({ center: [78, 22], zoom: 5.4 }); const r = s.ref.admin1.find((x) => x.iso2 === 'IN' && x.name === 'Karnataka'); s.selection = { kind: 'region', code: r.code, lat: r.lat, lon: r.lon }; }); await page.waitForTimeout(1500); },
+  replay: async () => { await pick(async () => { const s = window.__atlas.store; await s.setSetting('districts', false); window.__atlas.map().jumpTo({ center: [20, 20], zoom: 1.6 }); }); await nav('Timeline'); await page.getByTestId('play-replay').click(); },
   terrain: async () => { await page.keyboard.press('Escape'); await nav('Map'); await pick(() => { window.__atlas.store.terrain.on = true; }); await page.waitForTimeout(1500); },
   messages: async () => { await pick(() => { const s = window.__atlas.store; s.terrain.on = false; s.toast('A fairly long message that says what just happened to your trip', { undo: true }); s.toast('Something went wrong', { kind: 'error' }); }); },
-  'first-run': async () => { await pick(() => window.__atlas.store.setSetting('onboarded', false)); },
+  shortcuts: async () => { await pick(() => { const s = window.__atlas.store; s.toasts = []; s.shortcutsOpen = true; }); },
+  'first-run': async () => { await pick(() => { window.__atlas.store.shortcutsOpen = false; }); await pick(() => window.__atlas.store.setSetting('onboarded', false)); },
   palette: async () => { await pick(() => window.__atlas.store.setSetting('onboarded', true)); await nav('Map'); await page.keyboard.press('Control+k'); await page.getByTestId('search-input').fill('goa'); await page.waitForTimeout(500); },
 };
 for (const theme of THEMES)

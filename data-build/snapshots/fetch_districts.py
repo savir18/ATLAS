@@ -7,7 +7,7 @@ districts-sources.json. Run by .github/workflows/snapshot.yml.
 import json, os, re, sys, time, urllib.request
 
 API = "https://www.geoboundaries.org/api/current/gbOpen/ALL/ADM2/"
-OK = re.compile(r"open data commons open database|odbl|public domain|cc0|open government licen[cs]e|data licence germany|creative commons attribution(?!.*(non-?commercial|share-?alike|no-?deriv))|^cc[- ]by(?![- ](nc|sa|nd))", re.I)
+OK = re.compile(r"open data commons open database|odbl|public domain|cc0|open government licen[cs]e|open government canada|data licen[cs]e germany - attribution|etalab|singapore open data licen[cs]e|creative commons attribution(?!.*(non-?commercial|share-?alike|no-?deriv))|^cc[- ]by(?![- ](nc|sa|nd))", re.I)
 
 
 def get(url):

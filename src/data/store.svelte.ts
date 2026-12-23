@@ -11,6 +11,8 @@ import * as treksRepo from './treksRepo';
 import * as peaksRepo from './peaksRepo';
 import * as achievementsRepo from './achievementsRepo';
 import * as planRepo from './planRepo';
+import * as districtRepo from './districtRepo';
+import { tallyDistricts, type DistrictRef } from '../core/districts';
 import type { GoalRow } from '../core/insights';
 import { DEFINITIONS, evaluate, type Result } from '../core/achievements';
 import type { AscentRow, PeakRow } from '../core/peaks';
@@ -43,6 +45,7 @@ export interface Settings {
   onboarded: boolean;
   camera: { center: [number, number]; zoom: number } | null;
   shadeRegions: boolean;
+  districts: boolean;
   speeds: Record<LegMode, number>;
   globe: boolean;
   spin: boolean;
@@ -62,6 +65,7 @@ export const DEFAULT_SETTINGS: Settings = {
   onboarded: false,
   camera: null,
   shadeRegions: true,
+  districts: false,
   speeds: { ...DEFAULT_SPEEDS },
   globe: false,
   spin: true,
@@ -74,7 +78,7 @@ export const DEFAULT_SETTINGS: Settings = {
 export type Selection =
   | { kind: 'place'; id: string }
   | { kind: 'country'; iso2: string }
-  | { kind: 'region'; code: string; lat: number; lon: number }
+  | { kind: 'region'; code: string; lat: number; lon: number; district?: { code: string; name: string; fid: number } }
   | { kind: 'draft'; lat: number; lon: number; name: string; iso2: string | null; admin1: string | null; cityId: number | null; snappedKm: number | null; moveId?: string };
 
 export interface Toast {
@@ -111,6 +115,8 @@ class AppStore {
     for (const p of this.photos) m.set(p.place_id, [...(m.get(p.place_id) ?? []), p]);
     return m;
   });
+  districtTotals = $state.raw<districtRepo.DistrictTotals | null>(null);
+  districtOf = $state.raw<Map<string, DistrictRef>>(new Map());
   unlocked = $state.raw<achievementsRepo.Unlocked[]>([]);
   listMembership = $state.raw<Map<string, string[]>>(new Map());
   trekTracks = $derived(
@@ -147,6 +153,7 @@ class AppStore {
   screen = $state<Screen>('map');
   selection = $state<Selection | null>(null);
   paletteOpen = $state(false);
+  shortcutsOpen = $state(false);
   movingPlaceId = $state<string | null>(null);
   toasts = $state<Toast[]>([]);
   version = $state(0);
@@ -184,6 +191,8 @@ class AppStore {
     }),
   );
 
+  districts = $derived(tallyDistricts(this.districtOf, this.status.places));
+
   stats: Stats = $derived(
     computeStats({
       status: this.status, countries: this.ref.countries, admin1: this.ref.admin1, places: this.places, visits: this.visits,
@@ -218,6 +227,8 @@ class AppStore {
       void this.autoBackup();
       this.unlocked = await achievementsRepo.loadUnlocked();
       this.listMembership = await achievementsRepo.loadListMembership();
+      this.districtTotals = await districtRepo.loadTotals(this.ref.meta).catch(() => null);
+      void this.syncDistricts();
       onChange((t) => this.queueReload(t));
       this.ready = true;
     } catch (e) {
@@ -287,6 +298,23 @@ class AppStore {
     await Promise.all(jobs);
     if (tables.has('peaks')) this.listMembership = await achievementsRepo.loadListMembership();
     this.version++;
+    if (this.ready && tables.has('places')) void this.syncDistricts();
+  }
+
+  private districtRun = 0;
+  /** Looks up the district of each new or moved place in the background. */
+  async syncDistricts(): Promise<void> {
+    const totals = this.districtTotals;
+    if (!totals) return;
+    const run = ++this.districtRun;
+    const refresh = async () => void (this.districtOf = await districtRepo.loadPlaceDistricts());
+    try {
+      if (!this.districtOf.size) await refresh();
+      const n = await districtRepo.syncCache(totals.dataset, () => run === this.districtRun, refresh);
+      if (n) await refresh();
+    } catch (e) {
+      console.warn('district lookup failed', e);
+    }
   }
 
   async setSetting<K extends keyof Settings>(key: K, value: Settings[K]): Promise<void> {
@@ -339,6 +367,11 @@ class AppStore {
   }
 
   async setDemo(on: boolean): Promise<void> {
+    if (bridge.isWeb) {
+      // The sample trip lives in its own file, chosen by the page address.
+      location.search = on ? '?demo' : '';
+      return;
+    }
     if (!bridge.isTauri) return;
     const { invoke } = await import('@tauri-apps/api/core');
     await invoke('set_demo', { on });

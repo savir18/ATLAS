@@ -7,6 +7,7 @@
   import { t, tn } from '../i18n';
   import Icon from '../ui/Icon.svelte';
   import VisitEditor from './VisitEditor.svelte';
+  import ClimateChart from './ClimateChart.svelte';
   import PhotoStrip from './PhotoStrip.svelte';
   import { formatOffset, utcOffsetMinutes } from '../core/facts';
   import { parseMonths } from '../core/insights';
@@ -21,6 +22,7 @@
   const onFly = () => props.onFly();
 
   const place = $derived(store.placeById.get(id));
+  const district = $derived(store.districtOf.get(id));
   const visits = $derived(store.visitsByPlace.get(id) ?? []);
   const status = $derived(store.status.places.get(id) ?? 'none');
   let editing = $state<VisitRow | 'new' | null>(null);
@@ -70,6 +72,7 @@
   function toggleMonth(m: number): void {
     void plan.setBestMonths(id, months.includes(m) ? months.filter((x) => x !== m) : [...months, m].sort((a, b) => a - b));
   }
+  const useMonths = (m: number[]) => void plan.setBestMonths(id, m);
   const monthName = (i: number, style: 'narrow' | 'long') => new Date(Date.UTC(2024, i - 1, 1)).toLocaleDateString(undefined, { month: style, timeZone: 'UTC' });
 
   let zone = $state<string | null>(null);
@@ -121,6 +124,7 @@
         <span aria-hidden="true">›</span>
         <button class="link" onclick={() => { const r = store.regionByCode.get(place.admin1_code!); if (r) store.selection = { kind: 'region', code: r.code, lat: (r as { lat: number }).lat, lon: (r as { lon: number }).lon }; }}>{store.regionName(place.admin1_code)}</button>
       {/if}
+      {#if district}<span aria-hidden="true">›</span><span class="muted" data-testid="place-district">{district.name}</span>{/if}
       {#if !place.country_iso2}<span class="muted">{t('place.noCountry')}</span>{/if}
     </nav>
     <div class="chips">
@@ -175,6 +179,8 @@
         </li>
       {/each}
     </ul>
+
+    {#if place.lat != null && place.lon != null}<ClimateChart {place} chosen={months} onUse={useMonths} />{/if}
 
     <fieldset class="months"><legend>{t('season.title')}</legend>
       {#each Array.from({ length: 12 }, (_, i) => i + 1) as m}<button type="button" aria-pressed={months.includes(m)} class:on={months.includes(m)} onclick={() => toggleMonth(m)} aria-label={monthName(m, 'long')} title={monthName(m, 'long')}>{monthName(m, 'narrow')}</button>{/each}

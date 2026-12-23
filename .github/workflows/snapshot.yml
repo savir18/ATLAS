@@ -35,8 +35,8 @@ jobs:
           print(n)
           PY
           rm -r out/raw; ls -la out
-      - name: Climate
-        if: ${{ !cancelled() }}
+      - name: Climate (several GB; only when the committed grid is removed)
+        if: ${{ !cancelled() && hashFiles('data-build/snapshots/climate.bin.gz') == '' }}
         run: python3 data-build/snapshots/make_climate.py data-build/cache/ne_10m_admin_0_countries.geojson out/climate.bin.gz
       - name: Push to data-snapshots
         if: ${{ !cancelled() }}

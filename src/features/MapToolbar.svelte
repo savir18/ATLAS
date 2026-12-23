@@ -46,6 +46,8 @@
       <label class="check"><input type="checkbox" checked={f.wishlist} onchange={(e) => setFilter('wishlist', e.currentTarget.checked)} /> {t('filters.wishPlanned')}</label>
       <label class="check"><input type="checkbox" checked={f.other} onchange={(e) => setFilter('other', e.currentTarget.checked)} /> {t('filters.otherPins')}</label>
       <label class="check"><input type="checkbox" checked={store.settings.shadeRegions} onchange={(e) => store.setSetting('shadeRegions', e.currentTarget.checked)} /> {t('filters.shadeRegions')}</label>
+      {#if store.districtTotals}<label class="check"><input type="checkbox" checked={store.settings.districts} onchange={(e) => store.setSetting('districts', e.currentTarget.checked)} data-testid="districts-on" /> {t('filters.districts')}</label>
+        <p class="muted small">{t('filters.districtsHelp')}</p>{/if}
     </fieldset>
     <fieldset>
       <legend>{t('filters.years')}</legend>

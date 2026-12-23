@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { computeStatus } from './core/status';
-  import { assetBase } from './data/bridge';
+  import { tallyDistricts } from './core/districts';
+  import { assetBase, mapArchives } from './data/bridge';
   import * as repo from './data/repo';
   import { store, type Selection } from './data/store.svelte';
   import AboutPanel from './features/AboutPanel.svelte';
@@ -29,11 +30,13 @@
   import InsightsPanel from './features/InsightsPanel.svelte';
   import StudioPanel from './features/StudioPanel.svelte';
   import type { ProcessedTrack } from './core/gpx/gpx';
+  import ShortcutsDialog from './features/ShortcutsDialog.svelte';
   import ReplayBar from './features/ReplayBar.svelte';
   import { buildTimeline, frameAt } from './core/replay';
   import { arcGeometry } from './core/geo/arc';
   import { applyThemeTokens, resolveTheme } from './themes';
   import Icon from './ui/Icon.svelte';
+  import Loading from './ui/Loading.svelte';
   import Toasts from './ui/Toasts.svelte';
 
   let mapEl: HTMLDivElement;
@@ -78,12 +81,15 @@
     const onMq = () => (systemDark = mq.matches);
     mq.addEventListener('change', onMq);
     void store.init();
+    const onSaveFailed = () => store.toast(t('web.saveFailed'), { kind: 'error' });
+    window.addEventListener('atlas-save-failed', onSaveFailed);
     window.addEventListener('keydown', onKey);
     const ro = new ResizeObserver(() => ctl?.resize());
     ro.observe(mapEl);
     return () => {
       mq.removeEventListener('change', onMq);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('atlas-save-failed', onSaveFailed);
       ro.disconnect();
       ctl?.destroy();
     };
@@ -97,20 +103,29 @@
     void (async () => {
       const base = assetBase();
       let basemap: { maxzoom: number } | null = null;
+      let districtTiles: { maxzoom: number } | null = null;
       try {
-        const archives = (await (await fetch(`${base}/archives`)).json()) as { name: string; header: { max_zoom: number } }[];
+        const archives = (await mapArchives('archives')) as { name: string; header: { max_zoom: number } }[];
         const b = archives.find((a) => a.name === 'basemap');
         if (b) basemap = { maxzoom: b.header.max_zoom };
+        const d = archives.find((a) => a.name === 'districts');
+        if (d && store.districtTotals) districtTiles = { maxzoom: d.header.max_zoom };
       } catch {
         basemap = null;
       }
       basemapMissing = !basemap;
       try {
-        store.packs = await (await fetch(`${base}/packs`)).json();
+        store.packs = (await mapArchives('packs')) as typeof store.packs;
       } catch {
         store.packs = [];
       }
       const dem = store.packs.length ? { maxzoom: Math.max(...store.packs.map((p) => p.header.max_zoom)) } : null;
+      let transformRequest: import('maplibre-gl').RequestTransformFunction | undefined;
+      if (import.meta.env.MODE === 'web') {
+        const w = await import('./web/tiles');
+        w.installTiles();
+        transformRequest = w.toTiles;
+      }
       ctl = new MapController({
         container: mapEl,
         base,
@@ -119,6 +134,8 @@
         mode: store.settings.mode,
         globe: store.settings.globe,
         dem,
+        transformRequest,
+        districts: districtTiles,
         camera: store.settings.camera,
         onClick: handleMapClick,
         onMove: (camera) => {
@@ -260,6 +277,23 @@
     ctl.setTrips({ type: 'FeatureCollection', features: lines }, { type: 'FeatureCollection', features: [] });
   });
   $effect(() => {
+    if (!ctl || !store.districtTotals) return;
+    const on = store.settings.districts && !store.replay.active;
+    const states = new Map<number, 'visited' | 'wishlist'>();
+    if (on) {
+      const tally = mapStatus === store.status ? store.districts : tallyDistricts(store.districtOf, mapStatus.places);
+      for (const d of store.districtOf.values()) {
+        const s = tally.status.get(d.code);
+        if (s) states.set(d.fid, s);
+      }
+    }
+    ctl.setDistricts(on, states);
+  });
+  $effect(() => {
+    const sel = store.selection;
+    ctl?.selectDistrict(store.settings.districts && sel?.kind === 'region' && sel.district ? sel.district.fid : null);
+  });
+  $effect(() => {
     if (!ctl) return;
     const sel = store.selection;
     if (sel?.kind === 'country') ctl.select({ source: 'admin0', ids: store.ref.countryFids.get(sel.iso2) ?? [] });
@@ -313,7 +347,7 @@
       return;
     }
     if (target.kind === 'place' && target.id) select({ kind: 'place', id: target.id });
-    else if (target.kind === 'region' && target.code) select({ kind: 'region', code: target.code, lat: target.lngLat.lat, lon: target.lngLat.lon });
+    else if (target.kind === 'region' && target.code) select({ kind: 'region', code: target.code, lat: target.lngLat.lat, lon: target.lngLat.lon, district: target.district });
     else if (target.kind === 'country' && target.iso2) select({ kind: 'country', iso2: target.iso2 });
     else if (target.kind === 'trek' && target.id) {
       store.focusTrekId = target.id;
@@ -336,6 +370,7 @@
       // Leaving a field saves it; do that before anything closes.
       if (typing) (e.target as HTMLElement).blur();
       if (store.poster) store.poster = false;
+      else if (store.shortcutsOpen) store.shortcutsOpen = false;
       else if (store.paletteOpen) store.paletteOpen = false;
       else if (store.movingPlaceId) store.movingPlaceId = null;
       else if (store.replay.active) store.replay.active = false;
@@ -351,11 +386,13 @@
       } else if (e.key === '/') {
         e.preventDefault();
         store.paletteOpen = true;
-      } else if (e.key === 'e') void store.setSetting('mode', 'explore');
+      } else if (e.key === '?') store.shortcutsOpen = !store.shortcutsOpen;
+      else if (e.key === 'e') void store.setSetting('mode', 'explore');
       else if (e.key === 's') void store.setSetting('mode', 'status');
       else if (e.key === 'c') void store.setSetting('mode', 'scratch');
       else if (e.key === 'h') void store.setSetting('mode', 'heatmap');
       else if (e.key === 'g') void store.setSetting('globe', !store.settings.globe);
+      else if (e.key === 'd' && store.districtTotals) void store.setSetting('districts', !store.settings.districts);
       else if (e.key === 'p') store.poster = !store.poster;
       else if (e.key === 't' && store.packs.length) store.terrain.on = !store.terrain.on;
     }
@@ -438,6 +475,7 @@
 
   <main class="map-wrap">
     <div class="map" class:globe={store.settings.globe} bind:this={mapEl} data-testid="map" data-ready={mapReady ? 'true' : 'false'}></div>
+    {#if !store.ready && !store.error}<Loading />{/if}
     {#if store.ready && !store.poster}
       <MapToolbar {basemapMissing} onOpenPalette={() => (store.paletteOpen = true)} />
     {/if}
@@ -475,6 +513,7 @@
   {#if store.paletteOpen}
     <SearchPalette onPick={openFromPanel} onClose={() => (store.paletteOpen = false)} />
   {/if}
+  {#if store.shortcutsOpen}<ShortcutsDialog />{/if}
   {#if store.ready && !store.settings.onboarded}
     <Onboarding />
   {/if}

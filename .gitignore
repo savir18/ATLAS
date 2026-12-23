@@ -9,3 +9,4 @@ src-tauri/gen/
 *.tmp
 test-results/
 __pycache__/
+dist-web/

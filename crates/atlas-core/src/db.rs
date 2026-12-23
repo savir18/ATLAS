@@ -21,6 +21,11 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "0002_planning_photos_goals",
         sql: include_str!("../../../migrations/0002_planning_photos_goals.sql"),
     },
+    Migration {
+        version: 3,
+        name: "0003_place_district_cache",
+        sql: include_str!("../../../migrations/0003_place_district_cache.sql"),
+    },
 ];
 
 #[derive(Debug)]
@@ -313,7 +318,7 @@ mod tests {
         let d = tmp();
         let p = d.path().join("a.sqlite");
         let backups = d.path().join("backups");
-        drop(Db::open(&p, None, &backups).unwrap());
+        drop(Db::open_with(&p, None, &backups, &[MIGRATIONS[0].clone_static()]).unwrap());
         let good = Migration { version: 2, name: "0002_ok", sql: "CREATE TABLE extra(x INTEGER);" };
         let bad = Migration { version: 3, name: "0003_bad", sql: "CREATE TABLE y(x); THIS IS NOT SQL;" };
         let ms = [MIGRATIONS[0].clone_static(), good, bad];
@@ -342,7 +347,7 @@ mod tests {
         let before = v1.select("SELECT id,name,lat,lon FROM places ORDER BY id", &[]).unwrap();
         drop(v1);
         let db = Db::open(&p, None, &b).unwrap();
-        assert_eq!(db.info.schema_version, 2);
+        assert_eq!(db.info.schema_version, MIGRATIONS.last().unwrap().version);
         assert_eq!(db.select("SELECT id,name,lat,lon FROM places ORDER BY id", &[]).unwrap(), before);
         assert_eq!(std::fs::read_dir(&b).unwrap().count(), 1, "a backup is written before upgrading");
         assert!(db.select("PRAGMA foreign_key_check", &[]).unwrap().is_empty());

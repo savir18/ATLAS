@@ -3,7 +3,7 @@
   import { formatNumber, parseCoords } from '../core/format';
   import { normalize } from '../core/search/normalize';
   import * as repo from '../data/repo';
-  import { store, type Selection } from '../data/store.svelte';
+  import { store, type Screen, type Selection } from '../data/store.svelte';
   import { t } from '../i18n';
   import Icon from '../ui/Icon.svelte';
 
@@ -14,6 +14,7 @@
     label: string;
     sub: string;
     kind: string;
+    icon: string;
     run: () => void | Promise<void>;
   }
 
@@ -25,13 +26,18 @@
 
   onMount(() => input.focus());
 
+  const act = (key: string, label: string, icon: string, run: () => void | Promise<void>, sub = ''): Item => ({ key: `a:${key}`, label, sub, icon, kind: t('palette.action'), run });
+  const SCREENS: [Screen, string][] = [
+    ['places', 'list'], ['trips', 'route'], ['treks', 'mountain'], ['peaks', 'flag'], ['timeline', 'clock'], ['countries', 'globe'], ['stats', 'stats'],
+    ['insights', 'bulb'], ['achievements', 'trophy'], ['studio', 'image'], ['settings', 'settings'], ['trash', 'trash'], ['about', 'info'],
+  ];
   const actions: Item[] = [
-    { key: 'a:stats', label: t('palette.openStats'), sub: '', kind: t('palette.action'), run: () => void (store.screen = 'stats') },
-    { key: 'a:places', label: t('palette.openPlaces'), sub: '', kind: t('palette.action'), run: () => void (store.screen = 'places') },
-    { key: 'a:countries', label: t('palette.openCountries'), sub: '', kind: t('palette.action'), run: () => void (store.screen = 'countries') },
-    { key: 'a:status', label: t('palette.statusMode'), sub: 'S', kind: t('palette.action'), run: () => store.setSetting('mode', 'status') },
-    { key: 'a:explore', label: t('palette.exploreMode'), sub: 'E', kind: t('palette.action'), run: () => store.setSetting('mode', 'explore') },
-    { key: 'a:settings', label: t('palette.openSettings'), sub: '', kind: t('palette.action'), run: () => void (store.screen = 'settings') },
+    ...SCREENS.map(([id, icon]) => act(id, t('palette.open', { name: t(`nav.${id}`) }), icon, () => void (store.screen = id))),
+    ...(['explore', 'status', 'scratch', 'heatmap'] as const).map((m) => act(`mode-${m}`, t('palette.mode', { name: t(`mode.${m}`) }), 'map', () => store.setSetting('mode', m), { explore: 'E', status: 'S', scratch: 'C', heatmap: 'H' }[m])),
+    act('globe', t('toolbar.globe'), 'globe', () => store.setSetting('globe', !store.settings.globe), 'G'),
+    ...(store.districtTotals ? [act('districts', store.settings.districts ? t('palette.districtsOff') : t('filters.districts'), 'layers', () => store.setSetting('districts', !store.settings.districts), 'D')] : []),
+    ...(['system', 'light', 'dark', 'vintage', 'minimal', 'high-contrast'] as const).map((x) => act(`theme-${x}`, t('palette.theme', { name: t(`theme.${x}`) }), 'settings', () => store.setSetting('theme', x))),
+    act('shortcuts', t('about.shortcuts'), 'info', () => void (store.shortcutsOpen = true), '?'),
   ];
 
   $effect(() => {
@@ -51,7 +57,7 @@
     const coords = parseCoords(query);
     if (coords) {
       out.push({
-        key: 'coords', label: t('palette.goToCoords', { lat: coords.lat, lon: coords.lon }), sub: '', kind: t('palette.coords'),
+        key: 'coords', label: t('palette.goToCoords', { lat: coords.lat, lon: coords.lon }), sub: '', kind: t('palette.coords'), icon: 'pin',
         run: async () => {
           const loc = await repo.locate(coords.lon, coords.lat);
           onPick({ kind: 'draft', lat: coords.lat, lon: coords.lon, name: '', iso2: loc.iso2, admin1: loc.admin1, cityId: null, snappedKm: null });
@@ -60,14 +66,26 @@
     }
     for (const p of store.livePlaces) {
       if (normalize(p.name).includes(nq)) {
-        out.push({ key: `p:${p.id}`, label: p.name, sub: [store.regionName(p.admin1_code), store.countryName(p.country_iso2)].filter(Boolean).join(', '), kind: t('palette.yourPlace'), run: () => onPick({ kind: 'place', id: p.id }) });
+        out.push({ key: `p:${p.id}`, label: p.name, sub: [store.regionName(p.admin1_code), store.countryName(p.country_iso2)].filter(Boolean).join(', '), kind: t('palette.yourPlace'), icon: 'pin', run: () => onPick({ kind: 'place', id: p.id }) });
       }
       if (out.length > 6) break;
+    }
+    let nTrips = 0;
+    for (const x of store.liveTrips) {
+      if (nTrips >= 4 || !normalize(x.name).includes(nq)) continue;
+      nTrips++;
+      out.push({ key: `t:${x.id}`, label: x.name, sub: '', kind: t('palette.trip'), icon: 'route', run: () => { store.focusTripId = x.id; store.screen = 'trips'; } });
+    }
+    let nTreks = 0;
+    for (const x of store.liveTreks) {
+      if (nTreks >= 4 || !normalize(x.name).includes(nq)) continue;
+      nTreks++;
+      out.push({ key: `k:${x.id}`, label: x.name, sub: '', kind: t('palette.trek'), icon: 'mountain', run: () => { store.focusTrekId = x.id; store.screen = 'treks'; } });
     }
     for (const c of store.ref.countries) {
       const n = normalize(c.name);
       if (n.startsWith(nq) || (nq.length > 2 && n.includes(nq)) || c.iso2.toLowerCase() === nq) {
-        out.push({ key: `c:${c.iso2}`, label: c.name, sub: c.continent ?? '', kind: t('type.country'), run: () => onPick({ kind: 'country', iso2: c.iso2 }) });
+        out.push({ key: `c:${c.iso2}`, label: c.name, sub: c.continent ?? '', kind: t('type.country'), icon: 'globe', run: () => onPick({ kind: 'country', iso2: c.iso2 }) });
       }
     }
     let nRegions = 0;
@@ -75,7 +93,7 @@
       if (nRegions >= 5) break;
       if (normalize(r.name).startsWith(nq)) {
         nRegions++;
-        out.push({ key: `r:${r.code}`, label: r.name, sub: store.countryName(r.iso2), kind: r.type ?? t('type.region'), run: () => onPick({ kind: 'region', code: r.code, lat: r.lat, lon: r.lon }) });
+        out.push({ key: `r:${r.code}`, label: r.name, sub: store.countryName(r.iso2), kind: r.type ?? t('type.region'), icon: 'map', run: () => onPick({ kind: 'region', code: r.code, lat: r.lat, lon: r.lon }) });
       }
     }
     const cities = await repo.searchCities(query, 10);
@@ -84,7 +102,7 @@
       out.push({
         key: `city:${c.geonameid}`, label: c.name,
         sub: [store.countryName(c.country_iso2), c.population ? t('palette.pop', { n: formatNumber(c.population) }) : ''].filter(Boolean).join(' · '),
-        kind: t('type.town'),
+        kind: t('type.town'), icon: 'pin',
         run: () => {
           const existing = store.livePlaces.find((p) => p.ref_kind === 'city' && p.ref_id === String(c.geonameid));
           if (existing) onPick({ kind: 'place', id: existing.id });
@@ -96,6 +114,9 @@
     items = out.slice(0, 30);
     active = 0;
   }
+
+  // Keep the highlighted row in view while moving with the arrow keys.
+  $effect(() => document.getElementById(`pi-${active}`)?.scrollIntoView({ block: 'nearest' }));
 
   async function choose(i: number): Promise<void> {
     const it = items[i];
@@ -115,7 +136,9 @@
     } else if (e.key === 'Enter') {
       e.preventDefault();
       void choose(active);
-    } else if (e.key === 'Escape') onClose();
+    } else if (e.key === 'Home' && e.ctrlKey) active = 0;
+    else if (e.key === 'End' && e.ctrlKey) active = items.length - 1;
+    else if (e.key === 'Escape') onClose();
   }
 </script>
 
@@ -129,12 +152,14 @@
     <ul id="palette-list" role="listbox">
       {#each items as it, i (it.key)}
         <li id="pi-{i}" role="option" aria-selected={i === active} class:active={i === active} onmouseenter={() => (active = i)} onclick={() => choose(i)} onkeydown={() => {}}>
+          <Icon name={it.icon} size={16} />
           <span class="label">{it.label}</span>
-          <span class="sub">{it.sub}</span>
+          {#if it.key.startsWith('a:') && it.sub.length === 1}<span class="sub"><kbd>{it.sub}</kbd></span>{:else}<span class="sub">{it.sub}</span>{/if}
           <span class="kind">{it.kind}</span>
         </li>
       {/each}
       {#if q && !items.length}<li class="empty">{t('palette.none')}</li>{/if}
     </ul>
+    <p class="palette-foot muted small"><kbd>↑</kbd> <kbd>↓</kbd> {t('palette.move')} · <kbd>↵</kbd> {t('palette.choose')} · <kbd>?</kbd> {t('palette.keys')}</p>
   </div>
 </div>

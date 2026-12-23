@@ -15,6 +15,8 @@ export interface ExecResult {
 
 type Invoke = <T>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 
+/** True in the browser-only build made by `npm run build:web`. */
+const isWeb = import.meta.env.MODE === 'web';
 const isTauri = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 let invokeFn: Invoke | null = null;
 
@@ -28,6 +30,7 @@ async function getInvoke(): Promise<Invoke> {
 
 async function call<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
   if (isTauri) return (await getInvoke())<T>(cmd, args);
+  if (import.meta.env.MODE === 'web') return (await import('../web/backend')).call(cmd, args) as Promise<T>;
   const res = await fetch(`/api/${cmd}`, { method: 'POST', body: JSON.stringify(args), headers: { 'Content-Type': 'application/json' } });
   const body = await res.json();
   if (!res.ok) throw new Error(body.error ?? `request failed: ${res.status}`);
@@ -36,6 +39,7 @@ async function call<T>(cmd: string, args: Record<string, unknown>): Promise<T> {
 
 export const bridge = {
   isTauri,
+  isWeb,
   select<T = Row>(sql: string, params: SqlValue[] = []): Promise<T[]> {
     return call<T[]>('db_select', { sql, params });
   },
@@ -47,6 +51,10 @@ export const bridge = {
   },
   appInfo(): Promise<Record<string, unknown>> {
     return call('app_info', {});
+  },
+  /** Browser build only: writes pending changes to browser storage now. */
+  flush(): Promise<void> {
+    return isWeb ? call('web_flush', {}) : Promise.resolve();
   },
   async writeTextFile(path: string, contents: string): Promise<void> {
     return call('write_text_file', { path, contents });
@@ -83,8 +91,18 @@ export const bridge = {
   },
 };
 
+/** The map archives that came with the app, and the terrain among them. */
+export async function mapArchives(kind: 'archives' | 'packs'): Promise<unknown[]> {
+  if (import.meta.env.MODE === 'web') {
+    const list = await (await import('../web/tiles')).listArchives();
+    return kind === 'packs' ? list.filter((a) => a.name === 'terrain') : list;
+  }
+  return (await fetch(`${assetBase()}/${kind}`)).json() as Promise<unknown[]>;
+}
+
 /** Base URL for map assets: the atlas:// protocol in the app, /atlas over HTTP in development. */
 export function assetBase(): string {
+  if (isWeb) return new URL('atlas', document.baseURI).href;
   if (!isTauri) return `${location.origin}/atlas`;
   return navigator.userAgent.includes('Windows') ? 'http://atlas.localhost' : 'atlas://localhost';
 }

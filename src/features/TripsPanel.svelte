@@ -157,7 +157,7 @@
 {:else}
   <header class="panel-head" data-testid="trip-detail">
     <button class="link back" onclick={() => (store.focusTripId = null)}>← {t('trips.all')}</button>
-    <input use:autosave={(v, id) => tripsRepo.updateTrip(id, { name: v.trim() || (trip?.name ?? t('trips.name')) })} data-id={trip.id} class="title-input" value={trip.name} aria-label={t('trips.name')} />
+    <input use:autosave={{ id: trip.id, value: trip.name, required: true, save: (v, id) => tripsRepo.updateTrip(id, { name: v.trim() }) }} class="title-input" aria-label={t('trips.name')} />
     <div class="seg small" role="radiogroup" aria-label={t('trips.status')}>
       {#each ['idea', 'planned', 'ongoing', 'completed'] as const as st}
         <button role="radio" aria-checked={trip.status === st} class:on={trip.status === st} onclick={() => tripsRepo.updateTrip(trip.id, { status: st })} disabled={st === 'completed' && trip.status !== 'completed'} title={st === 'completed' ? t('trips.useComplete') : ''}>{t(`tripStatus.${st}`)}</button>
@@ -191,7 +191,7 @@
             <input type="date" value={s.arrive_date ?? ''} onchange={(e) => tripsRepo.updateStop(s.id, { arrive_date: e.currentTarget.value || null })} aria-label={t('trips.arrive')} title={t('trips.arrive')} />
             <input type="date" value={s.depart_date ?? ''} onchange={(e) => tripsRepo.updateStop(s.id, { depart_date: e.currentTarget.value || null })} aria-label={t('trips.depart')} title={t('trips.depart')} />
           </div>
-          <input data-id={s.id} use:autosave={(v, id) => tripsRepo.updateStop(id, { notes: v.trim() || null })} class="stop-note" value={s.notes ?? ''} placeholder={t('trips.stopNote')} aria-label={t('trips.stopNote')} />
+          <input use:autosave={{ id: s.id, value: s.notes ?? '', save: (v, id) => tripsRepo.updateStop(id, { notes: v.trim() || null }) }} class="stop-note" placeholder={t('trips.stopNote')} aria-label={t('trips.stopNote')} />
         </div>
         <div class="row-actions col">
           <button class="icon-btn" onclick={() => move(i, -1)} disabled={i === 0} aria-label={t('trips.moveUp')}><Icon name="up" size={15} /></button>
@@ -224,7 +224,7 @@
   {#if summary}{#key trip.id}<TripTools {trip} {stops} {summary} />{/key}{/if}
 
   <div class="pad-x">
-    <label>{t('place.notes')}<textarea use:autosave={(v, id) => tripsRepo.updateTrip(id, { notes: v || null })} data-id={trip.id} rows="2" value={trip.notes ?? ''}></textarea></label>
+    <label>{t('place.notes')}<textarea use:autosave={{ id: trip.id, value: trip.notes ?? '', save: (v, id) => tripsRepo.updateTrip(id, { notes: v || null }) }} rows="2"></textarea></label>
     {#if trip.status !== 'completed' && stops.length}
       {#if confirmComplete}
         <div class="preview" data-testid="complete-preview">

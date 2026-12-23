@@ -23,7 +23,7 @@ Better to look at and use
 Fixed
 - Towns on small islands and quays (Tromsø, Ushuaia) had no country
 - Hill shading appeared after changing map mode with 3D off
-- Notes being typed were lost if the panel closed at that moment, or if the data refreshed in the background
+- Notes being typed were lost if the panel closed at that moment, or if a refresh of an earlier save arrived late
 - Many quick edits in a very large history could take a minute to go through
 - Contour lines never appeared on computers too busy to start them within 20 seconds
 

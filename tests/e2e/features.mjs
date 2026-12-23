@@ -256,7 +256,14 @@ await step('text typed just before pressing Escape is kept', async () => {
 await step('notes are saved even when the panel closes under the cursor, and typing survives a refresh', async () => {
   const note = (table, id) => page.evaluate(async ([t, i]) => (await window.__atlas.bridge.select(`SELECT notes FROM ${t} WHERE id = ?1`, [i]))[0].notes, [table, id]);
   await page.evaluate((id) => { const { store } = window.__atlas; store.selection = null; store.screen = 'trips'; store.focusTripId = id; }, tripId);
-  await page.locator('.panel textarea').last().fill('typed, then closed');
+  // Saved, then typed again before the slow refresh of the first save arrives.
+  await page.locator('.panel textarea').last().click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('first');
+  await page.keyboard.press('Tab');
+  await page.locator('.panel textarea').last().click();
+  await page.keyboard.press('Control+a');
+  await page.keyboard.type('typed, then closed');
   await page.evaluate(() => window.__atlas.store.reload(new Set(['trips', 'places'])));
   await page.waitForTimeout(300);
   // As in web views that say nothing when a focused field goes away.

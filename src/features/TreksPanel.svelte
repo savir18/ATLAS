@@ -170,7 +170,7 @@
 {:else}
   <header class="panel-head" data-testid="trek-detail">
     <button class="link back" onclick={() => (store.focusTrekId = null)}>← {t('treks.all')}</button>
-    <input use:autosave={(v, id) => treksRepo.updateTrek(id, { name: v.trim() || (trek?.name ?? t('trips.name')) })} data-id={trek.id} class="title-input" value={trek.name} aria-label={t('trips.name')} />
+    <input use:autosave={{ id: trek.id, value: trek.name, required: true, save: (v, id) => treksRepo.updateTrek(id, { name: v.trim() }) }} class="title-input" aria-label={t('trips.name')} />
     <p class="muted small">{trek.start_date ? formatRange(fuzzy(trek.start_date, trek.date_precision), trek.end_date ? fuzzy(trek.end_date, trek.date_precision) : null) : t('visit.undated')} · <button class="link" onclick={() => onOpen({ kind: 'place', id: trek.place_id })}>{store.countryName(store.placeById.get(trek.place_id)?.country_iso2)}</button></p>
   </header>
   <div class="trek-stats pad-x">
@@ -207,7 +207,7 @@
     <ul class="list compact">
       {#each stops as s (s.id)}
         <li class="wp">
-          <input data-id={s.id} use:autosave={(v, id) => treksRepo.updateTrekStop(id, { name: v })} value={s.name ?? ''} aria-label={t('place.name')} />
+          <input use:autosave={{ id: s.id, value: s.name ?? '', save: (v, id) => treksRepo.updateTrekStop(id, { name: v }) }} aria-label={t('place.name')} />
           <select value={s.type ?? 'other'} onchange={(e) => treksRepo.updateTrekStop(s.id, { type: e.currentTarget.value as 'camp' })} aria-label={t('treks.stopType')}>
             {#each ['camp', 'pass', 'summit', 'village', 'other'] as ty}<option value={ty}>{t(`stopType.${ty}`)}</option>{/each}
           </select>
@@ -233,9 +233,9 @@
         </select>
       </label>
     </div>
-    <label>{t('treks.weather')}<input use:autosave={(v, id) => treksRepo.updateTrek(id, { weather: v || null })} data-id={trek.id} value={trek.weather ?? ''} /></label>
-    <label>{t('treks.gear')}<input use:autosave={(v, id) => treksRepo.updateTrek(id, { gear: v || null })} data-id={trek.id} value={trek.gear ?? ''} /></label>
-    <label>{t('place.notes')}<textarea use:autosave={(v, id) => treksRepo.updateTrek(id, { notes: v || null })} data-id={trek.id} rows="3" value={trek.notes ?? ''}></textarea></label>
+    <label>{t('treks.weather')}<input use:autosave={{ id: trek.id, value: trek.weather ?? '', save: (v, id) => treksRepo.updateTrek(id, { weather: v || null }) }} /></label>
+    <label>{t('treks.gear')}<input use:autosave={{ id: trek.id, value: trek.gear ?? '', save: (v, id) => treksRepo.updateTrek(id, { gear: v || null }) }} /></label>
+    <label>{t('place.notes')}<textarea use:autosave={{ id: trek.id, value: trek.notes ?? '', save: (v, id) => treksRepo.updateTrek(id, { notes: v || null }) }} rows="3"></textarea></label>
     <div class="actions wrap subtle">
       {#if detail}<button onclick={() => onDetectPeaks(trek.id, detail!)}><Icon name="mountain" size={15} /> {t('treks.findPeaks')}</button>{/if}
       <button onclick={() => { const bb = treksRepo.trekBbox(trek); if (bb) onFit(bb); }}><Icon name="map" size={15} /> {t('trips.showAll')}</button>

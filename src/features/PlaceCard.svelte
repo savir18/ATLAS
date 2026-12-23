@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { onDestroy, untrack } from 'svelte';
   import { formatRange, fuzzy } from '../core/dates';
   import { formatCoord } from '../core/format';
   import type { VisitRow } from '../core/types';
   import * as repo from '../data/repo';
   import { store } from '../data/store.svelte';
   import { t, tn } from '../i18n';
+  import { autosave } from '../ui/autosave';
   import Icon from '../ui/Icon.svelte';
   import VisitEditor from './VisitEditor.svelte';
   import ClimateChart from './ClimateChart.svelte';
@@ -29,13 +29,6 @@
   let editing = $state<VisitRow | 'new' | null>(null);
   let editingName = $state(false);
   let name = $state('');
-  let notes = $state('');
-  // Follows the saved text only when that text changes, so a refresh never wipes what is being typed.
-  const savedNotes = $derived(place?.notes ?? '');
-  $effect(() => {
-    notes = savedNotes;
-  });
-
   async function saveVisit(v: repo.VisitInput): Promise<void> {
     if (editing === 'new') {
       await repo.createVisit(id, v);
@@ -64,14 +57,6 @@
     e.preventDefault();
     if (name.trim()) await repo.updatePlace(id, { name: name.trim() });
     editingName = false;
-  }
-
-  // Notes can be saved while the card is closing, when the selection is already gone. Each place gets its own card.
-  const noteOwner = untrack(() => id);
-  onDestroy(() => void saveNotes());
-  async function saveNotes(): Promise<void> {
-    const saved = store.placeById.get(noteOwner);
-    if (saved && (saved.notes ?? '') !== notes) await repo.updatePlace(noteOwner, { notes: notes.trim() || null });
   }
 
   const months = $derived(parseMonths(place?.best_months));
@@ -195,7 +180,7 @@
     <PhotoStrip placeId={id} />
 
     <h3>{t('place.notes')}</h3>
-    <textarea rows="3" bind:value={notes} onblur={saveNotes} aria-label={t('place.notes')}></textarea>
+    <textarea rows="3" use:autosave={{ id: place.id, value: place.notes ?? '', save: (v, pid) => repo.updatePlace(pid, { notes: v.trim() || null }) }} aria-label={t('place.notes')}></textarea>
 
     {#if place.lat != null && place.lon != null}
       <p class="muted small">{formatCoord(place.lat, place.lon)}{#if zone}<br />{t('place.localTime', { t: localTime, o: formatOffset(utcOffsetMinutes(zone, clock) ?? 0) })}{/if}</p>

@@ -12,6 +12,8 @@ export async function start({ width = 1400, height = 880 } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
+  // THROTTLE=4 makes this computer behave like one four times slower.
+  if (process.env.THROTTLE) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: Number(process.env.THROTTLE) });
   const external = [];
   const open = new Set();
   page.on('request', (r) => open.add(r));

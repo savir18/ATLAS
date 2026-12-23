@@ -14,6 +14,10 @@ on:
         description: "Build the regional terrain packs and attach them to the release"
         type: boolean
         default: false
+      web_only:
+        description: "Skip the desktop installers"
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -162,6 +166,12 @@ jobs:
           cp tests/e2e/static-server.mjs dist-web/serve.mjs
           printf 'Atlas test web version.\nWith Node.js 20 or newer installed, run this in this folder and open the address it prints:\n\n    node serve.mjs .\n' > dist-web/README.txt
           (cd dist-web && zip -q -r -1 ../Atlas-web.zip .)
+          # Follow the README: unpack, start, use.
+          mkdir "$RUNNER_TEMP/try" && unzip -q Atlas-web.zip -d "$RUNNER_TEMP/try"
+          (cd "$RUNNER_TEMP/try" && exec node serve.mjs .) > "$RUNNER_TEMP/url" &
+          sleep 3
+          test -s "$RUNNER_TEMP/url"
+          BASE="$(cat "$RUNNER_TEMP/url")" SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/web.mjs
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Atlas development build" --notes "" --target "${{ github.sha }}" $FLAGS || true
           gh release upload "$TAG" Atlas-web.zip --clobber
       - id: pages
@@ -205,6 +215,7 @@ jobs:
           gh release upload "$TAG" pack-*.pmtiles --clobber
 
   bundle:
+    if: ${{ !inputs.web_only }}
     needs: [check, data]
     strategy:
       fail-fast: false

@@ -25,4 +25,5 @@ export function serve(root, prefix = '/ATLAS/', port = 0) {
   });
   return new Promise((ok) => s.listen(port, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${s.address().port}${prefix}`, close: () => s.close() })));
 }
-if (process.argv[1]?.endsWith('static-server.mjs')) console.log((await serve(process.argv[2] ?? 'dist-web', '/ATLAS/', Number(process.argv[3] ?? 8790))).url);
+// Also shipped inside Atlas-web.zip as serve.mjs.
+if (/(static-server|serve)\.mjs$/.test(process.argv[1] ?? '')) console.log((await serve(process.argv[2] ?? 'dist-web', '/ATLAS/', Number(process.argv[3] ?? 8790))).url);

@@ -126,7 +126,7 @@
         <button class="row" onclick={() => openList(l)}>
           <Icon name="mountain" size={16} />
           <span class="grow"><strong>{l.name}</strong><span class="muted small">{l.user ? t('peaks.yourList') : l.source}</span></span>
-          {#if p}<span class="mini-bar"><span style="width:{p.total ? (100 * p.done) / p.total : 0}%"></span></span><span class="muted small">{p.done}/{p.total}</span>{/if}
+          {#if p}<span class="mini-bar"><span style="width:{p.total ? (100 * p.done) / p.total : 0}%"></span></span><span class="muted small tally">{p.done}/{p.total}</span>{/if}
         </button>
       </li>
     {/each}

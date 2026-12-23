@@ -96,8 +96,13 @@
 </script>
 
 <header class="panel-head"><h1>{t('settings.title')}</h1></header>
+<nav class="jump" aria-label={t('settings.jump')}>
+  {#each ['appearance', 'home', 'terrain', 'export', 'import', 'backup'] as const as k}
+    <button onclick={() => document.getElementById(`set-${k}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}>{t(`settings.jump.${k}`)}</button>
+  {/each}
+</nav>
 <div class="settings">
-  <section>
+  <section id="set-appearance">
     <h2>{t('settings.appearance')}</h2>
     <div class="theme-grid" role="radiogroup" aria-label={t('settings.theme')}>
       {#each ['system', 'light', 'dark', 'vintage', 'minimal', 'high-contrast'] as const as th}
@@ -112,14 +117,14 @@
       <input type="range" min="0.85" max="1.4" step="0.05" value={store.settings.uiScale ?? 1} onchange={(e) => store.setSetting('uiScale', Number(e.currentTarget.value))} />
     </label>
   </section>
-  <section>
+  <section id="set-units">
     <h2>{t('settings.units')}</h2>
     <div class="seg" role="radiogroup" aria-label={t('settings.units')}>
       <button role="radio" aria-checked={store.settings.units === 'metric'} class:on={store.settings.units === 'metric'} onclick={() => store.setSetting('units', 'metric')}>{t('units.metric')}</button>
       <button role="radio" aria-checked={store.settings.units === 'imperial'} class:on={store.settings.units === 'imperial'} onclick={() => store.setSetting('units', 'imperial')}>{t('units.imperial')}</button>
     </div>
   </section>
-  <section>
+  <section id="set-count">
     <h2>{t('stats.denominator')}</h2>
     <select value={store.settings.denominator} onchange={(e) => store.setSetting('denominator', e.currentTarget.value as 'un193')} aria-label={t('stats.denominator')}>
       <option value="un193">{t('stats.den193')}</option>
@@ -127,12 +132,12 @@
       <option value="all">{t('stats.denAll', { n: store.ref.countries.length })}</option>
     </select>
   </section>
-  <section>
+  <section id="set-home">
     <h2>{t('settings.home')}</h2>
     <p class="muted small">{store.settings.home ? t('settings.homeIs', { name: store.settings.home.name }) : t('settings.noHome')}</p>
     <HomePicker />
   </section>
-  <section>
+  <section id="set-terrain">
     <h2>{t('packs.title')}</h2>
     <p class="muted small">{t('packs.help')}</p>
     <ul class="list compact packs">
@@ -147,7 +152,7 @@
     {#if bridge.isTauri}<button onclick={installPack} disabled={busy}>{t('packs.install')}</button>{/if}
     {#if confirmRemove}<p class="small">{t('packs.restart')}</p>{/if}
   </section>
-  <section>
+  <section id="set-export">
     <h2>{t('settings.export')}</h2>
     <p class="muted small">{t('settings.exportHelp')}</p>
     <div class="actions wrap">
@@ -157,7 +162,7 @@
       <button disabled={busy} onclick={exportVisitsCsv}>{t('settings.exportVisits')}</button>
     </div>
   </section>
-  <section>
+  <section id="set-import">
     <h2>{t('settings.import')}</h2>
     <p class="muted small">{t('settings.importCsvHelp')}</p>
     <CsvImport />
@@ -171,7 +176,7 @@
     <p class="muted small">{t('settings.importHelp')}</p>
     <input bind:this={fileInput} type="file" accept=".json,application/json" onchange={importFile} aria-label={t('settings.import')} />
   </section>
-  <section>
+  <section id="set-backup">
     <h2>{t('settings.backup')}</h2>
     <p class="muted small">{t('settings.backupHelp')}</p>
     <label class="check"><input type="checkbox" checked={store.settings.backup.auto} onchange={(e) => setBackup({ auto: e.currentTarget.checked })} /> {t('backup.auto', { d: store.settings.backup.everyDays, n: store.settings.backup.keep })}</label>
@@ -198,7 +203,7 @@
       </div>
     {/if}
   </section>
-  <section>
+  <section id="set-more8">
     <h2>{t('settings.data')}</h2>
     <p class="muted small">{t('settings.dataHelp')}</p>
     <code class="path">{info.db?.user_db ?? ''}</code>

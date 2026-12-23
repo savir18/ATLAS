@@ -5,7 +5,7 @@
  */
 import { uuidv7, nowIso } from '../core/ids';
 import type { Candidate } from '../core/geo/locate';
-import { locateIn } from '../core/geo/locate';
+import { locateIn, nearestIn } from '../core/geo/locate';
 import { bboxAround, haversineKm } from '../core/geo/distance';
 import { prefixQuery, rankCities, trigramQuery } from '../core/search/normalize';
 import type { Admin1Ref, CountryRef, OverrideRow, OverrideState, PlaceRow, PlaceType, Precision, VisitRow } from '../core/types';
@@ -136,41 +136,31 @@ async function write(stmts: Stmt[], tables: Table[]): Promise<void> {
 
 const geomCache = new Map<number, Candidate>();
 
-export async function locate(lon: number, lat: number): Promise<{ iso2: string | null; admin1: string | null }> {
+const COAST_KM = 12;
+
+async function regionsAround(lon: number, lat: number, pad: number): Promise<Candidate[]> {
   const rows = await bridge.select<{ fid: number; level: string; code: string; iso2: string | null }>(
     `SELECT g.fid, g.level, g.code, g.iso2 FROM ref.admin_rtree r JOIN ref.admin_geom g ON g.fid = r.fid
-     WHERE r.minx <= ?1 AND r.maxx >= ?1 AND r.miny <= ?2 AND r.maxy >= ?2`,
-    [lon, lat],
+     WHERE r.minx <= ?1 + ?3 AND r.maxx >= ?1 - ?3 AND r.miny <= ?2 + ?3 AND r.maxy >= ?2 - ?3`,
+    [lon, lat, pad],
   );
-  const cands: Candidate[] = [];
-  for (const r of rows) {
-    let c = geomCache.get(r.fid);
-    if (!c) {
-      const [g] = await bridge.select<{ geojson: string }>('SELECT geojson FROM ref.admin_geom WHERE fid = ?1', [r.fid]);
-      c = { ...r, geometry: JSON.parse(g.geojson) };
-      geomCache.set(r.fid, c);
-    }
-    cands.push(c);
-  }
-  // Nudge points near coasts: look a little wider when nothing matched.
-  let hit = locateIn(lon, lat, cands);
-  if (!hit && !cands.length) {
-    const wider = await bridge.select<{ fid: number; level: string; code: string; iso2: string | null }>(
-      `SELECT g.fid, g.level, g.code, g.iso2 FROM ref.admin_rtree r JOIN ref.admin_geom g ON g.fid = r.fid
-       WHERE r.minx <= ?1 + 0.01 AND r.maxx >= ?1 - 0.01 AND r.miny <= ?2 + 0.01 AND r.maxy >= ?2 - 0.01`,
-      [lon, lat],
-    );
-    for (const r of wider) {
+  return Promise.all(
+    rows.map(async (r) => {
       let c = geomCache.get(r.fid);
       if (!c) {
         const [g] = await bridge.select<{ geojson: string }>('SELECT geojson FROM ref.admin_geom WHERE fid = ?1', [r.fid]);
         c = { ...r, geometry: JSON.parse(g.geojson) };
         geomCache.set(r.fid, c);
       }
-      cands.push(c);
-    }
-    hit = locateIn(lon, lat, cands);
-  }
+      return c;
+    }),
+  );
+}
+
+export async function locate(lon: number, lat: number): Promise<{ iso2: string | null; admin1: string | null }> {
+  let hit = locateIn(lon, lat, await regionsAround(lon, lat, 0));
+  // The coastline is simplified, so a harbour town can fall in the water: take the nearest shore.
+  if (!hit) hit = nearestIn(lon, lat, await regionsAround(lon, lat, 0.25), COAST_KM);
   return { iso2: hit?.iso2 ?? null, admin1: hit?.code ?? null };
 }
 

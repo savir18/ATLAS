@@ -60,7 +60,7 @@ export function renderPoster(inp: PosterInput): string {
   const m = Math.round(Math.min(W, H) * 0.055);
   const titleSize = Math.min(W * 0.055, (W - 2 * m) / Math.max(8, inp.title.length * 0.56));
   const top = m + titleSize * 1.15 + (inp.subtitle ? W * 0.026 : 0) + m * 0.5;
-  const statsH = inp.stats.length ? Math.min(W, H) * 0.13 : 0;
+  const statsH = inp.stats.length ? Math.min(W, H) * 0.17 : 0;
   const box = { x: m, y: top, w: W - 2 * m, h: H - top - m - statsH };
 
   const world = !inp.bbox;
@@ -128,7 +128,7 @@ export function renderPoster(inp: PosterInput): string {
   const pinR = Math.min(W, H) * 0.0035;
   const font = `font-family="system-ui, 'Segoe UI', 'Noto Sans', 'Noto Sans Devanagari', sans-serif"`;
   const statW = (W - 2 * m) / Math.max(1, inp.stats.length);
-  const statY = H - m - statsH * 0.32;
+  const statY = H - m - statsH * 0.36;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
 <defs><clipPath id="m">${clip}</clipPath></defs>
 <rect width="${W}" height="${H}" fill="${c.bg}"/>
@@ -149,7 +149,7 @@ ${inp.pins
 ${inp.stats
   .map((s, i) => {
     const x = r1(m + statW * (i + 0.5));
-    return `<text x="${x}" y="${r1(statY)}" text-anchor="middle" ${font} font-size="${r1(statsH * 0.42)}" font-weight="700" fill="${c.text}">${esc(s.value)}</text><text x="${x}" y="${r1(statY + statsH * 0.24)}" text-anchor="middle" ${font} font-size="${r1(statsH * 0.2)}" fill="${c.muted}">${esc(s.label)}</text>`;
+    return `<text x="${x}" y="${r1(statY)}" text-anchor="middle" ${font} font-size="${r1(Math.min(statsH * 0.42, (statW * 1.55) / Math.max(4, s.value.length)))}" font-weight="700" fill="${c.text}">${esc(s.value)}</text><text x="${x}" y="${r1(statY + statsH * 0.29)}" text-anchor="middle" ${font} font-size="${r1(statsH * 0.21)}" fill="${c.muted}">${esc(s.label)}</text>`;
   })
   .join('\n')}
 </svg>

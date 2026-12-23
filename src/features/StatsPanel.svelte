@@ -77,7 +77,7 @@
           <button class="row" onclick={() => onOpen({ kind: 'country', iso2: c.iso2 })}>
             <span class="grow">{c.name}</span>
             <span class="mini-bar"><span style="width:{c.total ? (100 * c.visited) / c.total : 100}%"></span></span>
-            <span class="muted small">{c.total ? t('stats.ofRegions', { n: c.visited, total: c.total }) : '—'}</span>
+            <span class="muted small tally">{c.total ? t('stats.ofRegions', { n: c.visited, total: c.total }) : '—'}</span>
           </button>
         </li>
       {/each}

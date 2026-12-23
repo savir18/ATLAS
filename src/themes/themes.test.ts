@@ -1,3 +1,4 @@
+import { labelColors } from '../map/style';
 import { describe, expect, it } from 'vitest';
 import { contrast, minSeparation, readableOn, VISION_TYPES } from '../core/color';
 import { isDarkTheme, resolveTheme, THEME_NAMES, THEMES } from './index';
@@ -39,5 +40,13 @@ describe('themes', () => {
   it('the colour-blind option keeps a dark theme dark', () => {
     expect(isDarkTheme(resolveTheme('dark', true))).toBe(true);
     expect(isDarkTheme(resolveTheme('light', true))).toBe(false);
+  });
+  it('map names stand out from their outline in every theme', () => {
+    for (const n of THEME_NAMES) {
+      const c = labelColors(resolveTheme(n));
+      expect(contrast(c.place, c.halo), `${n} towns`).toBeGreaterThanOrEqual(7);
+      expect(contrast(c.minor, c.halo), `${n} regions`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(c.water, c.waterHalo), `${n} seas`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });

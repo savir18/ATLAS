@@ -29,3 +29,33 @@ export function locateIn(lon: number, lat: number, candidates: Candidate[]): Can
   }
   return null;
 }
+
+/**
+ * Nearest region edge within maxKm, for towns on islets and quays that the
+ * 1:10m coastline leaves in the water (Tromsø, for example).
+ */
+export function nearestIn(lon: number, lat: number, candidates: Candidate[], maxKm: number): Candidate | null {
+  const kx = 111.32 * Math.cos((lat * Math.PI) / 180);
+  const ky = 110.57;
+  let best: Candidate | null = null;
+  let bestKm = maxKm;
+  for (const c of candidates) {
+    const polys = c.geometry.type === 'Polygon' ? [c.geometry.coordinates] : c.geometry.coordinates;
+    for (const poly of polys)
+      for (const ring of poly)
+        for (let i = 1; i < ring.length; i++) {
+          const ax = (ring[i - 1][0] - lon) * kx;
+          const ay = (ring[i - 1][1] - lat) * ky;
+          const dx = (ring[i][0] - lon) * kx - ax;
+          const dy = (ring[i][1] - lat) * ky - ay;
+          const len = dx * dx + dy * dy;
+          const t = len ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len)) : 0;
+          const km = Math.hypot(ax + t * dx, ay + t * dy);
+          if (km < bestKm) {
+            bestKm = km;
+            best = c;
+          }
+        }
+  }
+  return best;
+}

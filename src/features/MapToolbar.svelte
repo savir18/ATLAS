@@ -5,6 +5,16 @@
 
   let { basemapMissing, onOpenPalette }: { basemapMissing: boolean; onOpenPalette: () => void } = $props();
   let showFilters = $state(false);
+  let filtersLeft = $state(12);
+  let layersBtn: HTMLButtonElement;
+  const FILTERS_W = 272;
+  /** Opens the menu right below its button, kept inside the map. */
+  function toggleFilters(): void {
+    showFilters = !showFilters;
+    const map = layersBtn.closest('.map-wrap')?.getBoundingClientRect();
+    const b = layersBtn.getBoundingClientRect();
+    if (map) filtersLeft = Math.max(12, Math.min(b.left - map.left, map.width - FILTERS_W));
+  }
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform);
   const f = $derived(store.settings.filters);
   const companions = $derived([...new Set(store.visits.flatMap((v) => v.companions ?? []))].sort());
@@ -25,11 +35,11 @@
   <button class="tool-btn" class:on={store.settings.globe} onclick={() => store.setSetting('globe', !store.settings.globe)} aria-pressed={store.settings.globe} title="{t('toolbar.globe')} (G)"><Icon name="globe" size={17} /> <span class="lbl">{t('toolbar.globe')}</span></button>
   <button class="tool-btn" class:on={store.terrain.on} disabled={!store.packs.length} onclick={() => (store.terrain.on = !store.terrain.on)} aria-pressed={store.terrain.on} title={store.packs.length ? `${t('toolbar.terrain')} (T)` : t('terrain.noPacks')}><Icon name="mountain" size={17} /> <span class="lbl">3D</span></button>
   <button class="tool-btn" onclick={() => (store.poster = true)} title="{t('toolbar.poster')} (P)" aria-label={t('toolbar.poster')}><Icon name="frame" size={17} /></button>
-  <button class="tool-btn" class:on={active} onclick={() => (showFilters = !showFilters)} aria-expanded={showFilters}><Icon name="layers" size={17} /> {t('toolbar.filters')}</button>
+  <button bind:this={layersBtn} class="tool-btn" class:on={active || showFilters} onclick={toggleFilters} aria-expanded={showFilters} aria-label={t('toolbar.filters')} title={t('toolbar.filters')}><Icon name="layers" size={17} /> <span class="lbl keep">{t('toolbar.filters')}</span></button>
 </div>
 
 {#if showFilters}
-  <div class="filters" role="dialog" aria-label={t('toolbar.filters')}>
+  <div class="filters" style="left:{filtersLeft}px" role="dialog" aria-label={t('toolbar.filters')}>
     <fieldset>
       <legend>{t('filters.show')}</legend>
       <label class="check"><input type="checkbox" checked={f.visited} onchange={(e) => setFilter('visited', e.currentTarget.checked)} /> {t('status.visited')}</label>

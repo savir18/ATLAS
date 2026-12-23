@@ -62,7 +62,7 @@
               <strong>{p!.name}</strong>
               <span class="muted small">
                 {v.date_precision === 'unknown' ? t('visit.undated') : formatRange(fuzzy(v.start_date, v.date_precision), v.end_date ? fuzzy(v.end_date, v.date_precision) : null)}
-                · {store.countryName(p!.country_iso2)}{#if tripName(v.trip_id)} · {tripName(v.trip_id)}{/if}
+                {#if p!.country_iso2}· {store.countryName(p!.country_iso2)}{/if}{#if tripName(v.trip_id)} · {tripName(v.trip_id)}{/if}
               </span>
             </span>
           </button>

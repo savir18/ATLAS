@@ -70,3 +70,9 @@ export const CB_SAFE = { visited: '#0072B2', partial: '#56B4E9', wishlist: '#E69
 export function readableOn(hex: string): '#000000' | '#ffffff' {
   return contrast('#000000', hex) >= contrast('#ffffff', hex) ? '#000000' : '#ffffff';
 }
+
+/** Mixes two colours; share 0 gives a, 1 gives b. */
+export function mix(a: string, b: string, share: number): string {
+  const [x, y] = [hexToRgb(a), hexToRgb(b)];
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * share).toString(16).padStart(2, '0')).join('')}`;
+}

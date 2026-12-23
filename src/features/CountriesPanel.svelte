@@ -47,7 +47,7 @@
       <button class="row" onclick={() => onOpen({ kind: 'country', iso2: c.iso2 })}>
         <span class="dot status-{s?.status ?? 'none'}"></span>
         <span class="grow"><strong>{c.name}</strong><span class="muted small">{c.continent}{c.un_member ? '' : ` · ${t('countries.nonUn')}`}</span></span>
-        {#if s && s.regionsTotal}<span class="mini-bar" title={t('area.regionsVisited', { n: s.regionsVisited, total: s.regionsTotal })}><span style="width:{(100 * s.regionsVisited) / s.regionsTotal}%"></span></span><span class="muted small">{s.regionsVisited}/{s.regionsTotal}</span>{/if}
+        {#if s && s.regionsTotal}<span class="mini-bar" title={t('area.regionsVisited', { n: s.regionsVisited, total: s.regionsTotal })}><span style="width:{(100 * s.regionsVisited) / s.regionsTotal}%"></span></span><span class="muted small tally">{s.regionsVisited}/{s.regionsTotal}</span>{/if}
       </button>
     </li>
   {/each}

@@ -33,7 +33,9 @@ export function applyThemeTokens(theme: ThemeDef): void {
   for (const [k, v] of Object.entries(theme.ui)) root.style.setProperty(`--${k}`, String(v));
   for (const [k, v] of Object.entries(theme.map)) root.style.setProperty(`--map-${k}`, String(v));
   for (const k of ['visited', 'partial', 'wishlist', 'planned'] as const) root.style.setProperty(`--on-${k}`, readableOn(theme.map[k]));
+  root.style.setProperty('--on-danger', readableOn(theme.ui.danger));
   root.dataset.theme = theme.name;
+  root.dataset.dark = String(isDarkTheme(theme));
   root.style.colorScheme = isDarkTheme(theme) ? 'dark' : 'light';
 }
 

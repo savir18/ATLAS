@@ -25,6 +25,14 @@ from datetime import date
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
+# Everyday names where the source uses a formal one; the formal name is kept as official_name.
+COMMON_NAMES = {"CHN": "China", "USA": "United States", "FSM": "Micronesia", "ATF": "French Southern Territories", "VIR": "US Virgin Islands"}
+
+
+def country_name(p):
+    return COMMON_NAMES.get(p["ADM0_A3"]) or p.get("NAME_EN") or p["ADMIN"]
+
+
 UN_MEMBERS = """AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG
 BF BI CV KH CM CA CF TD CL CN CO KM CG CR CI HR CU CY CZ KP CD DK DJ DM DO EC EG SV GQ ER EE SZ
 ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI
@@ -233,8 +241,8 @@ def main():
         iso2 = p.get("ISO_A2_EH") if p.get("ISO_A2_EH") not in (None, "-99") else None
         if iso2 is None and p.get("ISO_A2") not in (None, "-99"):
             iso2 = p["ISO_A2"]
-        db.execute("INSERT INTO country_features(fid, iso2, adm0_a3, name, type) VALUES (?,?,?,?,?)", (fid, iso2, p["ADM0_A3"], p.get("NAME_EN") or p["ADMIN"], p.get("TYPE")))
-        admin0_feats.append({"type": "Feature", "id": fid, "properties": {"fid": fid, "iso2": iso2 or "", "name": p.get("NAME_EN") or p["ADMIN"]}, "geometry": g})
+        db.execute("INSERT INTO country_features(fid, iso2, adm0_a3, name, type) VALUES (?,?,?,?,?)", (fid, iso2, p["ADM0_A3"], country_name(p), p.get("TYPE")))
+        admin0_feats.append({"type": "Feature", "id": fid, "properties": {"fid": fid, "iso2": iso2 or "", "name": country_name(p)}, "geometry": g})
         if not iso2:
             continue
         area = geom_area_km2(g)
@@ -252,11 +260,11 @@ def main():
                  population, area_km2, region_count, un_member, un_observer, lon, lat, bbox, wikidata_id)
                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (iso2, p.get("ISO_A3_EH") if p.get("ISO_A3_EH") != "-99" else p.get("ADM0_A3"), p["ADM0_A3"],
-             p.get("NAME_EN") or p["ADMIN"], p.get("FORMAL_EN") or p["ADMIN"], cont, p.get("SUBREGION"), p.get("REGION_UN"),
+             country_name(p), p.get("FORMAL_EN") or p["ADMIN"], cont, p.get("SUBREGION"), p.get("REGION_UN"),
              p.get("POP_EST"), round(country_area.get(iso2, geom_area_km2(g)), 1), country_regions.get(iso2, 0),
              1 if iso2 in UN_MEMBERS else 0, 1 if iso2 in UN_OBSERVERS else 0, lx, ly, json.dumps([round(v, 4) for v in bb]), p.get("WIKIDATAID")),
         )
-        labels.append({"type": "Feature", "properties": {"iso2": iso2, "name": p.get("NAME_EN") or p["ADMIN"], "rank": p.get("LABELRANK", 5)}, "geometry": {"type": "Point", "coordinates": [lx, ly]}})
+        labels.append({"type": "Feature", "properties": {"iso2": iso2, "name": country_name(p), "rank": p.get("LABELRANK", 5)}, "geometry": {"type": "Point", "coordinates": [lx, ly]}})
 
     missing = [c for c in UN_MEMBERS if c not in best]
     if missing:

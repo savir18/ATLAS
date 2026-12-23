@@ -9,7 +9,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FeatureCollection, Point } from 'geojson';
 import { isDarkTheme, type ThemeDef } from '../themes';
-import { buildStyle, fillOpacity, SCRATCH_KEEP, SHADING_LAYERS, type MapMode } from './style';
+import { buildStyle, fillOpacity, landcoverOpacity, SCRATCH_KEEP, SHADING_LAYERS, type MapMode } from './style';
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -147,14 +147,17 @@ export class MapController {
   setMode(mode: MapMode): void {
     this.mode = mode;
     if (!this.styleReady) return;
-    for (const id of SHADING_LAYERS) this.map.setPaintProperty(id, 'fill-opacity', fillOpacity(this.theme, mode));
+    for (const id of SHADING_LAYERS) this.map.setPaintProperty(id, 'fill-opacity', fillOpacity(this.theme, mode) as never);
+    if (this.map.getLayer('landcover')) this.map.setPaintProperty('landcover', 'fill-opacity', landcoverOpacity(mode));
     this.map.setLayoutProperty('scratch-texture', 'visibility', mode === 'scratch' ? 'visible' : 'none');
     this.map.setLayoutProperty('heat-fill', 'visibility', mode === 'heatmap' ? 'visible' : 'none');
     // Scratch map: a clean poster look with only land, water and borders.
     const scratch = mode === 'scratch';
     for (const l of this.map.getStyle().layers ?? []) {
       if (SCRATCH_KEEP.has(l.id) || l.id.startsWith('pins') || l.id.startsWith('trip') || l.id.startsWith('trek') || l.id.startsWith('peaks') || l.id.endsWith('-selected')) continue;
-      this.map.setLayoutProperty(l.id, 'visibility', scratch ? 'none' : 'visible');
+      // Hill shading and contours follow the 3D switch, not the mode.
+      const on = !scratch && (l.id !== 'hillshade' || (this.terrain.on && this.terrain.hillshade));
+      this.map.setLayoutProperty(l.id, 'visibility', on ? 'visible' : 'none');
     }
     this.map.setPaintProperty('admin0-fill', 'fill-color', scratch ? ['match', ['coalesce', ['feature-state', 'status'], 'none'], 'visited', this.theme.map.visited, 'partial', this.theme.map.visited, 'wishlist', this.theme.map.wishlist, isDarkish(this.theme) ? '#3a3f42' : '#cfcac2'] : ['match', ['coalesce', ['feature-state', 'status'], 'none'], 'visited', this.theme.map.visited, 'partial', this.theme.map.partial, 'wishlist', this.theme.map.wishlist, 'rgba(0,0,0,0)']);
   }
@@ -285,6 +288,16 @@ export class MapController {
     this.pins = fc;
     const src = this.styleReady ? (this.map.getSource('pins') as maplibregl.GeoJSONSource | undefined) : undefined;
     src?.setData(fc);
+    this.hideDoubledNames();
+  }
+
+  /** Where one of your places is labelled, the basemap's own label for the same town is left out. */
+  private hideDoubledNames(): void {
+    if (!this.styleReady || !this.map.getLayer('places_locality')) return;
+    const names = [...new Set(this.pins.features.map((f) => String(f.properties?.name ?? '')))].slice(0, 3000);
+    const town = ['==', ['get', 'kind'], 'locality'];
+    // Below zoom 4 pins carry no names, so the basemap keeps its labels.
+    this.map.setFilter('places_locality', ['all', town, ['any', ['<', ['zoom'], 4], ['!', ['in', ['coalesce', ['get', 'name:en'], ['get', 'name'], ''], ['literal', names]]]]] as never);
   }
 
   setTrips(lines: FeatureCollection, stops: FeatureCollection): void {
@@ -340,6 +353,7 @@ export class MapController {
     this.setTrekHover(null);
     this.setDimmed(this.dimmed);
     this.setMode(this.mode);
+    this.hideDoubledNames();
     this.setHeat(this.heat);
     this.setTerrain(this.terrain);
   }

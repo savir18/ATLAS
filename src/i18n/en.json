@@ -290,7 +290,7 @@
   "nav.trips": "Trips",
   "trips.title": "Trips",
   "trips.new": "New trip",
-  "trips.newPlaceholder": "Name a trip, e.g. Kerala 2027",
+  "trips.newPlaceholder": "Name a new trip",
   "trips.empty": "No trips yet. Name one above, or add places to a trip from their card or from your wishlist.",
   "trips.noDates": "No dates",
   "trips.stops": "{n} stops",
@@ -311,7 +311,7 @@
   "trips.removeStop": "Remove stop",
   "trips.mode": "Travel mode",
   "trips.noStops": "No stops yet. Search below to add one.",
-  "trips.addStop": "Add a stop: search a city or your places",
+  "trips.addStop": "Add a stop: city or place",
   "trips.previewTitle": "This will log {n} visits:",
   "trips.confirmComplete": "Log the visits",
   "trips.complete": "Complete trip",
@@ -796,5 +796,12 @@
   "zones.count.other": "{n} changes",
   "pack.added.one": "1 item added",
   "pack.added.other": "{n} items added",
-  "terrain.contours": "Contour lines (zoom in)"
+  "terrain.contours": "Contour lines (zoom in)",
+  "settings.jump": "Jump to a section",
+  "settings.jump.appearance": "Look",
+  "settings.jump.home": "Home",
+  "settings.jump.terrain": "Terrain",
+  "settings.jump.export": "Export",
+  "settings.jump.import": "Import",
+  "settings.jump.backup": "Backup"
 }

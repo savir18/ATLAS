@@ -57,6 +57,7 @@ describe('i18n', () => {
     for (const g of GOAL_METRICS) expect(dict[`goal.${g}`]).toBeTruthy();
     for (const f of Object.keys(POSTER_SIZE)) expect(dict[`poster.format.${f}`]).toBeTruthy();
     for (const k of ['regions', 'routes', 'pins', 'wishlist', 'stats']) expect(dict[`poster.show.${k}`]).toBeTruthy();
+    for (const k of ['appearance', 'home', 'terrain', 'export', 'import', 'backup']) expect(dict[`settings.jump.${k}`]).toBeTruthy();
     for (const k of ['photos', 'takeout']) expect(dict[`${k}.choose`]).toBeTruthy();
   });
   it('dynamic key families are complete', () => {

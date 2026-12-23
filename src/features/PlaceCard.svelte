@@ -186,7 +186,7 @@
     <textarea rows="3" bind:value={notes} onblur={saveNotes} aria-label={t('place.notes')}></textarea>
 
     {#if place.lat != null && place.lon != null}
-      <p class="muted small">{formatCoord(place.lat, place.lon)}{#if zone} · {t('place.localTime', { t: localTime, o: formatOffset(utcOffsetMinutes(zone, clock) ?? 0) })}{/if}</p>
+      <p class="muted small">{formatCoord(place.lat, place.lon)}{#if zone}<br />{t('place.localTime', { t: localTime, o: formatOffset(utcOffsetMinutes(zone, clock) ?? 0) })}{/if}</p>
     {/if}
     <div class="actions wrap subtle">
       {#if place.type === 'custom' || place.type === 'town'}

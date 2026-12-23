@@ -85,7 +85,7 @@
   {/if}
   <div class="rating" role="radiogroup" aria-label={t('visit.rating')}>
     {#each [1, 2, 3, 4, 5] as n}
-      <button type="button" role="radio" aria-checked={rating === n} class:on={(rating ?? 0) >= n} onclick={() => (rating = rating === n ? null : n)} aria-label={t('visit.stars', { n })}>★</button>
+      <button type="button" role="radio" aria-checked={rating === n} class:on={(rating ?? 0) >= n} onclick={() => (rating = rating === n ? null : n)} aria-label={t('visit.stars', { n })}>{(rating ?? 0) >= n ? '★' : '☆'}</button>
     {/each}
   </div>
   <label>{t('visit.companions')}<input type="text" bind:value={companions} placeholder={t('visit.companionsHint')} /></label>

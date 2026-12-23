@@ -413,7 +413,7 @@
     {#each screens as s}
       <button class="rail-btn" class:active={store.screen === s.id} onclick={() => (store.screen = s.id)} aria-label={t(s.label)} title={t(s.label)} aria-current={store.screen === s.id ? 'page' : undefined}>
         <Icon name={s.icon} size={20} />
-        <span>{t(s.label)}</span>
+        <span class="cap">{t(s.label)}</span>
       </button>
     {/each}
   </nav>

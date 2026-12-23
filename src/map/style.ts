@@ -4,6 +4,7 @@
  */
 import { layers as protomapsLayers, namedFlavor } from '@protomaps/basemaps';
 import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import { mix } from '../core/color';
 import type { ThemeDef } from '../themes';
 
 export type MapMode = 'explore' | 'status' | 'scratch' | 'heatmap' | 'poster';
@@ -29,10 +30,36 @@ const EXCLUDE = [
 export const SHADING_LAYERS = ['admin0-fill', 'admin1-fill'];
 export const PIN_LAYERS = ['pins-cluster', 'pins-point'];
 
-export function fillOpacity(theme: ThemeDef, mode: MapMode): number {
+/** Shading fades as you zoom in: far out it is the point of the map, close up it would bury streets and names. */
+export function fillOpacity(theme: ThemeDef, mode: MapMode): unknown {
   if (mode === 'heatmap') return 0;
-  if (mode === 'scratch') return 0.92;
-  return mode === 'status' ? theme.map.fillOpacityStatus : theme.map.fillOpacityExplore;
+  const op = mode === 'scratch' ? 0.92 : mode === 'status' ? theme.map.fillOpacityStatus : theme.map.fillOpacityExplore;
+  return ['interpolate', ['linear'], ['zoom'], 5, op, 8, op * (mode === 'explore' ? 0.35 : 0.5), 11, op * (mode === 'explore' ? 0.12 : 0.25)];
+}
+
+/** Forests and deserts, kept faint so that green land never reads as "visited". */
+export function landcoverOpacity(mode: MapMode): number {
+  return mode === 'explore' ? 0.28 : 0;
+}
+
+export interface LabelColors {
+  place: string;
+  minor: string;
+  water: string;
+  halo: string;
+  waterHalo: string;
+}
+/** Name colours come from our themes, not the basemap's, whose greys vanish over shading and in dark themes. */
+export function labelColors(theme: ThemeDef): LabelColors {
+  const m = theme.map;
+  return { place: m.label, minor: mix(m.label, m.land, 0.18), water: mix(m.label, m.water, 0.12), halo: m.labelHalo, waterHalo: m.water };
+}
+
+function themedLabel(l: LayerSpecification, c: LabelColors): LayerSpecification {
+  if (l.type !== 'symbol') return l;
+  const water = l.id.startsWith('water');
+  const main = l.id === 'places_country' || l.id === 'places_locality';
+  return { ...l, paint: { ...l.paint, 'text-color': water ? c.water : main ? c.place : c.minor, 'text-halo-color': water ? c.waterHalo : c.halo, 'text-halo-width': main ? 1.6 : 1.3 } } as LayerSpecification;
 }
 
 /** Heat ramp from feature-state 'heat' in 0..1. */
@@ -74,15 +101,20 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       maxzoom: o.basemap.maxzoom,
       attribution: '© OpenStreetMap contributors · Protomaps · Natural Earth',
     };
-    const flavor = { ...namedFlavor(theme.flavor), ...theme.flavorOverrides } as ReturnType<typeof namedFlavor>;
+    const flavor = { ...namedFlavor(theme.flavor), water: theme.map.water, earth: theme.map.land, ...theme.flavorOverrides } as ReturnType<typeof namedFlavor>;
     const all = (protomapsLayers('protomaps', flavor, { lang: 'en' }) as LayerSpecification[]).filter(
       (l) => !EXCLUDE.some((re) => re.test(l.id)),
     );
     const waterIdx = all.findIndex((l) => l.id === 'water');
-    below = all.slice(0, waterIdx);
+    below = all.slice(0, waterIdx).map((l) => {
+      if (l.id === 'landcover') return { ...l, paint: { ...l.paint, 'fill-opacity': landcoverOpacity(o.mode) } } as LayerSpecification;
+      // National parks at full strength look like a solid "visited" area close up.
+      if (l.id === 'landuse_park') return { ...l, paint: { ...l.paint, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0, 10, 0.4] } } as LayerSpecification;
+      return l;
+    });
     const rest = all.slice(waterIdx);
     above = rest.filter((l) => l.type !== 'symbol');
-    labels = rest.filter((l) => l.type === 'symbol');
+    labels = rest.filter((l) => l.type === 'symbol').map((l) => themedLabel(l, labelColors(theme)));
   } else {
     sources['country-labels'] = { type: 'geojson', data: `${base}/data/country_labels.geojson` };
     below = [
@@ -109,8 +141,8 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
   }
 
   const shading: LayerSpecification[] = [
-    { id: 'admin0-fill', type: 'fill', source: 'admin0', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': op } },
-    { id: 'admin1-fill', type: 'fill', source: 'admin1', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': op } },
+    { id: 'admin0-fill', type: 'fill', source: 'admin0', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': op as never } },
+    { id: 'admin1-fill', type: 'fill', source: 'admin1', paint: { 'fill-color': statusColor(theme) as never, 'fill-opacity': op as never } },
     {
       id: 'scratch-texture', type: 'fill', source: 'admin0', layout: { visibility: o.mode === 'scratch' ? 'visible' : 'none' },
       paint: { 'fill-pattern': 'scratch', 'fill-opacity': ['match', ['coalesce', ['feature-state', 'status'], 'none'], 'visited', 0.55, 'partial', 0.4, 0] as never },

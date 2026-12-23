@@ -23,6 +23,7 @@ Better to look at and use
 Fixed
 - Towns on small islands and quays (Tromsø, Ushuaia) had no country
 - Hill shading appeared after changing map mode with 3D off
+- Contour lines never appeared on computers too busy to start them within 20 seconds
 
 ## 1.1.0
 

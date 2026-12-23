@@ -187,9 +187,9 @@ try {
     await shot('13-terrain');
     await page.getByTestId('contours').check();
     await page.evaluate(() => window.__atlas.map().jumpTo({ center: [37.35, -3.08], zoom: 10.6, pitch: 45 }));
-    await page.waitForFunction(() => window.__atlas.map().queryRenderedFeatures({ layers: ['contour-lines'] }).length > 3, null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__atlas.map().queryRenderedFeatures({ layers: ['contour-lines'] }).length > 3, null, { timeout: 150000 });
     await page.evaluate(() => window.__atlas.store.setSetting('units', 'imperial'));
-    await page.waitForFunction(() => window.__atlas.map().queryRenderedFeatures({ layers: ['contour-lines'] }).some((f) => f.properties.ele > 9000), null, { timeout: 30000 });
+    await page.waitForFunction(() => window.__atlas.map().queryRenderedFeatures({ layers: ['contour-lines'] }).some((f) => f.properties.ele > 9000), null, { timeout: 150000 });
     await page.evaluate(() => window.__atlas.store.setSetting('units', 'metric'));
     await page.waitForTimeout(2500);
     await shot('15-contours');

@@ -106,6 +106,14 @@ export class MapController {
       this.addScratchTexture();
       this.reapply();
     });
+    this.map.on('error', (e) => {
+      // A busy or slow computer can take too long to start the contour worker. It does arrive, so ask for the tiles again.
+      if (/worker request/i.test(e.error?.message ?? '') && this.contourTries < 4) {
+        this.contourTries++;
+        this.removeContours();
+        setTimeout(() => this.styleReady && this.applyContours(), 1000);
+      } else console.error(e.error);
+    });
     this.map.on('styleimagemissing', (e) => {
       if (e.id === 'scratch') this.addScratchTexture();
     });
@@ -235,6 +243,7 @@ export class MapController {
     }
   }
 
+  private contourTries = 0;
   private removeContours(): void {
     for (const id of ['contour-labels', 'contour-lines']) if (this.map.getLayer(id)) this.map.removeLayer(id);
     if (this.map.getSource('contours')) this.map.removeSource('contours');
@@ -247,6 +256,8 @@ export class MapController {
     if (!this.demSource) {
       this.demSource = new mlcontour.DemSource({ id: 'atlasdem', url: `${this.opts.base}/demc/{z}/{x}/{y}`, encoding: 'terrarium', maxzoom: this.opts.dem.maxzoom, minzoom: 7, sparse: true, worker: true, cacheSize: 60 });
       this.demSource.setupMaplibre(maplibregl);
+      // A slow start is reported here too; the retry on the map's 'error' event deals with it.
+      (this.demSource.manager as { loaded?: Promise<unknown> }).loaded?.catch(() => {});
     }
     const ft = this.imperial;
     this.map.addSource('contours', {

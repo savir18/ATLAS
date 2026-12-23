@@ -259,8 +259,9 @@ await step('notes are saved even when the panel closes under the cursor, and typ
   await page.locator('.panel textarea').last().fill('typed, then closed');
   await page.evaluate(() => window.__atlas.store.reload(new Set(['trips', 'places'])));
   await page.waitForTimeout(300);
-  await page.evaluate(() => { window.__atlas.store.focusTripId = null; });
-  await page.waitForTimeout(500);
+  // As in web views that say nothing when a focused field goes away.
+  await page.evaluate(() => { for (const x of ['blur', 'change']) addEventListener(x, (e) => { if (e.isTrusted) e.stopImmediatePropagation(); }, true); window.__atlas.store.focusTripId = null; });
+  await page.waitForTimeout(1500);
   eq(await note('trips', tripId), 'typed, then closed', 'trip note');
   const pid = await page.evaluate(() => { const { store } = window.__atlas; store.selection = { kind: 'place', id: store.livePlaces[0].id }; return store.livePlaces[0].id; });
   const box = page.getByTestId('place-card').locator('textarea');
@@ -269,8 +270,10 @@ await step('notes are saved even when the panel closes under the cursor, and typ
   await page.waitForTimeout(300);
   eq(await box.inputValue(), 'half a sentence', 'text being typed');
   await page.evaluate(() => { window.__atlas.store.selection = null; });
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(1500);
   eq(await note('places', pid), 'half a sentence', 'place note');
+  await page.reload();
+  await page.waitForSelector('[data-testid=map][data-ready=true]');
 });
 
 await step('insights: on this day, review, goals, gaps and companions', async () => {

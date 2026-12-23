@@ -9,6 +9,7 @@
   import TripTools from './TripTools.svelte';
   import { t } from '../i18n';
   import Icon from '../ui/Icon.svelte';
+  import { autosave } from '../ui/autosave';
 
   let { onOpen, onFit }: { onOpen: (s: Selection) => void; onFit: (tripId: string) => void } = $props();
 
@@ -128,8 +129,6 @@
   }
 
   const preview = $derived(trip && confirmComplete ? visitsForCompletion(stops, trip) : []);
-  /** A field can be saved while its panel is closing, when the open item is already gone: ask the field whose it is. */
-  const owner = (e: { currentTarget: HTMLElement }) => e.currentTarget.dataset.id!;
 </script>
 
 {#if !trip}
@@ -158,7 +157,7 @@
 {:else}
   <header class="panel-head" data-testid="trip-detail">
     <button class="link back" onclick={() => (store.focusTripId = null)}>← {t('trips.all')}</button>
-    <input data-id={trip.id} class="title-input" value={trip.name} onchange={(e) => tripsRepo.updateTrip(owner(e), { name: e.currentTarget.value.trim() || (trip?.name ?? t('trips.name')) })} aria-label={t('trips.name')} />
+    <input use:autosave={(v, id) => tripsRepo.updateTrip(id, { name: v.trim() || (trip?.name ?? t('trips.name')) })} data-id={trip.id} class="title-input" value={trip.name} aria-label={t('trips.name')} />
     <div class="seg small" role="radiogroup" aria-label={t('trips.status')}>
       {#each ['idea', 'planned', 'ongoing', 'completed'] as const as st}
         <button role="radio" aria-checked={trip.status === st} class:on={trip.status === st} onclick={() => tripsRepo.updateTrip(trip.id, { status: st })} disabled={st === 'completed' && trip.status !== 'completed'} title={st === 'completed' ? t('trips.useComplete') : ''}>{t(`tripStatus.${st}`)}</button>
@@ -192,7 +191,7 @@
             <input type="date" value={s.arrive_date ?? ''} onchange={(e) => tripsRepo.updateStop(s.id, { arrive_date: e.currentTarget.value || null })} aria-label={t('trips.arrive')} title={t('trips.arrive')} />
             <input type="date" value={s.depart_date ?? ''} onchange={(e) => tripsRepo.updateStop(s.id, { depart_date: e.currentTarget.value || null })} aria-label={t('trips.depart')} title={t('trips.depart')} />
           </div>
-          <input class="stop-note" value={s.notes ?? ''} placeholder={t('trips.stopNote')} aria-label={t('trips.stopNote')} onchange={(e) => tripsRepo.updateStop(s.id, { notes: e.currentTarget.value.trim() || null })} />
+          <input data-id={s.id} use:autosave={(v, id) => tripsRepo.updateStop(id, { notes: v.trim() || null })} class="stop-note" value={s.notes ?? ''} placeholder={t('trips.stopNote')} aria-label={t('trips.stopNote')} />
         </div>
         <div class="row-actions col">
           <button class="icon-btn" onclick={() => move(i, -1)} disabled={i === 0} aria-label={t('trips.moveUp')}><Icon name="up" size={15} /></button>
@@ -225,7 +224,7 @@
   {#if summary}{#key trip.id}<TripTools {trip} {stops} {summary} />{/key}{/if}
 
   <div class="pad-x">
-    <label>{t('place.notes')}<textarea data-id={trip.id} rows="2" value={trip.notes ?? ''} onchange={(e) => tripsRepo.updateTrip(owner(e), { notes: e.currentTarget.value || null })}></textarea></label>
+    <label>{t('place.notes')}<textarea use:autosave={(v, id) => tripsRepo.updateTrip(id, { notes: v || null })} data-id={trip.id} rows="2" value={trip.notes ?? ''}></textarea></label>
     {#if trip.status !== 'completed' && stops.length}
       {#if confirmComplete}
         <div class="preview" data-testid="complete-preview">

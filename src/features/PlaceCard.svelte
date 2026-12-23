@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onDestroy, untrack } from 'svelte';
   import { formatRange, fuzzy } from '../core/dates';
   import { formatCoord } from '../core/format';
   import type { VisitRow } from '../core/types';
@@ -68,6 +68,7 @@
 
   // Notes can be saved while the card is closing, when the selection is already gone. Each place gets its own card.
   const noteOwner = untrack(() => id);
+  onDestroy(() => void saveNotes());
   async function saveNotes(): Promise<void> {
     const saved = store.placeById.get(noteOwner);
     if (saved && (saved.notes ?? '') !== notes) await repo.updatePlace(noteOwner, { notes: notes.trim() || null });

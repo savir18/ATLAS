@@ -11,6 +11,7 @@ import * as treksRepo from './treksRepo';
 import * as peaksRepo from './peaksRepo';
 import * as achievementsRepo from './achievementsRepo';
 import * as planRepo from './planRepo';
+import * as gamesRepo from './gamesRepo';
 import * as districtRepo from './districtRepo';
 import { tallyDistricts, type DistrictRef } from '../core/districts';
 import type { GoalRow } from '../core/insights';
@@ -24,7 +25,7 @@ import { bridge } from './bridge';
 export type Theme = 'system' | 'light' | 'dark' | 'vintage' | 'minimal' | 'high-contrast';
 export type Units = 'metric' | 'imperial';
 export type MapMode = 'explore' | 'status' | 'scratch' | 'heatmap';
-export type Screen = 'map' | 'places' | 'trips' | 'treks' | 'peaks' | 'timeline' | 'stats' | 'countries' | 'achievements' | 'insights' | 'studio' | 'settings' | 'about' | 'trash';
+export type Screen = 'map' | 'places' | 'trips' | 'treks' | 'peaks' | 'timeline' | 'stats' | 'countries' | 'achievements' | 'insights' | 'studio' | 'games' | 'settings' | 'about' | 'trash';
 
 export interface Filters {
   visited: boolean;
@@ -110,6 +111,9 @@ class AppStore {
   peakOverlay = $state.raw<{ peaks: PeakRow[]; listName: string } | null>(null);
   photos = $state.raw<planRepo.PhotoRow[]>([]);
   goals = $state.raw<GoalRow[]>([]);
+  gameResults = $state.raw<import('./gamesRepo').GameResultRow[]>([]);
+  /** What a second map needs to draw the same tiles as the main one. */
+  mapEnv = $state.raw<{ base: string; basemap: { maxzoom: number } | null; transformRequest?: import('maplibre-gl').RequestTransformFunction } | null>(null);
   photosByPlace = $derived.by(() => {
     const m = new Map<string, planRepo.PhotoRow[]>();
     for (const p of this.photos) m.set(p.place_id, [...(m.get(p.place_id) ?? []), p]);
@@ -153,6 +157,12 @@ class AppStore {
   screen = $state<Screen>('map');
   selection = $state<Selection | null>(null);
   paletteOpen = $state(false);
+  /** Text size setting times the enlargement for very large screens. */
+  screenScale = $state(1);
+  /** Photo opened large, with the ones to page through. */
+  sight = $state.raw<{ list: gamesRepo.GamePhoto[]; at: number } | null>(null);
+  /** A game is on: single-key shortcuts belong to it. */
+  playing = $state(false);
   shortcutsOpen = $state(false);
   movingPlaceId = $state<string | null>(null);
   toasts = $state<Toast[]>([]);
@@ -223,7 +233,7 @@ class AppStore {
       if ((this.info as { demo?: boolean }).demo) await repo.seedDemo(this.locatedWith());
       const s = await repo.loadSettings();
       this.settings = { ...structuredClone(DEFAULT_SETTINGS), ...(s as Partial<Settings>), filters: { ...DEFAULT_SETTINGS.filters, ...((s.filters as Partial<Filters>) ?? {}) }, backup: { ...DEFAULT_SETTINGS.backup, ...((s.backup as Partial<Settings['backup']>) ?? {}) }, speeds: { ...DEFAULT_SPEEDS, ...((s.speeds as Partial<Record<LegMode, number>>) ?? {}) } };
-      await this.reload(new Set<Table>(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks', 'photos', 'goals']));
+      await this.reload(new Set<Table>(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks', 'photos', 'goals', 'games']));
       void this.autoBackup();
       this.unlocked = await achievementsRepo.loadUnlocked();
       this.listMembership = await achievementsRepo.loadListMembership();
@@ -277,6 +287,7 @@ class AppStore {
     if (tables.has('visits')) jobs.push(repo.loadVisits().then((r) => void (this.visits = r)));
     if (tables.has('region_overrides')) jobs.push(repo.loadOverrides().then((r) => void (this.overrides = r)));
     if (tables.has('photos')) jobs.push(planRepo.loadPhotos().then((r) => void (this.photos = r)));
+    if (tables.has('games')) jobs.push(gamesRepo.loadResults().then((r) => void (this.gameResults = r)));
     if (tables.has('goals')) jobs.push(planRepo.loadGoals().then((r) => void (this.goals = r)));
     if (tables.has('peaks'))
       jobs.push(

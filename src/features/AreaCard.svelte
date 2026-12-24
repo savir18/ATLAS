@@ -4,6 +4,8 @@
   import { assetBase } from '../data/bridge';
   import type { OverrideState } from '../core/types';
   import * as repo from '../data/repo';
+  import { photos, photoUrl, type GamePhoto } from '../data/gamesRepo';
+  import { capitalOf } from '../core/games';
   import type { DistrictRef } from '../core/districts';
   import { districtsOf } from '../data/districtRepo';
   import { store, type Selection } from '../data/store.svelte';
@@ -43,6 +45,11 @@
   );
   const regions = $derived(isCountry ? store.ref.admin1.filter((r) => r.iso2 === iso2).sort((a, b) => a.name.localeCompare(b.name)) : []);
   let showRegions = $state(false);
+  let sights = $state.raw<GamePhoto[]>([]);
+  $effect(() => {
+    const iso = iso2;
+    if (isCountry) void photos().then((l) => (sights = l.filter((p) => p.iso2 === iso)));
+  });
   const dTotal = $derived(isCountry ? (store.districtTotals?.byCountry.get(iso2) ?? 0) : (store.districtTotals?.byRegion.get(code) ?? 0));
   const dVisited = $derived(isCountry ? (store.districts.byCountry.get(iso2) ?? 0) : (store.districts.byRegion.get(code) ?? 0));
   const picked = $derived(selection.kind === 'region' ? selection.district : undefined);
@@ -116,6 +123,11 @@
     </div>
   {/if}
 
+  {#if sights.length}
+    <div class="sights" data-testid="sights">
+      {#each sights as s, i (s.id)}<button onclick={() => (store.sight = { list: sights, at: i })} title={s.name}><img src={photoUrl(s, 480)} alt={s.name} loading="lazy" /></button>{/each}
+    </div>
+  {/if}
   {#if picked}
     <p class="picked" data-testid="picked-district"><span class="dot status-{store.districts.status.get(picked.code) ?? 'none'}"></span> {t('district.here', { name: picked.name })}</p>
   {/if}
@@ -148,7 +160,7 @@
       {#if country.area_km2}<dt>{t('facts.area')}</dt><dd>{formatArea(country.area_km2, store.settings.units === 'imperial' ? 'mi' : 'km')}</dd>{/if}
       <dt>{t('facts.iso')}</dt><dd>{country.iso2}{country.iso3 && country.iso3 !== '-99' ? ` · ${country.iso3}` : ''}</dd>
       <dt>{t('facts.un')}</dt><dd>{country.un_member ? t('common.yes') : country.un_observer ? t('facts.observer') : t('common.no')}</dd>
-      {#if facts?.capital}<dt>{t('facts.capital')}</dt><dd>{facts.capital}</dd>{/if}
+      {#if facts?.capital}<dt>{t('facts.capital')}</dt><dd>{capitalOf(iso2, facts.capital) ?? facts.capital}</dd>{/if}
       {#if facts?.currency_code}<dt>{t('facts.currency')}</dt><dd>{facts.currency_name ?? facts.currency_code}{facts.currency_symbol && facts.currency_symbol !== facts.currency_code ? ` (${facts.currency_symbol}, ${facts.currency_code})` : ` (${facts.currency_code})`}</dd>{/if}
       {#if facts?.languages.length}<dt>{t('facts.languages')}</dt><dd>{facts.languages.join(', ')}</dd>{/if}
       {#if tz}<dt>{t('facts.timezone')}</dt><dd>{tz}</dd>{/if}

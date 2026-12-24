@@ -35,12 +35,20 @@
     down: 'm6 9 6 6 6-6',
     bulb: 'M9 18h6m-5 3h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z',
     image: 'M4 5h16v14H4V5Zm0 11 5-5 4 4 2-2 5 5M15.5 9.5h.01',
+    game: 'M7.5 8h9a5 5 0 0 1 4.9 6l-.6 2.8a2.6 2.6 0 0 1-4.6 1L14.7 16H9.3l-1.5 1.8a2.6 2.6 0 0 1-4.6-1L2.6 14a5 5 0 0 1 4.9-6Zm.5 2.5v3m-1.500-1.500h3M16 11h.01M18 13h.01',
+    target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a5 5 0 1 0 0 10 5 5 0 0 0 0-10Zm0 4.500a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1Z',
+    help: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm-2.500 6.500a2.500 2.500 0 1 1 3.700 2.200c-.8.4-1.200.9-1.200 1.800m0 3h.01',
+    camera: 'M4 8h3l2-3h6l2 3h3v11H4V8Zm8 2.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7Z',
+    shape: 'M5 9 9 4l6 1 4 5-2 5 1 4-6 1-3-3-4-1 1-4-1-3Z',
+    text: 'M4 7V5h16v2M12 5v14m-3 0h6',
+    dice: 'M5 4h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm3.500 4.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01',
+    copy: 'M9 9h11v11H9V9Zm-4 6H4V4h11v1',
     plane: 'M10 14 3 12l1-2 7 1 4-6h2l-2 7 5 2v2l-6-1-3 5H9l1-6Z',
   };
   let { name, size = 18, title = '' }: { name: string; size?: number; title?: string } = $props();
 </script>
 
-<svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden={title ? undefined : 'true'} role={title ? 'img' : undefined}>
+<svg style:width="{size / 14}rem" style:height="{size / 14}rem" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden={title ? undefined : 'true'} role={title ? 'img' : undefined}>
   {#if title}<title>{title}</title>{/if}
   <path d={PATHS[name] ?? ''} />
 </svg>

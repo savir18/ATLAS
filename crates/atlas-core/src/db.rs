@@ -26,6 +26,11 @@ pub const MIGRATIONS: &[Migration] = &[
         name: "0003_place_district_cache",
         sql: include_str!("../../../migrations/0003_place_district_cache.sql"),
     },
+    Migration {
+        version: 4,
+        name: "0004_game_results",
+        sql: include_str!("../../../migrations/0004_game_results.sql"),
+    },
 ];
 
 #[derive(Debug)]

@@ -11,7 +11,7 @@ export type Bundle = Partial<Record<string, AnyRow[]>>;
 /** Insert order: parents before children. Also the list of tables in an export. */
 export const TABLES = [
   'companions', 'places', 'trips', 'visits', 'visit_companions', 'place_tags', 'visit_tags', 'trip_stops', 'trip_legs', 'region_overrides',
-  'treks', 'trek_companions', 'trek_stops', 'peak_ascents', 'user_peak_lists', 'user_peak_list_items', 'trip_items', 'trip_budgets', 'trip_expenses', 'photos', 'goals',
+  'treks', 'trek_companions', 'trek_stops', 'peak_ascents', 'user_peak_lists', 'user_peak_list_items', 'trip_items', 'trip_budgets', 'trip_expenses', 'photos', 'goals', 'game_results',
 ] as const;
 export type TableName = (typeof TABLES)[number];
 
@@ -63,6 +63,7 @@ function naturalKey(table: TableName, r: AnyRow): string | null {
     case 'trips': return r.start_date ? `${normalize(s(r.name))}|${r.start_date}|${s(r.end_date)}` : null;
     case 'peak_ascents': return `${r.peak_id}|${s(r.date)}|${s(r.date_precision)}`;
     case 'goals': return `${r.year}|${r.metric}`;
+    case 'game_results': return r.daily ? s(r.daily) : null;
     case 'photos': return r.sha256 ? `${r.sha256}|${r.place_id}` : null;
     default: return null;
   }

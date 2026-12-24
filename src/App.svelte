@@ -30,6 +30,9 @@
   import InsightsPanel from './features/InsightsPanel.svelte';
   import StudioPanel from './features/StudioPanel.svelte';
   import type { ProcessedTrack } from './core/gpx/gpx';
+  import { photos } from './data/gamesRepo';
+  import SightView from './features/SightView.svelte';
+  import GamesScreen from './features/games/GamesScreen.svelte';
   import ShortcutsDialog from './features/ShortcutsDialog.svelte';
   import ReplayBar from './features/ReplayBar.svelte';
   import { buildTimeline, frameAt } from './core/replay';
@@ -49,6 +52,9 @@
     void systemDark;
     return resolveTheme(store.settings.theme, store.settings.cbSafe);
   });
+  /** A 4K monitor without system scaling shows 14-pixel text as specks: enlarge everything to match the room there is. */
+  const measureRoom = () => (typeof window === 'undefined' || devicePixelRatio >= 1.4 ? 1 : Math.max(1, Math.min(2.2, Math.round(Math.min(innerWidth / 2000, innerHeight / 1120) * 20) / 20)));
+  let roomScale = $state(measureRoom());
   const reducedMotion = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Shading follows the year/companion filters; with no filter it is the full status.
@@ -70,6 +76,7 @@
     { id: 'stats', icon: 'stats', label: 'nav.stats', key: '' },
     { id: 'insights', icon: 'bulb', label: 'nav.insights', key: '' },
     { id: 'achievements', icon: 'trophy', label: 'nav.achievements', key: '' },
+    { id: 'games', icon: 'game', label: 'nav.games', key: '' },
     { id: 'studio', icon: 'image', label: 'nav.studio', key: '' },
     { id: 'trash', icon: 'trash', label: 'nav.trash', key: '' },
     { id: 'settings', icon: 'settings', label: 'nav.settings', key: '' },
@@ -84,11 +91,14 @@
     const onSaveFailed = () => store.toast(t('web.saveFailed'), { kind: 'error' });
     window.addEventListener('atlas-save-failed', onSaveFailed);
     window.addEventListener('keydown', onKey);
+    const onResize = () => (roomScale = measureRoom());
+    window.addEventListener('resize', onResize);
     const ro = new ResizeObserver(() => ctl?.resize());
     ro.observe(mapEl);
     return () => {
       mq.removeEventListener('change', onMq);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('atlas-save-failed', onSaveFailed);
       ro.disconnect();
       ctl?.destroy();
@@ -126,6 +136,7 @@
         w.installTiles();
         transformRequest = w.toTiles;
       }
+      store.mapEnv = { base, basemap, transformRequest };
       ctl = new MapController({
         container: mapEl,
         base,
@@ -134,6 +145,8 @@
         mode: store.settings.mode,
         globe: store.settings.globe,
         dem,
+        textScale: store.screenScale,
+        describe,
         transformRequest,
         districts: districtTiles,
         camera: store.settings.camera,
@@ -191,10 +204,13 @@
     ctl?.setGlobe(store.settings.globe);
   });
   $effect(() => {
-    ctl?.setSpin(store.settings.globe && store.settings.spin && !reducedMotion);
+    // Never behind something that hides the map: that would only cost battery.
+    ctl?.setSpin(store.settings.globe && store.settings.spin && !reducedMotion && store.screen !== 'games' && !store.sight);
   });
   $effect(() => {
-    document.documentElement.style.setProperty('--ui-scale', String(store.settings.uiScale ?? 1));
+    store.screenScale = Math.round((store.settings.uiScale ?? 1) * roomScale * 100) / 100;
+    document.documentElement.style.setProperty('--ui-scale', String(store.screenScale));
+    ctl?.setTextScale(store.screenScale);
   });
   // Heatmap: visits or days per region, log-scaled to 0..1.
   $effect(() => {
@@ -373,12 +389,44 @@
     void uncoverPanel();
   });
 
+  const flags = new Map<string, string>();
+  $effect(() => {
+    if (store.ready) void repo.flagFiles().then((f) => f.forEach((v, k) => flags.set(k, v)));
+  });
+  function describe(a: { iso2: string; region: string | null }): { title: string; sub: string; flag: string | null } | null {
+    const country = store.countryByIso.get(a.iso2);
+    if (!country) return null;
+    const file = flags.get(a.iso2);
+    const flag = file ? `${assetBase()}/flags/${file}` : null;
+    const word = (s: string | undefined) => (s && s !== 'none' ? t(`status.${s}`) : '');
+    if (a.region) return { title: store.regionByCode.get(a.region)?.name ?? '', sub: [country.name, word(store.status.regions.get(a.region)?.status)].filter(Boolean).join(' · '), flag };
+    return { title: country.name, sub: word(store.status.countries.get(a.iso2)?.status), flag };
+  }
+
+  /** Somewhere unexpected: a sight if there are photos, otherwise a country. */
+  async function surprise(): Promise<void> {
+    if (store.screen !== 'map') store.screen = 'map';
+    const sights = await photos();
+    if (sights.length) {
+      const p = sights[Math.floor(Math.random() * sights.length)];
+      store.selection = { kind: 'country', iso2: p.iso2 };
+      const near = sights.filter((x) => x.iso2 === p.iso2);
+      store.sight = { list: near, at: near.indexOf(p) };
+      ctl?.flyTo(p.lon, p.lat, 5);
+    } else {
+      const list = store.ref.countries.filter((c) => c.un_member);
+      const c = list[Math.floor(Math.random() * list.length)];
+      openFromPanel({ kind: 'country', iso2: c.iso2 });
+    }
+  }
+
   function select(sel: Selection): void {
     store.selection = sel;
   }
 
   function onKey(e: KeyboardEvent): void {
     const mod = e.ctrlKey || e.metaKey;
+    if (store.playing && !mod) return;
     const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement;
     if (mod && e.key.toLowerCase() === 'k') {
       e.preventDefault();
@@ -387,6 +435,7 @@
       // Leaving a field saves it; do that before anything closes.
       if (typing) (e.target as HTMLElement).blur();
       if (store.poster) store.poster = false;
+      else if (store.sight) store.sight = null;
       else if (store.shortcutsOpen) store.shortcutsOpen = false;
       else if (store.paletteOpen) store.paletteOpen = false;
       else if (store.movingPlaceId) store.movingPlaceId = null;
@@ -410,6 +459,7 @@
       else if (e.key === 'h') void store.setSetting('mode', 'heatmap');
       else if (e.key === 'g') void store.setSetting('globe', !store.settings.globe);
       else if (e.key === 'd' && store.districtTotals) void store.setSetting('districts', !store.settings.districts);
+      else if (e.key === 'r') void surprise();
       else if (e.key === 'p') store.poster = !store.poster;
       else if (e.key === 't' && store.packs.length) store.terrain.on = !store.terrain.on;
     }
@@ -461,7 +511,7 @@
   }
 </script>
 
-<div class="app" class:has-panel={store.screen !== 'map' && !store.poster} class:has-card={!!store.selection && !store.poster} class:poster={store.poster}>
+<div class="app" class:has-panel={store.screen !== 'map' && store.screen !== 'games' && !store.poster} class:has-card={!!store.selection && store.screen !== 'games' && !store.poster} class:in-games={store.screen === 'games'} class:poster={store.poster}>
   <nav class="rail" aria-label={t('nav.label')}>
     <div class="brand" title="Atlas"><Icon name="pin" size={22} /></div>
     {#each screens as s}
@@ -472,7 +522,8 @@
     {/each}
   </nav>
 
-  {#if store.screen !== 'map' && !store.poster}
+  {#if store.screen === 'games' && store.ready}<GamesScreen {theme} />{/if}
+  {#if store.screen !== 'map' && store.screen !== 'games' && !store.poster}
     <section class="panel" bind:this={panelEl} aria-label={t(`nav.${store.screen}`)} tabindex="0">
       {#if store.screen === 'places'}<PlacesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'trips'}<TripsPanel onOpen={openFromPanel} onFit={fitTrip} />
@@ -482,7 +533,7 @@
       {:else if store.screen === 'countries'}<CountriesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'stats'}<StatsPanel onOpen={openFromPanel} />
       {:else if store.screen === 'insights'}<InsightsPanel onOpen={openFromPanel} />
-      {:else if store.screen === 'studio'}<StudioPanel canvas={() => ctl?.canvas() ?? null} onReplay={startReplay} />
+      {:else if store.screen === 'studio'}<StudioPanel canvas={() => ctl?.canvas() ?? null} onSharpen={(r) => ctl?.setPixelRatio(r)} onReplay={startReplay} />
       {:else if store.screen === 'achievements'}<AchievementsPanel />
       {:else if store.screen === 'settings'}<SettingsPanel />
       {:else if store.screen === 'about'}<AboutPanel />
@@ -494,7 +545,7 @@
     <div class="map" class:globe={store.settings.globe} bind:this={mapEl} data-testid="map" data-ready={mapReady ? 'true' : 'false'}></div>
     {#if !store.ready && !store.error}<Loading />{/if}
     {#if store.ready && !store.poster}
-      <MapToolbar {basemapMissing} onOpenPalette={() => (store.paletteOpen = true)} />
+      <MapToolbar {basemapMissing} onOpenPalette={() => (store.paletteOpen = true)} onSurprise={surprise} />
     {/if}
     {#if store.terrain.on && !store.poster}
       <TerrainControls covered={terrainCovered} onPitch={(p) => ctl?.setPitch(p)} onNorth={() => ctl?.setBearing(0)} />
@@ -516,7 +567,7 @@
   {#if store.poster}
     <button class="poster-exit" onclick={() => (store.poster = false)}>{t('poster.exit')}</button>
   {/if}
-  {#if store.selection && !store.poster}
+  {#if store.selection && store.screen !== 'games' && !store.poster}
     <aside class="card" aria-label={t('card.label')} tabindex="0">
       <button class="icon-btn close" onclick={() => (store.selection = null)} aria-label={t('common.close')}><Icon name="close" /></button>
       {#key store.selection}
@@ -530,6 +581,7 @@
   {#if store.paletteOpen}
     <SearchPalette onPick={openFromPanel} onClose={() => (store.paletteOpen = false)} />
   {/if}
+  {#if store.sight}<SightView onFly={(p) => ctl?.flyTo(p.lon, p.lat, 8)} />{/if}
   {#if store.shortcutsOpen}<ShortcutsDialog />{/if}
   {#if store.ready && !store.settings.onboarded}
     <Onboarding />

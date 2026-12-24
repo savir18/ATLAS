@@ -11,10 +11,15 @@ os.makedirs(out, exist_ok=True)
 
 
 def get(url, raw=False):
-    for i in range(6):
+    for i in range(9):
         try:
             b = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
-            return b if raw else json.loads(b)
+            if raw:
+                return b
+            d = json.loads(b)
+            if "error" in d:  # a busy server answers "maxlag" with status 200
+                raise RuntimeError(str(d["error"])[:120])
+            return d
         except Exception as e:  # noqa: BLE001
             err = e
             time.sleep(4 * (i + 1))
@@ -45,6 +50,8 @@ def usable(p, bonus):
 
 
 names = [l.strip() for l in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "landmarks.txt"), encoding="utf-8") if l.strip()]
+if len(sys.argv) > 2:  # only these
+    names = [l.strip() for l in open(sys.argv[2], encoding="utf-8") if l.strip()]
 found = []
 for n, name in enumerate(names):
     d = api("en.wikipedia.org", action="query", titles=name, redirects=1, prop="coordinates|pageimages", piprop="name", colimit=1)
@@ -65,7 +72,7 @@ for n, name in enumerate(names):
             u = usable(p, 2.5)
             if u:
                 pool[u["file"]] = u
-    if len(pool) < 3:
+    if len(pool) < 6:
         r = api("commons.wikimedia.org", action="query", generator="search", gsrnamespace=6, gsrlimit=20, gsrsearch=f'"{short}" filew:>3839 filemime:jpeg', **IMG)
         for p in (r.get("query") or {}).get("pages") or []:
             u = usable(p, -p.get("index", 0) * 0.05)

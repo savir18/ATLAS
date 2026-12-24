@@ -3,6 +3,7 @@
   import { assetBase } from '../data/bridge';
   import { store } from '../data/store.svelte';
   import { t } from '../i18n';
+  import { photos, type GamePhoto } from '../data/gamesRepo';
   import ShortcutList from './ShortcutList.svelte';
   let attribution = $state('');
   onMount(async () => {
@@ -17,6 +18,8 @@
       attribution = '';
     }
   });
+  let credits = $state.raw<GamePhoto[]>([]);
+  void photos().then((p) => (credits = p));
   const meta = $derived(store.ref.meta);
 </script>
 
@@ -34,4 +37,15 @@
   </dl>
   <h2>{t('about.licenses')}</h2>
   <pre class="licenses">{attribution || t('about.noLicenses')}</pre>
+  {#if credits.length}
+    <h2>{t('about.photos')}</h2>
+    <p class="muted small">{t('about.photosHelp')}</p>
+    <ul class="credits" data-testid="photo-credits">
+      {#each credits as p (p.id)}<li><b>{p.name}</b><br />{p.author || t('games.unknownAuthor')} · {p.licence}<br /><span class="muted">{decodeURIComponent(p.page.replace('https://', ''))}</span></li>{/each}
+    </ul>
+  {/if}
 </div>
+
+<style>
+  .credits { list-style: none; padding: 0; margin: 0; font-size: 0.82rem; display: grid; gap: 10px; overflow-wrap: anywhere; }
+</style>

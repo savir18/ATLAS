@@ -214,6 +214,10 @@
     return () => window.removeEventListener('keydown', onKey, true);
   });
 
+  // Lets the end-to-end tests know the answer; there is no such object in the desktop app.
+  const hooks = (window as unknown as { __atlas?: Record<string, unknown> }).__atlas;
+  if (hooks) hooks.game = () => ({ round: $state.snapshot(round), map: gm?.raw() });
+
   // ---------- words ----------
   const unit = $derived(store.settings.units === 'imperial' ? ('mi' as const) : ('km' as const));
   const imperial = $derived(store.settings.units === 'imperial');

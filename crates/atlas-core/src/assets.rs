@@ -243,12 +243,14 @@ impl Assets {
                 },
                 None => Response::status(404),
             },
-            "glyphs" | "sprites" | "data" | "flags" | "licenses" => {
+            "glyphs" | "sprites" | "data" | "flags" | "licenses" | "photos" => {
                 let Some(p) = safe_join(&self.root.join(kind), rest) else { return Response::status(400) };
                 match std::fs::read(&p) {
                     Ok(b) => Response::ok(mime_for(&p), b),
                     // Missing glyph ranges are normal (unused scripts): answer empty.
                     Err(_) if kind == "glyphs" => Response::status(204),
+                    // A build without photos: the photo game stays hidden.
+                    Err(_) if kind == "photos" && rest == "photos.json" => Response::ok("application/json", b"[]".to_vec()),
                     Err(_) => Response::status(404),
                 }
             }

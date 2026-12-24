@@ -140,6 +140,10 @@ export class GameMap {
   home(still: boolean): void {
     this.map.easeTo({ ...this.o.view, duration: still ? 0 : 600 });
   }
+  /** For tests in the browser build. */
+  raw(): maplibregl.Map {
+    return this.map;
+  }
   resize(): void {
     this.map.resize();
   }

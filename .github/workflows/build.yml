@@ -266,8 +266,8 @@ jobs:
           mkdir -p out
           find target/release/bundle -type f \( -iname 'atlas*.exe' -o -iname 'atlas*.deb' -o -iname 'atlas*.AppImage' -o -iname 'atlas*.dmg' \) -exec cp {} out/ \;
           ls -la out
-          # Installed-size gate: no installer over 1.1 GB.
-          for f in out/*; do s=$(wc -c < "$f"); echo "$f $((s / 1000000)) MB"; if [ "$s" -gt 1100000000 ]; then echo "::error::$f is over budget"; exit 1; fi; done
+          # Installed-size gate: no installer over 1.3 GB.
+          for f in out/*; do s=$(wc -c < "$f"); echo "$f $((s / 1000000)) MB"; if [ "$s" -gt 1300000000 ]; then echo "::error::$f is over budget"; exit 1; fi; done
       - if: steps.gate.outputs.skip != 'true'
         name: Publish to the rolling pre-release
         shell: bash
@@ -332,8 +332,8 @@ jobs:
           mkdir -p out
           find target/release/bundle -type f \( -iname 'atlas*.exe' -o -iname 'atlas*.deb' -o -iname 'atlas*.AppImage' -o -iname 'atlas*.dmg' \) -exec cp {} out/ \;
           ls -la out
-          # Installed-size gate: no installer over 1.1 GB.
-          for f in out/*; do s=$(wc -c < "$f"); echo "$f $((s / 1000000)) MB"; if [ "$s" -gt 1100000000 ]; then echo "::error::$f is over budget"; exit 1; fi; done
+          # Installed-size gate: no installer over 1.3 GB.
+          for f in out/*; do s=$(wc -c < "$f"); echo "$f $((s / 1000000)) MB"; if [ "$s" -gt 1300000000 ]; then echo "::error::$f is over budget"; exit 1; fi; done
       - if: steps.gate.outputs.skip != 'true'
         name: Publish to the rolling pre-release
         shell: bash

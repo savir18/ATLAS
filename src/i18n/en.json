@@ -957,5 +957,7 @@
   "sight.prev": "Previous photo",
   "sight.next": "Next photo",
   "sight.source": "{licence}, Wikimedia Commons, resized",
-  "games.noMap": "The map could not start: this device has no graphics memory left for it. Close some other tabs or apps and try again."
+  "games.noMap": "The map could not start: this device has no graphics memory left for it. Close some other tabs or apps and try again.",
+  "about.photos": "Photo credits",
+  "about.photosHelp": "All photos come from Wikimedia Commons and were made smaller for Atlas. Photos under a CC BY-SA licence may be shared further under the same licence."
 }

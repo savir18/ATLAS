@@ -14,9 +14,13 @@ ap.add_argument("--maxzoom", type=int, default=6)
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 
-for d in ["data", "glyphs", "sprites", "flags", "licenses"]:
+for d in ["data", "glyphs", "sprites", "flags", "licenses", "photos"]:
     if os.path.isdir(os.path.join(a.assets, d)):
         shutil.copytree(os.path.join(a.assets, d), os.path.join(a.out, d), dirs_exist_ok=True)
+
+if not os.path.exists(os.path.join(a.out, "photos", "photos.json")):
+    os.makedirs(os.path.join(a.out, "photos"), exist_ok=True)
+    open(os.path.join(a.out, "photos", "photos.json"), "w").write("[]")
 
 archives = []
 for name, maxz in [("basemap", a.maxzoom), ("terrain", 5), ("districts", 7)]:

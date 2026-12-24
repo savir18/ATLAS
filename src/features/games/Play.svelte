@@ -363,6 +363,8 @@
   .corner .gmap { bottom: 46px; }
   .corner-bar { position: absolute; inset: auto 0 0 0; height: 46px; display: flex; gap: 6px; padding: 5px 6px; background: var(--panel); }
   .corner-bar button { justify-content: center; }
+  /* On a phone the question fills the top; there one zooms with two fingers. */
+  @container (max-width: 700px) { .gmap :global(.maplibregl-ctrl-group) { display: none; } }
   .grow { flex: 1; min-width: 0; }
   .ask, .result { position: absolute; z-index: 2; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
   .ask { top: 16px; left: 50%; transform: translateX(-50%); padding: 14px 22px; text-align: center; width: max-content; max-width: min(40rem, calc(100% - 32px)); }

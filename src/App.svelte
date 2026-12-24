@@ -147,6 +147,8 @@
         dem,
         textScale: store.screenScale,
         describe,
+        // On a phone an open card hides the lower part of the map.
+        hiddenBelow: () => (innerWidth < 700 && store.selection ? innerHeight * 0.5 : 0),
         transformRequest,
         districts: districtTiles,
         camera: store.settings.camera,
@@ -420,6 +422,12 @@
     }
   }
 
+  // On a phone the menu is a sideways-scrolling bar.
+  $effect(() => {
+    void store.screen;
+    void tick().then(() => document.querySelector('.rail-btn.active')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
+  });
+
   function select(sel: Selection): void {
     store.selection = sel;
   }
@@ -515,7 +523,7 @@
   <nav class="rail" aria-label={t('nav.label')}>
     <div class="brand" title="Atlas"><Icon name="pin" size={22} /></div>
     {#each screens as s}
-      <button class="rail-btn" class:active={store.screen === s.id} onclick={() => goTo(s.id)} aria-label={t(s.label)} title={t(s.label)} aria-current={store.screen === s.id ? 'page' : undefined}>
+      <button class="rail-btn" data-screen={s.id} class:active={store.screen === s.id} onclick={() => goTo(s.id)} aria-label={t(s.label)} title={t(s.label)} aria-current={store.screen === s.id ? 'page' : undefined}>
         <Icon name={s.icon} size={20} />
         <span class="cap">{t(s.label)}</span>
       </button>

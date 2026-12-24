@@ -323,7 +323,9 @@ await step('poster renders the world and one country, and saves as PNG and SVG',
 
 await step('replay video records and saves', async () => {
   const [d] = await Promise.all([page.waitForEvent('download', { timeout: 90000 }), page.getByTestId('record-video').click()]);
-  const size = readFileSync(await d.path()).length;
+  const file = await d.path();
+  const size = readFileSync(file).length;
+  if (process.env.KEEP_VIDEO) await d.saveAs(process.env.KEEP_VIDEO);
   if (size < 50_000) throw new Error(`video is only ${size} bytes`);
   await page.keyboard.press('Escape');
 });

@@ -950,7 +950,7 @@
   "games.clue.next": "Its neighbours include {list}.",
   "games.clue.capital": "Its capital is {name}.",
   "toolbar.surprise": "Take me somewhere",
-  "video.4k": "4K (3840 pixels wide)",
+  "video.4k": "Record in 4K",
   "sight.fly": "Show on the map",
   "sight.wish": "Add to wishlist",
   "sight.wished": "On your wishlist",
@@ -959,5 +959,7 @@
   "sight.source": "{licence}, Wikimedia Commons, resized",
   "games.noMap": "The map could not start: this device has no graphics memory left for it. Close some other tabs or apps and try again.",
   "about.photos": "Photo credits",
-  "about.photosHelp": "All photos come from Wikimedia Commons and were made smaller for Atlas. Photos under a CC BY-SA licence may be shared further under the same licence."
+  "about.photosHelp": "All photos come from Wikimedia Commons and were made smaller for Atlas. Photos under a CC BY-SA licence may be shared further under the same licence.",
+  "video.failed4k": "This computer could not record in 4K. Untick 4K and try again.",
+  "video.failed": "The video could not be recorded on this computer."
 }

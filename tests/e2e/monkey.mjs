@@ -22,7 +22,7 @@ await page.getByTestId('gpx-input').setInputFiles(fixture('kilimanjaro.gpx'));
 await page.getByTestId('trek-detail').waitFor();
 
 const TEXT = ['', '0', '-5', '1e9', '99999999999', 'Delhi', 'é🏔️', "'; DROP TABLE places;--", '<b>x</b>', 'दिल्ली', '2024', '2024-13', 'a'.repeat(300)];
-const KEYS = ['Escape', 'Enter', 'Tab', 'e', 's', 'c', 'h', 'g', 'p', '/', 'Control+k', 'Control+z', 'ArrowDown', 'ArrowUp', ' ', 'd', '?'];
+const KEYS = ['Escape', 'Enter', 'Tab', 'e', 's', 'c', 'h', 'g', 'p', 'r', '1', '2', '/', 'Control+k', 'Control+z', 'ArrowDown', 'ArrowUp', ' ', 'd', '?'];
 let done = 0;
 await step(`${N} random actions`, async () => {
   for (let i = 0; i < N; i++) {

@@ -65,7 +65,7 @@ export class GameMap {
       dragRotate: false, pitchWithRotate: false, maxPitch: 0,
     });
     this.map.touchZoomRotate.disableRotation();
-    this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-left');
+    this.map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     this.map.on('style.load', () => {
       this.ready = true;
       this.repaint();
@@ -135,7 +135,7 @@ export class GameMap {
     const lats = points.map((p) => p.lat);
     const box = this.map.getContainer().getBoundingClientRect();
     const pad = Math.min(box.width, box.height) * 0.2;
-    this.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: pad, maxZoom: 6, duration: still ? 0 : 900 });
+    this.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: { top: pad, left: pad, right: pad, bottom: Math.min(box.height * 0.45, pad + 90 * (this.o.textScale ?? 1)) }, maxZoom: 6, duration: still ? 0 : 900 });
   }
   home(still: boolean): void {
     this.map.easeTo({ ...this.o.view, duration: still ? 0 : 600 });

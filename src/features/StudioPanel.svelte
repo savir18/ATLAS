@@ -109,25 +109,32 @@
     const c = canvas();
     if (!c || !mime) return;
     onReplay();
-    // The map is drawn at 3840 pixels across while recording, whatever the screen has.
-    if (fourK) onSharpen(Math.max(devicePixelRatio, 3840 / c.clientWidth));
+    store.recording = true;
+    // Let the panels close and the camera settle on the world view first.
+    setTimeout(() => {
+      // As many pixels as a 4K film has, whatever the shape of the map; encoders refuse more.
+      if (fourK) onSharpen(Math.max(1, Math.min(4000 / Math.max(c.clientWidth, c.clientHeight), Math.sqrt((3840 * 2160) / (c.clientWidth * c.clientHeight)))));
+      setTimeout(() => capture(c), 1200);
+    }, 900);
+  }
+  function capture(c: HTMLCanvasElement): void {
     const chunks: Blob[] = [];
     const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: fourK ? 45_000_000 : 10_000_000 });
+    let trouble = false;
+    rec.onerror = () => (trouble = true);
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = async () => {
       store.recording = false;
       onSharpen(null);
-      const type = mime.split(';')[0];
-      const p = await saveBlob(`atlas-replay.${type.endsWith('mp4') ? 'mp4' : 'webm'}`, new Blob(chunks, { type }));
+      const type = mime!.split(';')[0];
+      const film = new Blob(chunks, { type });
+      if (trouble || film.size < 1000) return store.toast(t(fourK ? 'video.failed4k' : 'video.failed'), { kind: 'error' });
+      const p = await saveBlob(`atlas-replay.${type.endsWith('mp4') ? 'mp4' : 'webm'}`, film);
       if (p) store.toast(t('toast.exported', { p }));
     };
-    store.recording = true;
     store.stopRecording = () => rec.state !== 'inactive' && rec.stop();
-    // Let the camera settle on the world view first.
-    setTimeout(() => {
-      rec.start(1000);
-      store.replay.autoplay = true;
-    }, 1500);
+    rec.start(1000);
+    store.replay.autoplay = true;
   }
 </script>
 

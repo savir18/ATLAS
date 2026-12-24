@@ -40,6 +40,7 @@ export interface ControllerOptions {
   onMove: (camera: { center: [number, number]; zoom: number }) => void;
   onReady: () => void;
   textScale?: number;
+  hiddenBelow?: () => number;
   /** What to say about the country or region under the pointer. */
   describe?: (a: { iso2: string; region: string | null }) => { title: string; sub: string; flag: string | null } | null;
   onTrackHover?: (trekId: string | null, lngLat: { lat: number; lon: number } | null) => void;
@@ -490,7 +491,7 @@ export class MapController {
   }
 
   flyTo(lon: number, lat: number, zoom?: number): void {
-    this.map.flyTo({ center: [lon, lat], zoom: zoom ?? Math.max(this.map.getZoom(), 6), essential: true, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200 });
+    this.map.flyTo({ center: [lon, lat], zoom: zoom ?? Math.max(this.map.getZoom(), 6), offset: [0, -(this.opts.hiddenBelow?.() ?? 0) / 2], essential: true, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200 });
   }
 
   fitBounds(bbox: [number, number, number, number], maxZoom = 6): void {

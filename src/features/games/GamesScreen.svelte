@@ -105,7 +105,7 @@
 </section>
 
 <style>
-  .games { grid-column: 2 / -1; grid-row: 1; position: relative; z-index: 4; background: var(--bg); min-width: 0; min-height: 0; overflow: hidden; container: games / inline-size; }
+  .games { grid-column: 2 / 5; grid-row: 1; position: relative; z-index: 4; background: var(--bg); min-width: 0; min-height: 0; overflow: hidden; container: games / inline-size; }
   .scroll { height: 100%; overflow-y: auto; }
   .hero { position: relative; display: flex; align-items: flex-end; min-height: clamp(210px, 38vh, 620px); background: linear-gradient(120deg, #0e4c66, #1f7f7a 60%, #d9a441); color: #fff; }
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

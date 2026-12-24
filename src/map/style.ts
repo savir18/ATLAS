@@ -22,6 +22,15 @@ export interface StyleOptions {
   textScale?: number;
 }
 
+const SIZES = ['circle-radius', 'circle-stroke-width', 'line-width', 'text-halo-width'];
+/** Names, dots and lines at `k` times their size, for large text settings and very large screens. */
+export function enlarge(l: LayerSpecification, k: number): LayerSpecification {
+  if (k === 1) return l;
+  const paint = Object.fromEntries(Object.entries(l.paint ?? {}).map(([n, v]) => [n, SIZES.includes(n) ? scaleText(v, k) : v]));
+  const layout = l.type === 'symbol' ? { ...l.layout, 'text-size': scaleText(l.layout?.['text-size'] ?? 16, k) } : l.layout;
+  return { ...l, ...(l.paint ? { paint } : {}), ...(layout ? { layout } : {}) } as LayerSpecification;
+}
+
 /** The zoom at which the globe just fits a view of this size: its width is 512 * 2^zoom / (pi * cos(latitude)). */
 export function globeZoom(width: number, height: number, lat = 0): number {
   return Math.max(0.5, Math.log2((Math.min(width, height) * 0.84 * Math.PI * Math.cos((lat * Math.PI) / 180)) / 512));
@@ -310,6 +319,6 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     glyphs: `${base}/glyphs/{fontstack}/{range}.pbf`,
     sprite: o.basemap ? `${base}/sprites/${theme.flavor === 'dark' ? 'dark' : 'light'}` : undefined,
     sources,
-    layers: k === 1 ? layers : layers.map((l) => (l.type === 'symbol' ? { ...l, layout: { ...l.layout, 'text-size': scaleText(l.layout?.['text-size'] ?? 16, k) } } : l)),
+    layers: layers.map((l) => enlarge(l, k)),
   } as StyleSpecification;
 }

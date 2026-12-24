@@ -85,7 +85,7 @@
       if (!live) return;
       const wide = el.clientWidth > 1500 ? 0.8 : el.clientWidth < 500 ? -0.7 : 0;
       const v = VIEW[area];
-      const zoom = globe && area === 'world' ? globeZoom(el.clientWidth, el.clientHeight, v.center[1]) : v.zoom + wide;
+      const zoom = globe && area === 'world' ? globeZoom(el.clientWidth, el.clientHeight, v.center[1]) : area === 'world' ? Math.max(v.zoom + wide, Math.log2(el.clientWidth / 512)) : v.zoom + wide;
       made = new GameMap({
         container: el, textScale: store.screenScale, env, theme, globe, labels: game === 'photo', onPick,
         tiny: area === 'IN' ? [] : store.ref.countries.filter((c) => (c.un_member || c.un_observer) && (c.area_km2 ?? 0) < 6000 && c.lat != null && c.lon != null).map((c) => ({ fid: store.ref.countryFids.get(c.iso2)![0], iso2: c.iso2, lat: c.lat!, lon: c.lon! })),

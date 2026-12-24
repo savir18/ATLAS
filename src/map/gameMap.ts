@@ -4,7 +4,7 @@ import type { FeatureCollection } from 'geojson';
 import type { LayerSpecification } from 'maplibre-gl';
 import { arcGeometry } from '../core/geo/arc';
 import type { ThemeDef } from '../themes';
-import { buildStyle } from './style';
+import { buildStyle, enlarge } from './style';
 
 export type Mark = 'right' | 'wrong' | 'near' | 'missed';
 export interface Pick {
@@ -59,7 +59,8 @@ export class GameMap {
       { id: 'g-points', type: 'circle', source: 'g-points', paint: { 'circle-radius': 9, 'circle-color': ['get', 'color'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } },
       { id: 'g-names', type: 'symbol', source: 'g-points', filter: ['has', 'name'], layout: { 'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 15, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-allow-overlap': true, 'text-max-width': 12 }, paint: { 'text-color': o.theme.map.label, 'text-halo-color': o.theme.map.labelHalo, 'text-halo-width': 2 } },
     );
-    style.layers = layers;
+    // buildStyle has already enlarged its own layers.
+    style.layers = layers.map((l) => (l.id.startsWith('g-') ? enlarge(l, o.textScale ?? 1) : l));
     this.map = new maplibregl.Map({
       container: o.container, style, center: o.view.center, zoom: o.view.zoom, minZoom: 0.4, maxZoom: 12, attributionControl: { compact: true }, transformRequest: o.env.transformRequest,
       dragRotate: false, pitchWithRotate: false, maxPitch: 0,

@@ -146,8 +146,8 @@ form.inline { display: flex; gap: 6px; margin: 4px 0; }
 .tool-btn { padding: 8px 12px; border-radius: 10px; }
 .tool-btn.on { color: var(--accent); border-color: var(--accent); }
 .toolbar .seg { background: var(--panel); }
-.filters { position: absolute; top: 60px; z-index: 3; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; width: 260px; box-shadow: var(--shadow); }
-.legend { position: absolute; left: 12px; bottom: 34px; z-index: 2; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; display: flex; gap: 12px; font-size: 0.8rem; box-shadow: var(--shadow); flex-wrap: wrap; }
+.filters { position: absolute; top: calc(16px + 44px * max(1, var(--ui-scale))); z-index: 3; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; width: calc(260px * max(1, var(--ui-scale))); box-shadow: var(--shadow); }
+.legend { position: absolute; left: 12px; bottom: calc(34px * max(1, var(--ui-scale))); z-index: 2; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; display: flex; gap: 12px; font-size: 0.8rem; box-shadow: var(--shadow); flex-wrap: wrap; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; opacity: 0.6; }
 .legend.strong .sw { opacity: 1; }
@@ -315,7 +315,7 @@ label.button.primary { background: var(--accent); color: var(--accentText); bord
 [data-theme='vintage'] .map.globe, [data-theme='light'] .map.globe, [data-theme='minimal'] .map.globe { background: radial-gradient(circle at 50% 50%, #dbe8ef 0%, #b9cbd6 75%); }
 
 /* Terrain */
-.terrain-panel { position: absolute; right: 56px; bottom: 44px; z-index: 3; width: 240px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px; }
+.terrain-panel { position: absolute; right: calc(56px * max(1, var(--ui-scale))); bottom: calc(44px * max(1, var(--ui-scale))); z-index: 3; width: calc(240px * max(1, var(--ui-scale))); background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px; }
 .terrain-panel label { margin: 6px 0; }
 .terrain-panel input[type=range] { accent-color: var(--accent); }
 .terrain-head { display: flex; justify-content: space-between; align-items: center; }
@@ -477,6 +477,7 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
 .maplibregl-ctrl { zoom: var(--ui-scale, 1); }
 .atlas-tooltip.area .maplibregl-popup-content { line-height: 1.35; padding: 6px 11px 6px 7px; }
 
+.panel input, .card input { max-width: 100%; }
 /* Phones: the menu becomes a bar along the bottom, lists use the whole width, and a card rises over the lower part of the map. */
 @container app (max-width: 44rem) {
   .app.app, .app.app.has-panel, .app.app.has-card, .app.app.has-panel.has-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
@@ -496,5 +497,6 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
   .app > .card { align-self: end; max-height: 64%; border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.28); }
   .toasts { left: 12px; right: 12px; bottom: 84px; transform: none; }
   .replay-controls { flex-wrap: wrap; }
+  .terrain-panel { right: 56px; bottom: 62px; }
   .replay-controls input[type='range'] { flex: 1 1 100%; order: 9; }
 }

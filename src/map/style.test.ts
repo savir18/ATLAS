@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { globeZoom, scaleText } from './style';
+import { enlarge, globeZoom, scaleText } from './style';
 
 describe('scaleText', () => {
   it('scales plain sizes', () => expect(scaleText(12, 1.5)).toBe(18));
@@ -13,6 +13,16 @@ describe('scaleText', () => {
   });
   it('reaches nested values', () => {
     expect(scaleText(['interpolate', ['linear'], ['zoom'], 2, ['case', ['has', 'x'], 10, 6], 6, 14], 2)).toEqual(['interpolate', ['linear'], ['zoom'], 2, ['case', ['has', 'x'], 20, 12], 6, 28]);
+  });
+});
+
+describe('enlarge', () => {
+  it('scales names, dots and lines but nothing else', () => {
+    const c = enlarge({ id: 'a', type: 'circle', source: 's', paint: { 'circle-radius': 5, 'circle-opacity': 0.5 } }, 2);
+    expect(c.paint).toEqual({ 'circle-radius': 10, 'circle-opacity': 0.5 });
+    expect(enlarge({ id: 'b', type: 'symbol', source: 's', layout: { 'text-field': 'x' } }, 2).layout).toEqual({ 'text-field': 'x', 'text-size': 32 });
+    const f = { id: 'f', type: 'fill', source: 's' } as const;
+    expect(enlarge(f, 2)).toEqual(f);
   });
 });
 

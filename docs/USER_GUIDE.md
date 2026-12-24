@@ -212,4 +212,6 @@ that one browser and is not sent anywhere; clearing the site's data deletes it, 
 keep it. The export file opens in the desktop app. Contour lines, extra terrain packs and automatic backups need the
 desktop app.
 
+A link ending in `#games` (https://savir18.github.io/ATLAS/#games) opens the games straight away.
+
 Each build of `main` publishes the page again. `Atlas-web.zip` on the release is the same thing to run yourself.

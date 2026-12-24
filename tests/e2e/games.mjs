@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Plays every game: right and wrong answers, scores, the daily challenge, saved results, and the livelier map.
-import { SHOTS, start } from './harness.mjs';
+import { BASE, SHOTS, start } from './harness.mjs';
 
 const { page, step, shot, ready, axe, finish } = await start();
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: got ${JSON.stringify(a)}, wanted ${JSON.stringify(b)}`); };
@@ -233,6 +233,12 @@ await step('results survive a restart', async () => {
   await page.reload();
   await ready();
   eq(await page.evaluate(() => window.__atlas.store.gameResults.length), n, 'results after a reload');
+});
+
+await step('a link ending in #games opens the games', async () => {
+  await page.goto('about:blank');
+  await page.goto(`${BASE}/#games`);
+  await page.getByTestId('play-daily').waitFor({ timeout: 60000 });
 });
 
 console.log(`screenshots in ${SHOTS}`);

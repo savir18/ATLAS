@@ -87,6 +87,9 @@
     const mq = matchMedia('(prefers-color-scheme: dark)');
     const onMq = () => (systemDark = mq.matches);
     mq.addEventListener('change', onMq);
+    // A shared link can open a screen: …/ATLAS/#games
+    const wanted = screens.find((s) => s.id === location.hash.slice(1));
+    if (wanted) store.screen = wanted.id;
     void store.init();
     const onSaveFailed = () => store.toast(t('web.saveFailed'), { kind: 'error' });
     window.addEventListener('atlas-save-failed', onSaveFailed);
@@ -591,7 +594,7 @@
   {/if}
   {#if store.sight}<SightView onFly={(p) => ctl?.flyTo(p.lon, p.lat, 8)} />{/if}
   {#if store.shortcutsOpen}<ShortcutsDialog />{/if}
-  {#if store.ready && !store.settings.onboarded}
+  {#if store.ready && !store.settings.onboarded && store.screen !== 'games'}
     <Onboarding />
   {/if}
   <Toasts onUndo={doUndo} />

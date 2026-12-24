@@ -100,6 +100,12 @@ jobs:
           ATLAS_DATA_DIR=$RUNNER_TEMP/features PORT=8788 ./target/debug/atlas-devserver &
           sleep 2
           BASE=http://127.0.0.1:8788 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/features.mjs
+      - name: Play every game
+        if: ${{ !cancelled() }}
+        run: |
+          ATLAS_DATA_DIR=$RUNNER_TEMP/games PORT=8792 ./target/debug/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8792 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/games.mjs
       - name: Random-action test
         if: ${{ !cancelled() }}
         run: |
@@ -118,7 +124,7 @@ jobs:
         run: |
           ATLAS_DATA_DIR=$RUNNER_TEMP/visual PORT=8791 ./target/release/atlas-devserver &
           sleep 2
-          BASE=http://127.0.0.1:8791 SHOTS=test-results SIZES=1400x880,900x620 CHROME_PATH=$(which google-chrome) node tests/e2e/visual.mjs
+          BASE=http://127.0.0.1:8791 SHOTS=test-results SIZES=1400x880,900x620,390x780 CHROME_PATH=$(which google-chrome) node tests/e2e/visual.mjs
       - name: Publish screenshots to the ci-artifacts branch
         if: always() && github.event_name == 'push'
         run: |

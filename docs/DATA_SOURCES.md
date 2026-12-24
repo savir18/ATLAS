@@ -29,6 +29,16 @@ sources. `data-build/manifest.json` records sizes and hashes after each build;
 To refresh them, push to the `data-job` branch (`.github/workflows/snapshot.yml`), review the result on
 `data-snapshots`, then update `data-build/snapshots/PIN`.
 
+## Added in 1.3
+
+| Data | Source | Licence |
+| --- | --- | --- |
+| Photos of sights | Wikimedia Commons, one author per photo | CC0, public domain, CC BY or CC BY-SA; each photo's author and licence is in `assets/photos/photos.json` and listed in the app under About |
+
+`data-build/photos/`: `landmarks.txt` is the wish list, `find_candidates.py` makes contact sheets (push to the
+`photo-find` branch), `picks.json` is what was chosen by eye, `get_photos.py` downloads and resizes it (push to
+`photo-get`, result on the `photos-v1` release). Then put the zip's SHA-256 into `data-build/photos/PIN`.
+
 ## Worldview
 
 Borders follow Natural Earth's default (de facto) worldview. A boundary shown

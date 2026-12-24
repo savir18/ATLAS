@@ -10,7 +10,7 @@ from pmtiles_read import Reader, id_to_zxy  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument("--assets", required=True)
 ap.add_argument("--out", required=True)
-ap.add_argument("--maxzoom", type=int, default=6)
+ap.add_argument("--maxzoom", type=int, default=7)
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 

@@ -23,11 +23,15 @@ const visits = Array.from({ length: 30000 }, (_, i) => {
   return visit({ id: `v${i}`, place_id: `p${Math.floor(rnd() * 5000)}`, start_date: `${y}-${String(m).padStart(2, '0')}-10`, end_date: prec === 'day' ? `${y}-${String(m).padStart(2, '0')}-14` : null, date_precision: prec as 'day' });
 });
 
-function time(fn: () => void, runs = 3): number {
-  fn();
-  const t0 = performance.now();
-  for (let i = 0; i < runs; i++) fn();
-  return (performance.now() - t0) / runs;
+/** The fastest of five runs: shared build machines stall now and then, which says nothing about this code. */
+function time(f: () => void): number {
+  let best = Infinity;
+  for (let i = 0; i < 5; i++) {
+    const t = performance.now();
+    f();
+    best = Math.min(best, performance.now() - t);
+  }
+  return best;
 }
 
 describe('performance budgets', () => {

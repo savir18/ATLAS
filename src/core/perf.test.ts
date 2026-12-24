@@ -14,7 +14,7 @@ let seed = 42;
 const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 const places = Array.from({ length: 5000 }, (_, i) => {
   const c = countries[Math.floor(rnd() * 240)];
-  return place({ id: `p${i}`, lat: rnd() * 140 - 70, lon: rnd() * 360 - 180, country_iso2: c.iso2, admin1_code: `${c.iso2}-${Math.floor(rnd() * 15)}`, wishlist: rnd() < 0.2 ? 1 : 0 });
+  return place({ id: `p${i}`, lat: rnd() * 140 - 70, lon: rnd() * 360 - 180, country_iso2: c.iso2, admin1_code: `${c.iso2}-${Math.floor(rnd() * 15)}`, wishlist: rnd() < 0.2 ? 1 : 0, wishlist_added_at: i % 3 ? null : '2015-06-01T00:00:00Z' });
 });
 const visits = Array.from({ length: 30000 }, (_, i) => {
   const y = 1990 + Math.floor(rnd() * 36);
@@ -47,7 +47,8 @@ describe('performance budgets', () => {
     const status = computeStatus({ places, visits, overrides: [], admin1, countries });
     const snap = { places, visits, status, countries: new Map(countries.map((c) => [c.iso2, c])), trips: [], treks: [], ascents: [], peakElevation: new Map(), lists: new Map(), distanceKm: 1e6, today: '2026-12-22' };
     const ms = time(() => {
-      for (const d of DEFINITIONS) evaluate(d, snap);
+      const fresh = { ...snap }; // the app makes a new snapshot for every change
+      for (const d of DEFINITIONS) evaluate(d, fresh);
     });
     console.log(`achievements: ${ms.toFixed(1)} ms`);
     expect(ms).toBeLessThan(300);

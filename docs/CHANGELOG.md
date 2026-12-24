@@ -22,6 +22,7 @@
 **Fixed**
 - The map comes back by itself after the graphics driver drops it (sleep, driver update)
 - Outdated capitals in the source data (Astana, Gitega, Dodoma and others)
+- Badges are worked out up to 30 times faster, which people with long histories and wishlists notice on every edit
 
 ## 1.2.0
 

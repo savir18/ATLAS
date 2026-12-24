@@ -1,4 +1,5 @@
 /** Rules of the map games: seeded choices, scoring, clues, shapes. Pure, no I/O. */
+import { haversineKm } from './geo/distance';
 import { normalize } from './search/normalize';
 
 export type GameId = 'photo' | 'pin' | 'find' | 'mystery' | 'flags' | 'capitals' | 'shapes' | 'nameall';
@@ -238,3 +239,17 @@ export function outline(polygons: Ring[][], size: number): string {
     }
   return d;
 }
+
+/** Cities fair to ask for: no boroughs or suburbs of a bigger one, and only the `per` largest of each country. */
+export function askable<C extends { name: string; lat: number; lon: number; population: number; country_iso2: string }>(cities: C[], per: number, apartKm = 35): C[] {
+  const kept = new Map<string, C[]>();
+  for (const c of [...cities].sort((a, b) => b.population - a.population || a.name.localeCompare(b.name))) {
+    if (NOT_A_CITY.has(c.name)) continue;
+    const mine = kept.get(c.country_iso2) ?? [];
+    if (mine.length >= per || mine.some((k) => haversineKm(k.lat, k.lon, c.lat, c.lon) < apartKm)) continue;
+    kept.set(c.country_iso2, [...mine, c]);
+  }
+  return [...kept.values()].flat();
+}
+/** Parts of cities that the source counts as larger than the city itself. */
+const NOT_A_CITY = new Set(['Al Mawşil al Jadīdah', 'New Territories', 'Puxi', "Bao'an", 'Rasapūdipalem', 'Nowrangapur', 'Aihara', 'Honchō', 'Budta', 'Malingao', 'Wuzhong', 'Nanhai']);

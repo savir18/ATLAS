@@ -497,6 +497,9 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
   .app > .card { align-self: end; max-height: 64%; border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.28); }
   .toasts { left: 12px; right: 12px; bottom: 84px; transform: none; }
   .replay-controls { flex-wrap: wrap; }
-  .terrain-panel { right: 56px; bottom: 62px; }
+  .terrain-panel { right: 12px; bottom: 62px; }
+  .map-wrap:has(.terrain-panel) .legend { display: none; }
+  /* Two fingers do this on a phone. */
+  .map-wrap .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
   .replay-controls input[type='range'] { flex: 1 1 100%; order: 9; }
 }

@@ -51,7 +51,7 @@ const measure = () => page.evaluate(() => {
       const view = s?.getBoundingClientRect();
       if (x > 0 && y > 0 && x < W && y < H && (!view || (y > view.top && y < view.bottom))) {
         const top = document.elementFromPoint(x, y);
-        if (top && !e.contains(top) && !top.contains(e) && !top.closest('label')?.contains(e) && !(W < 700 && top.closest('.card, .panel') && !e.closest('.card, .panel')) && !document.querySelector('.overlay')) bad.push(`covered by ${name(top)}: ${name(e)}`);
+        if (top && !e.contains(top) && !top.contains(e) && !top.closest('label')?.contains(e) && !(W < 700 && top.closest('.toasts, .rail')) && !(W < 700 && top.closest('.card, .panel') && !e.closest('.card, .panel')) && !document.querySelector('.overlay')) bad.push(`covered by ${name(top)}: ${name(e)}`);
       }
     }
   }

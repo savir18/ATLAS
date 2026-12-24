@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { AREAS, areasFor, capitalOf, choices, clues, distanceScore, findScore, GAMES, grade, matchName, mysteryScore, nameIndex, outline, seeded, shareText, shuffle, spread, streak, tellsItself, type ClueSource } from './games';
+import { askable, AREAS, areasFor, capitalOf, choices, clues, distanceScore, findScore, GAMES, grade, matchName, mysteryScore, nameIndex, outline, seeded, shareText, shuffle, spread, streak, tellsItself, type ClueSource } from './games';
 
 const c = (iso2: string, name: string, continent = 'Asia', subregion = 'Southern Asia') => ({ iso2, name, continent, subregion });
+describe('askable', () => {
+  const c = (name: string, lat: number, lon: number, population: number, country_iso2 = 'US') => ({ name, lat, lon, population, country_iso2 });
+  const list = [c('Brooklyn', 40.65, -73.95, 2.7e6), c('New York City', 40.71, -74.01, 8.8e6), c('Los Angeles', 34.05, -118.24, 3.9e6), c('Chicago', 41.85, -87.65, 2.7e6), c('Paris', 48.85, 2.35, 2.1e6, 'FR'), c('New Territories', 22.4, 114.1, 3.9e6, 'HK')];
+  it('leaves out boroughs and areas that are no city', () => expect(askable(list, 9).map((x) => x.name)).toEqual(['New York City', 'Los Angeles', 'Chicago', 'Paris']));
+  it('keeps the largest few of each country', () => expect(askable(list, 1).map((x) => x.name)).toEqual(['New York City', 'Paris']));
+});
+
 describe('chance', () => {
   it('repeats for the same seed and differs for another', () => {
     const run = (s: string) => shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], seeded(s)).join('');

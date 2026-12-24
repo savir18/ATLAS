@@ -3,7 +3,7 @@ import type { Position } from 'geojson';
 import { climateAt } from '../core/climate';
 import { parseFactsRow } from '../core/facts';
 import {
-  capitalOf, choices, clues, outline, seeded, shuffle, spread, tellsItself, ROUNDS,
+  askable, capitalOf, choices, clues, outline, seeded, shuffle, spread, tellsItself, ROUNDS,
   type Area, type Clue, type ClueSource, type GameId, type Level, type Rng,
 } from '../core/games';
 import { nowIso, uuidv7 } from '../core/ids';
@@ -157,11 +157,11 @@ export async function buildRounds(game: GameId, area: Area, level: Level, seed: 
   }
   if (game === 'pin') {
     const least = area === 'IN' ? { easy: 1.2e6, medium: 4e5, hard: 1e5 }[level] : { easy: 2e6, medium: 6e5, hard: 1.5e5 }[level];
-    const rows = await bridge.select<{ name: string; lat: number; lon: number; country_iso2: string; admin1_code: string | null }>(
-      `SELECT name, lat, lon, country_iso2, admin1_code FROM ref.cities WHERE population >= ?1 ${area === 'IN' ? "AND country_iso2 = 'IN'" : ''} ORDER BY geonameid`,
+    const rows = await bridge.select<{ name: string; lat: number; lon: number; population: number; country_iso2: string; admin1_code: string | null }>(
+      `SELECT name, lat, lon, population, country_iso2, admin1_code FROM ref.cities WHERE population >= ?1 ${area === 'IN' ? "AND country_iso2 = 'IN'" : ''} ORDER BY geonameid`,
       [area === 'Oceania' ? least / 20 : least],
     );
-    const pool = rows.filter((r) => area === 'IN' || inArea(area)({ continent: continentOf.get(r.country_iso2) ?? null }));
+    const pool = askable(rows, area === 'IN' ? 60 : { easy: 4, medium: 12, hard: 60 }[level]).filter((r) => area === 'IN' || inArea(area)({ continent: continentOf.get(r.country_iso2) ?? null }));
     const region = new Map(states.map((r) => [r.code, r.name]));
     return spread(pool, n, (r) => (area === 'IN' ? (r.admin1_code ?? '') : r.country_iso2), rng).map((r) => ({
       kind: 'point', name: r.name, detail: area === 'IN' ? (region.get(r.admin1_code ?? '') ?? '') : (nameOf.get(r.country_iso2) ?? ''), lat: r.lat, lon: r.lon,

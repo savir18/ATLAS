@@ -10,7 +10,7 @@
   import { t } from '../i18n';
   import Icon from '../ui/Icon.svelte';
 
-  let { canvas, onReplay }: { canvas: () => HTMLCanvasElement | null; onReplay: () => void } = $props();
+  let { canvas, onReplay, onSharpen }: { canvas: () => HTMLCanvasElement | null; onReplay: () => void; onSharpen: (pixelRatio: number | null) => void } = $props();
 
   let title = $state(t('poster.defaultTitle'));
   let subtitle = $state('');
@@ -99,7 +99,9 @@
   }
 
   // ---------- replay video ----------
-  const MIMES = ['video/mp4;codecs=avc1.42E01E', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  let fourK = $state(true);
+  // The first can hold 4K; the second only small pictures.
+  const MIMES = ['video/mp4;codecs=avc1.640033', 'video/mp4;codecs=avc1.42E01E', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
   const mime = typeof MediaRecorder === 'undefined' ? undefined : MIMES.find((m) => MediaRecorder.isTypeSupported(m));
   const hasDated = $derived(store.visits.some((v) => !v.deleted_at && v.start_date));
 
@@ -107,11 +109,14 @@
     const c = canvas();
     if (!c || !mime) return;
     onReplay();
+    // The map is drawn at 3840 pixels across while recording, whatever the screen has.
+    if (fourK) onSharpen(Math.max(devicePixelRatio, 3840 / c.clientWidth));
     const chunks: Blob[] = [];
-    const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8_000_000 });
+    const rec = new MediaRecorder(c.captureStream(30), { mimeType: mime, videoBitsPerSecond: fourK ? 45_000_000 : 10_000_000 });
     rec.ondataavailable = (e) => e.data.size && chunks.push(e.data);
     rec.onstop = async () => {
       store.recording = false;
+      onSharpen(null);
       const type = mime.split(';')[0];
       const p = await saveBlob(`atlas-replay.${type.endsWith('mp4') ? 'mp4' : 'webm'}`, new Blob(chunks, { type }));
       if (p) store.toast(t('toast.exported', { p }));
@@ -151,6 +156,7 @@
   <section>
     <h2>{t('video.title')}</h2>
     <p class="muted small">{mime ? t('video.help') : t('video.unsupported')}</p>
-    {#if mime}<button onclick={record} disabled={!hasDated || store.recording} data-testid="record-video"><Icon name="play" size={15} /> {t('video.record')}</button>{/if}
+    {#if mime}<label class="check"><input type="checkbox" bind:checked={fourK} data-testid="video-4k" /> {t('video.4k')}</label>
+    <button onclick={record} disabled={!hasDated || store.recording} data-testid="record-video"><Icon name="play" size={15} /> {t('video.record')}</button>{/if}
   </section>
 </div>

@@ -22,6 +22,7 @@ SmartScreen shows "Windows protected your PC" the first time: choose
 - Stats against 193/195/all countries; 39 badges
 - Packing lists, budgets, time zones, printable itineraries and calendar files
 - Insights: on this day, year in review, goals, closest countries to complete
+- A 3D hologram of the world with real mountains, your travels as beams and arcs, and where to go in each month
 - Eight geography games with a daily challenge: guess the place from a 4K photo, pin cities, flags, capitals and more
 - Posters, 4K replay video, photos, Google location history import
 - CSV/JSON import, JSON/GeoJSON/CSV/GPX export, automatic and encrypted backups
@@ -39,6 +40,7 @@ npm run dev:web                    # browser build on http://127.0.0.1:8787
 npm run e2e                        # smoke flow + offline guard (needs dev:web running)
 npm run e2e:features               # planning, insights, photos, posters (empty database)
 npm run e2e:games                  # plays every game (empty database)
+npm run e2e:holo                   # the hologram (empty database)
 npm run e2e:scale                  # 5,000 places and 30,000 visits (empty database)
 npm run tauri dev                  # the real desktop app
 ```

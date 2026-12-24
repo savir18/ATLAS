@@ -141,6 +141,18 @@ Places you were on this day in earlier years, a review of any year, goals for th
 with your pace, the countries closest to complete, and the people you travel with.
 Click a companion to see only the visits you shared on the map.
 
+## Hologram and when to go
+
+Open **Hologram** in the menu. Drag to turn the globe, scroll or pinch to come closer, click a country to raise it. With the keyboard: arrows turn, + and - zoom, Esc lets go of a country.
+
+- **When to go** colours the world for a month: bright green is usually mild and dry. The list shows good places for that month, your wishlist first. Click one to fly there. The play button runs through the year.
+- **My travels** shows your places as beams (taller for more visits, orange for wishes) and your trips as arcs.
+- **Temperature**, **Rain and snow**, and **Day and night now** colour the globe accordingly.
+
+The weather is an average of 1981-2010. Check safety, festivals and opening times yourself.
+
+The camera button saves the view as a 4K picture. The pyramid button makes a real floating picture: lay a phone or tablet flat, stand a small clear plastic pyramid (sold as "hologram pyramid", or cut from a CD case) on its tip in the middle of the screen, and look at it from the side in a dark room.
+
 ## Games
 
 Open **Games** in the menu. Choose where (the world, a continent or India), how hard, a time limit if you like, and a flat map or the globe.
@@ -212,6 +224,6 @@ that one browser and is not sent anywhere; clearing the site's data deletes it, 
 keep it. The export file opens in the desktop app. Contour lines, extra terrain packs and automatic backups need the
 desktop app.
 
-A link ending in `#games` (https://savir18.github.io/ATLAS/#games) opens the games straight away.
+A link ending in `#games` (https://savir18.github.io/ATLAS/#games) opens the games straight away; `#hologram` opens the hologram.
 
 Each build of `main` publishes the page again. `Atlas-web.zip` on the release is the same thing to run yourself.

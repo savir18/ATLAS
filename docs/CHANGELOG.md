@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.4.0
+
+**Hologram.** A new section: the world as a 3D hologram above a projector, with real mountain heights
+- My travels: places you have been to are beams of light, trips are glowing arcs, countries and states shine in their status colour
+- Click a country and it rises out of the globe, with its weather through the year and photos of its sights
+- Day and night now, with city lights where it is dark
+- Drawn at up to 4K, with a button that saves the view as a 3840 x 2160 picture
+- Four mirrored views for a clear plastic pyramid: laid flat, the screen shows a globe that floats in the air
+
+**When to go.** Pick a month and see where the weather is usually mild and dry
+- The globe is coloured for the month; Play runs through the year. Temperature and rain can be shown too
+- A list of good places for that month, with your wishlist first
+
+**Also**
+- Computers without a graphics chip get a lighter hologram, so that the buttons still answer at once
+- A link that ends in `#hologram` opens it straight away
+
 ## 1.3.0
 
 **Games.** A new section with eight of them, on a flat map or a globe, for the whole world, one continent or India:

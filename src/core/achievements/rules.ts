@@ -47,8 +47,8 @@ interface Event {
 
 /** The date of the k-th event (1-based) in time order; undated events sort last. */
 function nth(events: Event[], k: number): { date: string | null; approximate: boolean } {
-  const sorted = [...events].sort((a, b) => sortKey({ iso: a.date, precision: a.precision as 'day' }).localeCompare(sortKey({ iso: b.date, precision: b.precision as 'day' })));
-  const e = sorted[k - 1];
+  const keyed = events.map((e) => ({ e, key: sortKey({ iso: e.date, precision: e.precision as 'day' }) }));
+  const e = keyed.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))[k - 1]?.e;
   if (!e || !e.date) return { date: null, approximate: true };
   return { date: e.date, approximate: e.precision !== 'day' && e.precision !== 'month' };
 }
@@ -58,20 +58,32 @@ function result(progress: number, target: number, ev?: { date: string | null; ap
   return { met, progress: Math.min(progress, target), target, date: met ? (ev?.date ?? null) : null, approximate: met ? (ev ? ev.approximate || !ev.date : true) : false };
 }
 
-function liveVisits(s: Snapshot) {
-  const placeOk = new Map(s.places.filter((p) => !p.deleted_at).map((p) => [p.id, p]));
-  return s.visits.filter((v) => !v.deleted_at && placeOk.has(v.place_id)).map((v) => ({ v, p: placeOk.get(v.place_id)! }));
+interface LiveVisit { v: VisitRow; p: PlaceRow; iso: string | null }
+const prepared = new WeakMap<Snapshot, LiveVisit[]>();
+/** Visits that count, with their place and normalised date. All badges share one list per snapshot. */
+function liveVisits(s: Snapshot): LiveVisit[] {
+  let list = prepared.get(s);
+  if (!list) {
+    const placeOk = new Map(s.places.filter((p) => !p.deleted_at).map((p) => [p.id, p]));
+    list = [];
+    for (const v of s.visits) {
+      const p = v.deleted_at ? undefined : placeOk.get(v.place_id);
+      if (p) list.push({ v, p, iso: fuzzy(v.start_date, v.date_precision).iso });
+    }
+    prepared.set(s, list);
+  }
+  return list;
 }
 
 /** First visit per key (country, continent...) in time order. */
 function firsts(s: Snapshot, key: (p: PlaceRow) => string | null): Event[] {
   const best = new Map<string, Event>();
-  for (const { v, p } of liveVisits(s)) {
+  for (const { v, p, iso } of liveVisits(s)) {
     const k = key(p);
     if (!k) continue;
-    const e = { date: fuzzy(v.start_date, v.date_precision).iso, precision: v.date_precision };
     const cur = best.get(k);
-    if (!cur || sortKey({ iso: e.date, precision: 'day' }) < sortKey({ iso: cur.date, precision: 'day' })) best.set(k, e);
+    // Undated visits come last.
+    if (!cur || (iso !== null && (cur.date === null || iso < cur.date))) best.set(k, { date: iso, precision: v.date_precision });
   }
   return [...best.values()];
 }
@@ -83,7 +95,7 @@ const RULES: Record<string, (s: Snapshot, p: Record<string, number | string>) =>
   },
   visits_count: (s, p) => {
     const vs = liveVisits(s);
-    return result(vs.length, +p.n, nth(vs.map(({ v }) => ({ date: fuzzy(v.start_date, v.date_precision).iso, precision: v.date_precision })), +p.n));
+    return result(vs.length, +p.n, nth(vs.map(({ v, iso }) => ({ date: iso, precision: v.date_precision })), +p.n));
   },
   wishlist_count: (s, p) => {
     const w = s.places.filter((x) => !x.deleted_at && x.wishlist_added_at);
@@ -170,9 +182,9 @@ const RULES: Record<string, (s: Snapshot, p: Record<string, number | string>) =>
     const deg = +p.deg;
     let north: string | null = null;
     let south: string | null = null;
-    for (const { v, p: pl } of liveVisits(s)) {
+    for (const { p: pl, iso } of liveVisits(s)) {
       if (pl.lat === null) continue;
-      const d = fuzzy(v.start_date, v.date_precision).iso ?? '9999';
+      const d = iso ?? '9999';
       if (pl.lat > deg && (north === null || d < north)) north = d;
       if (pl.lat < deg && (south === null || d < south)) south = d;
     }
@@ -189,9 +201,9 @@ const RULES: Record<string, (s: Snapshot, p: Record<string, number | string>) =>
   },
   same_place: (s, p) => {
     const count = new Map<string, Event[]>();
-    for (const { v } of liveVisits(s)) {
+    for (const { v, iso } of liveVisits(s)) {
       if (!count.has(v.place_id)) count.set(v.place_id, []);
-      count.get(v.place_id)!.push({ date: fuzzy(v.start_date, v.date_precision).iso, precision: v.date_precision });
+      count.get(v.place_id)!.push({ date: iso, precision: v.date_precision });
     }
     let best: Event[] = [];
     for (const evs of count.values()) if (evs.length > best.length) best = evs;
@@ -200,11 +212,10 @@ const RULES: Record<string, (s: Snapshot, p: Record<string, number | string>) =>
   distance_km: (s, p) => result(Math.round(s.distanceKm ?? 0), +p.km, { date: s.today, approximate: true }),
   continents_in_year: (s, p) => {
     const byYear = new Map<number, Set<string>>();
-    for (const { v, p: pl } of liveVisits(s)) {
-      const d = fuzzy(v.start_date, v.date_precision);
+    for (const { p: pl, iso } of liveVisits(s)) {
       const c = s.countries.get(pl.country_iso2 ?? '')?.continent;
-      if (!d.iso || !c || !INHABITED_CONTINENTS.includes(c)) continue;
-      const y = Number(d.iso.slice(0, 4));
+      if (!iso || !c || !INHABITED_CONTINENTS.includes(c)) continue;
+      const y = Number(iso.slice(0, 4));
       if (!byYear.has(y)) byYear.set(y, new Set());
       byYear.get(y)!.add(c);
     }
@@ -236,13 +247,18 @@ const RULES: Record<string, (s: Snapshot, p: Record<string, number | string>) =>
     return result(ok.length ? 1 : 0, 1, { date: ok[0]?.d ?? null, approximate: false });
   },
   wishlist_converted: (s, p) => {
+    const byPlace = new Map<string, string[]>();
+    for (const { v, iso } of liveVisits(s)) {
+      if (!iso) continue;
+      const l = byPlace.get(v.place_id);
+      if (l) l.push(iso);
+      else byPlace.set(v.place_id, [iso]);
+    }
     const evs: Event[] = [];
     for (const pl of s.places) {
       if (pl.deleted_at || !pl.wishlist_added_at || s.status.places.get(pl.id) !== 'visited') continue;
-      const after = liveVisits(s)
-        .filter(({ v }) => v.place_id === pl.id && (fuzzy(v.start_date, v.date_precision).iso ?? '9') >= pl.wishlist_added_at!.slice(0, 10))
-        .map(({ v }) => fuzzy(v.start_date, v.date_precision).iso!)
-        .sort();
+      const added = pl.wishlist_added_at.slice(0, 10);
+      const after = (byPlace.get(pl.id) ?? []).filter((d) => d >= added).sort();
       evs.push({ date: after[0] ?? pl.updated_at.slice(0, 10), precision: 'day' });
     }
     return result(evs.length, +p.n, nth(evs, +p.n));

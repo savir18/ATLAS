@@ -4,7 +4,7 @@ import type { PlaceRow } from '../core/types';
 import { assetBase, bridge } from './bridge';
 
 let grid: Promise<ClimateGrid | null> | null = null;
-function load(): Promise<ClimateGrid | null> {
+export function climateGrid(): Promise<ClimateGrid | null> {
   grid ??= fetch(`${assetBase()}/data/climate.bin`)
     .then(async (r) => (r.ok ? parseClimate(await r.arrayBuffer()) : null))
     .catch(() => null);
@@ -24,6 +24,6 @@ async function elevationOf(p: PlaceRow): Promise<number | null> {
 
 export async function climateOf(p: PlaceRow): Promise<MonthlyClimate | null> {
   if (p.lat === null || p.lon === null) return null;
-  const [g, e] = await Promise.all([load(), elevationOf(p)]);
+  const [g, e] = await Promise.all([climateGrid(), elevationOf(p)]);
   return g ? climateAt(g, p.lat, p.lon, e) : null;
 }

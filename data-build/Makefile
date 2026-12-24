@@ -17,9 +17,18 @@ MAPSHAPER ?= npx --no-install mapshaper
 
 NE_FILES := ne_10m_admin_0_countries ne_10m_admin_0_countries_ind ne_10m_admin_1_states_provinces ne_10m_populated_places_simple ne_10m_geography_regions_elevation_points
 
-.PHONY: climate districts all reference peaks facts borders glyphs basemap terrain packs licenses size-report clean dev
 
-all: reference peaks facts borders climate districts glyphs licenses basemap terrain size-report
+# Photos for the photo game: chosen by hand (photos/picks.json), resized by photos.yml, kept as a release file.
+PHOTOS_SHA := $(shell cat photos/PIN 2>/dev/null)
+photos:
+	@mkdir -p $(CACHE) $(ASSETS)/photos
+	curl -sfL --retry 3 -o $(CACHE)/photos.zip https://github.com/savir18/ATLAS/releases/download/photos-v1/photos.zip
+	echo "$(PHOTOS_SHA)  $(CACHE)/photos.zip" | sha256sum -c -
+	unzip -q -o $(CACHE)/photos.zip -d $(ASSETS)/photos
+
+.PHONY: photos climate districts all reference peaks facts borders glyphs basemap terrain packs licenses size-report clean dev
+
+all: reference peaks facts borders climate districts glyphs licenses photos basemap terrain size-report
 
 # Everything except the large basemap download: enough to run the app.
 dev: reference peaks facts borders climate glyphs licenses size-report

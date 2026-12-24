@@ -36,6 +36,10 @@ kbd { font-family: inherit; font-size: 0.8rem; border: 1px solid var(--border); 
 .app.has-panel { grid-template-columns: var(--rail-w) var(--panel-w) 1fr 0; }
 .app.has-card { grid-template-columns: var(--rail-w) 0 1fr var(--card-w); }
 .app.has-panel.has-card { grid-template-columns: var(--rail-w) var(--panel-w) 1fr var(--card-w); }
+/* Games cover the map, which keeps its place and size underneath. */
+.app { grid-template-rows: 100%; }
+.app > .map-wrap { grid-row: 1; }
+.app.in-games > .map-wrap { visibility: hidden; }
 .rail { grid-column: 1; display: flex; flex-direction: column; align-items: stretch; gap: 2px; padding: 10px 6px; background: var(--panelAlt); border-right: 1px solid var(--border); z-index: 3; overflow-y: auto; }
 .brand { color: var(--accent); display: grid; place-items: center; height: 40px; margin-bottom: 8px; }
 .rail-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 0; background: transparent; padding: 8px 2px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 0.8rem; }
@@ -142,8 +146,8 @@ form.inline { display: flex; gap: 6px; margin: 4px 0; }
 .tool-btn { padding: 8px 12px; border-radius: 10px; }
 .tool-btn.on { color: var(--accent); border-color: var(--accent); }
 .toolbar .seg { background: var(--panel); }
-.filters { position: absolute; top: 60px; z-index: 3; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; width: 260px; box-shadow: var(--shadow); }
-.legend { position: absolute; left: 12px; bottom: 34px; z-index: 2; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; display: flex; gap: 12px; font-size: 0.8rem; box-shadow: var(--shadow); flex-wrap: wrap; }
+.filters { position: absolute; top: calc(16px + 44px * max(1, var(--ui-scale))); z-index: 3; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; width: calc(260px * max(1, var(--ui-scale))); box-shadow: var(--shadow); }
+.legend { position: absolute; left: 12px; bottom: calc(34px * max(1, var(--ui-scale))); z-index: 2; background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; display: flex; gap: 12px; font-size: 0.8rem; box-shadow: var(--shadow); flex-wrap: wrap; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; opacity: 0.6; }
 .legend.strong .sw { opacity: 1; }
@@ -299,11 +303,19 @@ label.button.primary { background: var(--accent); color: var(--accentText); bord
 .swatch.theme-minimal { background: linear-gradient(90deg, #dcdcdc 30%, #f7f7f7 30%, #f7f7f7 70%, #262626 70%); }
 .swatch.theme-high-contrast { background: linear-gradient(90deg, #002b5c 30%, #1a1a1a 30%, #1a1a1a 70%, #00c2ff 70%); }
 .toolbar .seg.modes button { padding: 5px 9px; }
-.map.globe { background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--map-water) 35%, #0d1524) 0%, #070b14 70%); }
+/* Space behind the globe: a few fixed stars, no image file. */
+.map.globe {
+  background:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 27% 72%, #cfe3ff, transparent), radial-gradient(1.6px 1.6px at 81% 23%, #fff, transparent),
+    radial-gradient(1px 1px at 91% 64%, #ffe9c9, transparent), radial-gradient(1.2px 1.2px at 6% 88%, #fff, transparent), radial-gradient(1px 1px at 63% 8%, #fff, transparent),
+    radial-gradient(1.4px 1.4px at 74% 91%, #d6e6ff, transparent), radial-gradient(1px 1px at 41% 95%, #fff, transparent), radial-gradient(1px 1px at 96% 9%, #fff, transparent),
+    radial-gradient(1.2px 1.2px at 3% 47%, #ffe9c9, transparent), radial-gradient(1px 1px at 19% 4%, #fff, transparent),
+    radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--map-water) 35%, #0d1524) 0%, #070b14 70%);
+}
 [data-theme='vintage'] .map.globe, [data-theme='light'] .map.globe, [data-theme='minimal'] .map.globe { background: radial-gradient(circle at 50% 50%, #dbe8ef 0%, #b9cbd6 75%); }
 
 /* Terrain */
-.terrain-panel { position: absolute; right: 56px; bottom: 44px; z-index: 3; width: 240px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px; }
+.terrain-panel { position: absolute; right: calc(56px * max(1, var(--ui-scale))); bottom: calc(44px * max(1, var(--ui-scale))); z-index: 3; width: calc(240px * max(1, var(--ui-scale))); background: var(--panel); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 12px; }
 .terrain-panel label { margin: 6px 0; }
 .terrain-panel input[type=range] { accent-color: var(--accent); }
 .terrain-head { display: flex; justify-content: space-between; align-items: center; }
@@ -452,3 +464,42 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
 .palette-foot { margin: 0; padding: 9px 14px; border-top: 1px solid var(--border); }
 .picked { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-weight: 600; }
 .filters p.small { margin: 0 0 4px; }
+
+/* Name and flag under the pointer */
+.atlas-tooltip.area { pointer-events: none; }
+.area-tip { display: flex; gap: 9px; align-items: center; }
+.area-tip img { width: 2rem; height: 1.43rem; object-fit: cover; border-radius: 3px; border: 1px solid var(--border); }
+/* Photos of a country's sights */
+.sights { display: flex; gap: 8px; overflow-x: auto; margin: 10px 0; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.sights button { flex: none; padding: 0; border-radius: 10px; overflow: hidden; scroll-snap-align: start; }
+.sights img { display: block; width: 10.5rem; height: 7rem; object-fit: cover; }
+/* The map library sizes its own buttons in pixels; enlarge them with everything else. */
+.maplibregl-ctrl { zoom: var(--ui-scale, 1); }
+.atlas-tooltip.area .maplibregl-popup-content { line-height: 1.35; padding: 6px 11px 6px 7px; }
+
+.panel input, .card input { max-width: 100%; }
+/* Phones: the menu becomes a bar along the bottom, lists use the whole width, and a card rises over the lower part of the map. */
+@container app (max-width: 44rem) {
+  .app.app, .app.app.has-panel, .app.app.has-card, .app.app.has-panel.has-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .app.app.poster { grid-template-columns: minmax(0, 1fr) !important; }
+  .app > .panel, .app > .card, .app > .map-wrap, .app > .games { grid-column: 1; grid-row: 1; }
+  .app > .rail { grid-column: 1; grid-row: 2; flex-direction: row; gap: 2px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--border); overflow: auto hidden; scrollbar-width: none; }
+  .rail .brand { display: none; }
+  .rail .rail-btn { flex: none; min-width: 4.5rem; padding: 6px 2px; }
+  .rail .rail-btn .cap { display: block; }
+  .rail .rail-btn.active { box-shadow: inset 0 3px 0 var(--accent); }
+  .rail .rail-btn:nth-last-child(3) { margin-top: 0; }
+  .rail .rail-btn { order: 3; }
+  .rail .rail-btn[data-screen='map'] { order: 1; }
+  .rail .rail-btn[data-screen='games'] { order: 2; }
+  .app > .map-wrap { isolation: isolate; }
+  .app > .panel { border: 0; }
+  .app > .card { align-self: end; max-height: 64%; border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.28); }
+  .toasts { left: 12px; right: 12px; bottom: 84px; transform: none; }
+  .replay-controls { flex-wrap: wrap; }
+  .terrain-panel { right: 12px; bottom: 62px; }
+  .map-wrap:has(.terrain-panel) .legend { display: none; }
+  /* Two fingers do this on a phone. */
+  .map-wrap .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
+  .replay-controls input[type='range'] { flex: 1 1 100%; order: 9; }
+}

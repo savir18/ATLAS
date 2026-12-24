@@ -1,7 +1,7 @@
 {
   "name": "atlas",
   "private": true,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -13,6 +13,7 @@
     "dev:web": "vite build && cargo run -p atlas-devserver --quiet",
     "e2e": "node tests/e2e/smoke.mjs",
     "e2e:features": "node tests/e2e/features.mjs",
+    "e2e:games": "node tests/e2e/games.mjs",
     "e2e:visual": "node tests/e2e/visual.mjs",
     "e2e:web": "node tests/e2e/web.mjs",
     "e2e:scale": "node tests/e2e/scale.mjs",

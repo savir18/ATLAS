@@ -141,6 +141,20 @@ Places you were on this day in earlier years, a review of any year, goals for th
 with your pace, the countries closest to complete, and the people you travel with.
 Click a companion to see only the visits you shared on the map.
 
+## Games
+
+Open **Games** in the menu. Choose where (the world, a continent or India), how hard, a time limit if you like, and a flat map or the globe.
+
+- **Photo guess:** look at the photo, then click the small map where you think it was taken. Scroll to zoom into the photo. The closer your pin, the more of the 5,000 points you get.
+- **Pin the city, Find it on the map, Mystery country:** answer on the map. Mystery country gives one clue at a time; fewer clues, more points.
+- **Flags, Capitals, Outlines:** ten questions, answered by clicking or with keys 1 to 4.
+- **Name them all:** type every country (or Indian state) you can think of.
+- **Daily challenge:** five places, the same for everyone that day. Only your first try counts, and playing every day builds a streak.
+
+Your best results are kept with the rest of your data and are part of backups. Games never change your visited places.
+
+**Take me somewhere** (the dice on the map, or R) opens a random sight. Photos of a country's sights are on its card; the heart puts a sight on your wishlist.
+
 ## Create
 
 - **Travel poster**: the world or one country, in any theme, saved as an image
@@ -191,12 +205,13 @@ Atlas works with the keyboard alone, follows your system's reduced-motion
 setting, has a High contrast theme and a colour-blind-safe option, and a text
 size slider in Settings.
 
-## The test web version
+## The web version
 
-The same app in a browser, for trying it without installing. What you add stays in that one browser, and clearing the
-site's data deletes it, so export from Settings if you want to keep it. The export file opens in the desktop app.
-Contour lines, extra terrain packs and automatic backups need the desktop app.
+**https://savir18.github.io/ATLAS/** is the same app in a browser, on a computer or a phone. What you add stays in
+that one browser and is not sent anywhere; clearing the site's data deletes it, so export from Settings if you want to
+keep it. The export file opens in the desktop app. Contour lines, extra terrain packs and automatic backups need the
+desktop app.
 
-To publish it as a link: on GitHub open Settings, Pages and set Source to **GitHub Actions**. For a private repository
-this needs a paid GitHub plan, and **the page is public** even though the code is not. The next build of `main` then
-publishes it. Without Pages, download `Atlas-web.zip` from the release and follow its README.txt.
+A link ending in `#games` (https://savir18.github.io/ATLAS/#games) opens the games straight away.
+
+Each build of `main` publishes the page again. `Atlas-web.zip` on the release is the same thing to run yourself.

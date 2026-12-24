@@ -46,3 +46,5 @@ Software
 
 Climate averages: CHELSA V2.1 climatologies 1981-2010 (Karger et al. 2017, Climatologies at high resolution for the earth's land surface areas, Scientific Data 4, 170122), CC BY 4.0. Averaged to a 0.25 degree grid and rounded for Atlas.
 Districts: geoBoundaries (Runfola et al. 2020, geoBoundaries: A global database of political administrative boundaries, PLoS ONE 15(4)). Sources and licences by country are listed below.
+
+Photos of sights: Wikimedia Commons contributors. Every author and licence is listed in the app under About, Photo credits.

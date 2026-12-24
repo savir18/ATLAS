@@ -60,11 +60,12 @@ export async function start({ width = 1400, height = 880 } = {}) {
         throw e;
       }
     },
+    /** Accessibility check of the rail screens named, or of whatever is open now (a label). */
     async axe(screens) {
       const src = readFileSync(new URL('../../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
       const bad = [];
-      for (const s of screens) {
-        await page.getByRole('button', { name: s, exact: true }).click();
+      for (const s of [screens].flat()) {
+        if (Array.isArray(screens)) await page.getByRole('button', { name: s, exact: true }).click();
         await page.waitForTimeout(300);
         await page.locator('.panel details').evaluateAll((ds) => ds.forEach((d) => (d.open = true)));
         await page.evaluate(src);

@@ -541,7 +541,7 @@ export async function importAll(data: Record<string, unknown>): Promise<ImportRe
   const newTreks = new Set((plan.rows.treks ?? []).map((r) => r.id));
   for (const f of (data.trek_files as { trek_id: string; original_name: string | null; sha256: string | null; gpx: string | null }[] | undefined) ?? [])
     if (newTreks.has(f.trek_id) && f.gpx) await bridge.saveTrekFile(f.trek_id, f.original_name ?? 'track.gpx', f.sha256 ?? '', f.gpx);
-  emitChange(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks', 'photos', 'goals']);
+  emitChange(['places', 'visits', 'region_overrides', 'trips', 'treks', 'peaks', 'photos', 'goals', 'games']);
   const count = (x: string) => plan.rows[x]?.length ?? 0;
   return { added: stmts.length, merged: plan.merged, dropped: plan.dropped, places: count('places'), visits: count('visits'), trips: count('trips'), treks: count('treks') };
 }
@@ -637,4 +637,13 @@ export async function seedDemo(locatedWith: string): Promise<void> {
   }
   stmts.push({ sql: "INSERT OR REPLACE INTO settings(key, value) VALUES ('home', ?1), ('onboarded', 'true')", params: [JSON.stringify({ lat: 12.9716, lon: 77.5946, name: 'Bengaluru' })] });
   await write(stmts, ['places', 'visits', 'trips', 'settings']);
+}
+
+/** Flag file by country, for the map's hover label. */
+export async function flagFiles(): Promise<Map<string, string>> {
+  try {
+    return new Map((await bridge.select<{ iso2: string; flag: string }>('SELECT iso2, flag FROM ref.country_facts WHERE flag IS NOT NULL')).map((r) => [r.iso2, r.flag]));
+  } catch {
+    return new Map();
+  }
 }

@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.0
+
+**Games.** A new section with eight of them, on a flat map or a globe, for the whole world, one continent or India:
+- Photo guess: look at one of 288 photos in 4K and put a pin where it was taken
+- Pin the city, Find it on the map, Mystery country (guess from the weather, size and neighbours), Flags, Capitals, Outlines, Name them all
+- A daily challenge that is the same for everyone, with a streak; three difficulty levels, optional timer, best scores, results to copy
+
+**A livelier map**
+- Country and region names with flags under the pointer
+- "Take me somewhere" (R) opens a random sight; countries show photos of their sights, which go on your wishlist with one click
+- The globe fills the view, has stars behind it in dark themes, and stops spinning when it can't be seen or the computer is slow
+
+**4K**
+- On very large screens everything grows to match: text, buttons, names, pins and lines
+- Replay videos record in 4K; posters were already larger than that
+- The web version's map has one more level of detail
+
+**Phones.** The web version has a layout of its own on small screens: menu along the bottom, full-width lists, cards over the map.
+
+**Fixed**
+- The map comes back by itself after the graphics driver drops it (sleep, driver update)
+- Outdated capitals in the source data (Astana, Gitega, Dodoma and others)
+- Badges are worked out up to 30 times faster, which people with long histories and wishlists notice on every edit
+
 ## 1.2.0
 
 New

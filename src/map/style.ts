@@ -18,6 +18,34 @@ export interface StyleOptions {
   dem: { maxzoom: number } | null;
   /** Set when the bundled data has districts. */
   districts?: { maxzoom: number } | null;
+  /** Enlarges names along with the app's text size and on very large screens. */
+  textScale?: number;
+}
+
+const SIZES = ['circle-radius', 'circle-stroke-width', 'line-width', 'text-halo-width'];
+/** Names, dots and lines at `k` times their size, for large text settings and very large screens. */
+export function enlarge(l: LayerSpecification, k: number): LayerSpecification {
+  if (k === 1) return l;
+  const paint = Object.fromEntries(Object.entries(l.paint ?? {}).map(([n, v]) => [n, SIZES.includes(n) ? scaleText(v, k) : v]));
+  const layout = l.type === 'symbol' ? { ...l.layout, 'text-size': scaleText(l.layout?.['text-size'] ?? 16, k) } : l.layout;
+  return { ...l, ...(l.paint ? { paint } : {}), ...(layout ? { layout } : {}) } as LayerSpecification;
+}
+
+/** The zoom at which the globe just fits a view of this size: its width is 512 * 2^zoom / (pi * cos(latitude)). */
+export function globeZoom(width: number, height: number, lat = 0): number {
+  return Math.max(0.5, Math.log2((Math.min(width, height) * 0.84 * Math.PI * Math.cos((lat * Math.PI) / 180)) / 512));
+}
+
+/** Multiplies the sizes in a text-size value: a number, or the outputs of interpolate, step, case and match. */
+export function scaleText(v: unknown, f: number): unknown {
+  if (typeof v === 'number') return v * f;
+  if (!Array.isArray(v)) return v;
+  const [op, ...a] = v as [string, ...unknown[]];
+  if (op === 'interpolate') return [op, a[0], a[1], ...a.slice(2).map((x, i) => (i % 2 ? scaleText(x, f) : x))];
+  if (op === 'step') return [op, a[0], scaleText(a[1], f), ...a.slice(2).map((x, i) => (i % 2 ? scaleText(x, f) : x))];
+  if (op === 'case') return [op, ...a.map((x, i) => (i % 2 || i === a.length - 1 ? scaleText(x, f) : x))];
+  if (op === 'match') return [op, a[0], ...a.slice(1).map((x, i) => (i % 2 || i === a.length - 2 ? scaleText(x, f) : x))];
+  return v;
 }
 
 /** Basemap layers that stay visible in scratch mode. */
@@ -171,11 +199,11 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     },
     {
       id: 'admin1-selected', type: 'line', source: 'admin1',
-      paint: { 'line-color': theme.map.selected, 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, 0] },
+      paint: { 'line-color': theme.map.selected, 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, ['boolean', ['feature-state', 'hover'], false], 1.5, 0] },
     },
     {
       id: 'admin0-selected', type: 'line', source: 'admin0',
-      paint: { 'line-color': theme.map.selected, 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, 0] },
+      paint: { 'line-color': theme.map.selected, 'line-width': ['case', ['boolean', ['feature-state', 'selected'], false], 2.5, ['boolean', ['feature-state', 'hover'], false], 1.5, 0] },
     },
   ];
   const trips: LayerSpecification[] = [
@@ -277,6 +305,8 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
   }
 
   const isDark = /dark|black/.test(theme.flavor);
+  const layers = [...below, ...shading, ...districtLayers.slice(0, 2), ...above, ...borders, ...districtLayers.slice(2), ...treks, ...trips, ...labels, ...pins, ...peakLayers, ...tripStops, ...trekHover];
+  const k = o.textScale ?? 1;
   return {
     version: 8,
     projection: { type: o.globe ? 'globe' : 'mercator' },
@@ -289,6 +319,6 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
     glyphs: `${base}/glyphs/{fontstack}/{range}.pbf`,
     sprite: o.basemap ? `${base}/sprites/${theme.flavor === 'dark' ? 'dark' : 'light'}` : undefined,
     sources,
-    layers: [...below, ...shading, ...districtLayers.slice(0, 2), ...above, ...borders, ...districtLayers.slice(2), ...treks, ...trips, ...labels, ...pins, ...peakLayers, ...tripStops, ...trekHover],
+    layers: layers.map((l) => enlarge(l, k)),
   } as StyleSpecification;
 }

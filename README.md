@@ -2,6 +2,8 @@
 
 Offline personal travel atlas for the desktop: mark places visited and wished for, shade countries and regions on a world map, log visits with exact or rough dates, and see how much of the world you have seen. Fully offline at runtime; your data lives in one SQLite file on your computer.
 
+**Try it in the browser: https://savir18.github.io/ATLAS/** (your data stays in that browser)
+
 ## Download
 
 Installers are built by GitHub Actions on every push and attached to the
@@ -20,7 +22,8 @@ SmartScreen shows "Windows protected your PC" the first time: choose
 - Stats against 193/195/all countries; 39 badges
 - Packing lists, budgets, time zones, printable itineraries and calendar files
 - Insights: on this day, year in review, goals, closest countries to complete
-- Posters, replay video, photos, Google location history import
+- Eight geography games with a daily challenge: guess the place from a 4K photo, pin cities, flags, capitals and more
+- Posters, 4K replay video, photos, Google location history import
 - CSV/JSON import, JSON/GeoJSON/CSV/GPX export, automatic and encrypted backups
 - No network, no account: your data is one SQLite file
 
@@ -35,6 +38,7 @@ npm run check                      # typecheck, unit tests, Rust tests
 npm run dev:web                    # browser build on http://127.0.0.1:8787
 npm run e2e                        # smoke flow + offline guard (needs dev:web running)
 npm run e2e:features               # planning, insights, photos, posters (empty database)
+npm run e2e:games                  # plays every game (empty database)
 npm run e2e:scale                  # 5,000 places and 30,000 visits (empty database)
 npm run tauri dev                  # the real desktop app
 ```

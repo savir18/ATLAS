@@ -44,19 +44,20 @@ const measure = () => page.evaluate(() => {
     }
     if (e.matches('button, select, input, a[href], summary')) {
       const s = scroller(e);
+      if (e.closest('.map-wrap') && document.querySelector('.panel') && W < 700) continue; // under the panel on a phone
       if (!s && (r.left < -1 || r.top < -1 || r.right > W + 1 || r.bottom > H + 1)) bad.push(`off screen: ${name(e)}`);
       if ((r.width < 20 || r.height < 20) && !e.matches('input[type=checkbox], input[type=range], .link, .info, a')) bad.push(`small target ${Math.round(r.width)}×${Math.round(r.height)}: ${name(e)}`);
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
       const view = s?.getBoundingClientRect();
       if (x > 0 && y > 0 && x < W && y < H && (!view || (y > view.top && y < view.bottom))) {
         const top = document.elementFromPoint(x, y);
-        if (top && !e.contains(top) && !top.contains(e) && !top.closest('label')?.contains(e) && !document.querySelector('.overlay')) bad.push(`covered by ${name(top)}: ${name(e)}`);
+        if (top && !e.contains(top) && !top.contains(e) && !top.closest('label')?.contains(e) && !(W < 700 && top.closest('.toasts, .rail')) && !(W < 700 && top.closest('.card, .panel') && !e.closest('.card, .panel')) && !document.querySelector('.overlay') && !(document.querySelector('.sight') && !e.closest('.sight'))) bad.push(`covered by ${name(top)}: ${name(e)}`);
       }
     }
   }
-  for (const p of document.querySelectorAll('.panel, .card, .rail, .dialog')) if (getComputedStyle(p).visibility !== 'hidden' && p.scrollWidth > p.clientWidth + 1) bad.push(`scrolls sideways by ${p.scrollWidth - p.clientWidth} px: ${name(p).slice(0, 40)}`);
+  for (const p of document.querySelectorAll('.panel, .card, .rail, .dialog')) if (!(p.matches('.rail') && W < 700) && getComputedStyle(p).visibility !== 'hidden' && p.scrollWidth > p.clientWidth + 1) bad.push(`scrolls sideways by ${p.scrollWidth - p.clientWidth} px: ${name(p).slice(0, 40)}`);
   // Floating map furniture must not overlap.
-  const f = [...document.querySelectorAll('.toolbar > *, .legend, .filters, .terrain-panel, .replay, .demo-banner, .notice, .banner, .maplibregl-ctrl')].filter((e) => e.offsetParent);
+  const f = [...document.querySelectorAll('.toolbar > *, .legend, .play .ask, .play .result, .sight > *:not(img), .filters, .terrain-panel, .replay, .demo-banner, .notice, .banner, .maplibregl-ctrl')].filter((e) => !document.querySelector('.sight') || e.closest('.sight')).filter((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true }));
   for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) {
     const a = f[i].getBoundingClientRect(), b = f[j].getBoundingClientRect();
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2 && !f[i].contains(f[j]) && !f[j].contains(f[i])) bad.push(`overlap: ${name(f[i])} and ${name(f[j])}`);
@@ -87,6 +88,15 @@ await page.getByTestId('trek-detail').waitFor();
 const nav = (n) => page.evaluate((x) => { const s = window.__atlas.store; s.selection = null; s.filtersOpen = false; [...document.querySelectorAll('.rail-btn')].find((b) => b.getAttribute('aria-label') === x).click(); }, n);
 const openAll = () => page.locator('.panel details, .card details').evaluateAll((d) => d.forEach((x) => (x.open = true)));
 const pick = (fn) => page.evaluate(fn);
+const hasPhotos = () => page.evaluate(async () => (await window.__atlas.gamesRepo.photos()).length >= 10);
+async function play(game) {
+  await page.evaluate(() => (window.__atlas.store.screen = 'map'));
+  await page.waitForTimeout(100);
+  await page.evaluate(() => { window.__atlas.store.selection = null; window.__atlas.store.screen = 'games'; });
+  await page.getByTestId(`play-${game}`).click();
+  await page.waitForFunction(() => window.__atlas.game?.()?.round && (!document.querySelector('[data-testid=game-map]') || document.querySelector('[data-testid=game-map][data-ready=true] canvas')));
+  await page.waitForTimeout(700);
+}
 const SCREENS = {
   map: () => nav('Map'),
   places: () => nav('Places'),
@@ -104,7 +114,19 @@ const SCREENS = {
   replay: async () => { await pick(async () => { const s = window.__atlas.store; await s.setSetting('districts', false); window.__atlas.map().jumpTo({ center: [20, 20], zoom: 1.6 }); }); await nav('Timeline'); await page.getByTestId('play-replay').click(); },
   terrain: async () => { await page.keyboard.press('Escape'); await nav('Map'); await pick(() => { window.__atlas.store.terrain.on = true; }); await page.waitForTimeout(1500); },
   messages: async () => { await pick(() => { const s = window.__atlas.store; s.terrain.on = false; s.toast('A fairly long message that says what just happened to your trip', { undo: true }); s.toast('Something went wrong', { kind: 'error' }); }); },
-  shortcuts: async () => { await pick(() => { const s = window.__atlas.store; s.toasts = []; s.shortcutsOpen = true; }); },
+  games: async () => { await pick(() => { window.__atlas.store.toasts = []; }); await nav('Games'); await page.waitForTimeout(400); },
+  'game-pin': () => play('pin'),
+  'game-pin-answer': async () => { const b = await page.getByTestId('game-map').boundingBox(); await page.mouse.click(b.x + b.width * 0.55, b.y + b.height * 0.6); await page.getByTestId('confirm').click(); await page.waitForTimeout(1500); },
+  'game-mystery': async () => { await play('mystery'); await page.getByTestId('clue').click(); await page.getByTestId('clue').click(); await page.getByTestId('clue').click(); },
+  'game-names': () => play('nameall'),
+  'game-flags': () => play('flags'),
+  'game-capitals': async () => { await play('capitals'); await page.keyboard.press('1'); },
+  'game-shapes': () => play('shapes'),
+  'game-over': async () => { for (let i = 0; i < 10; i++) { await page.keyboard.press('2'); await page.getByTestId('next').click(); } await page.getByTestId('game-over').waitFor(); },
+  'game-photo': async () => { if (await hasPhotos()) { await play('photo'); await page.waitForTimeout(2500); } },
+  'game-photo-answer': async () => { if (await hasPhotos()) { const b = await page.getByTestId('game-map').boundingBox(); await page.mouse.click(b.x + b.width * 0.55, b.y + b.height * 0.5); await page.getByTestId('confirm').click(); await page.waitForTimeout(1500); } },
+  sight: async () => { await page.evaluate(() => (window.__atlas.store.screen = 'map')); if (await hasPhotos()) { await page.getByTestId('surprise').click(); await page.waitForTimeout(2500); } },
+  shortcuts: async () => { await pick(() => { const s = window.__atlas.store; s.toasts = []; s.sight = null; s.selection = null; s.shortcutsOpen = true; }); },
   'first-run': async () => { await pick(() => { window.__atlas.store.shortcutsOpen = false; }); await pick(() => window.__atlas.store.setSetting('onboarded', false)); },
   palette: async () => { await pick(() => window.__atlas.store.setSetting('onboarded', true)); await nav('Map'); await page.keyboard.press('Control+k'); await page.getByTestId('search-input').fill('goa'); await page.waitForTimeout(500); },
 };

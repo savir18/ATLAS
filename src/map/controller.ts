@@ -9,7 +9,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { FeatureCollection, Point } from 'geojson';
 import { isDarkTheme, type ThemeDef } from '../themes';
-import { buildStyle, districtOpacity, fillOpacity, landcoverOpacity, SCRATCH_KEEP, SHADING_LAYERS, type MapMode } from './style';
+import { buildStyle, globeZoom, districtOpacity, fillOpacity, landcoverOpacity, SCRATCH_KEEP, SHADING_LAYERS, type MapMode } from './style';
 
 maplibregl.setWorkerUrl(workerUrl);
 
@@ -39,6 +39,10 @@ export interface ControllerOptions {
   onClick: (t: ClickTarget) => void;
   onMove: (camera: { center: [number, number]; zoom: number }) => void;
   onReady: () => void;
+  textScale?: number;
+  hiddenBelow?: () => number;
+  /** What to say about the country or region under the pointer. */
+  describe?: (a: { iso2: string; region: string | null }) => { title: string; sub: string; flag: string | null } | null;
   onTrackHover?: (trekId: string | null, lngLat: { lat: number; lon: number } | null) => void;
 }
 
@@ -74,6 +78,8 @@ export class MapController {
   private imperial = false;
   private demSource: InstanceType<typeof mlcontour.DemSource> | null = null;
   private hoverPopup: maplibregl.Popup;
+  private areaPopup: maplibregl.Popup;
+  private hovered: { source: 'admin0' | 'admin1'; ids: number[]; key: string } | null = null;
   moving = false;
 
   constructor(opts: ControllerOptions) {
@@ -100,12 +106,15 @@ export class MapController {
     this.scale = new maplibregl.ScaleControl({ unit: 'metric' });
     this.map.addControl(this.scale, 'bottom-left');
     this.hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: 'atlas-tooltip' });
+    this.areaPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 16, className: 'atlas-tooltip area', maxWidth: '320px' });
 
     this.map.on('style.load', () => {
       this.styleReady = true;
       this.addScratchTexture();
       this.reapply();
     });
+    // The graphics driver can drop everything (sleep, a crash). The map comes back by itself with a new style.
+    this.map.on('webglcontextlost', () => (this.styleReady = false));
     this.map.on('error', (e) => {
       // A busy or slow computer can take too long to start the contour worker. It does arrive, so ask for the tiles again.
       if (/worker request/i.test(e.error?.message ?? '') && this.contourTries < 4) {
@@ -126,7 +135,11 @@ export class MapController {
     });
     this.map.on('click', (e) => this.handleClick(e));
     this.map.on('mousemove', (e) => this.handleHover(e));
-    this.map.on('mouseout', () => this.hoverPopup.remove());
+    this.map.on('mouseout', () => {
+      this.hoverPopup.remove();
+      this.hoverArea(null);
+    });
+    this.map.on('movestart', () => this.hoverArea(null));
   }
 
   /** A diagonal hatch drawn at runtime: the "scratched off" look, no image file needed. */
@@ -149,9 +162,21 @@ export class MapController {
   }
 
   private style() {
-    const s = buildStyle({ theme: this.theme, base: this.opts.base, basemap: this.opts.basemap, mode: this.mode, globe: this.globe, dem: this.opts.dem, districts: this.opts.districts });
+    const s = buildStyle({ theme: this.theme, base: this.opts.base, basemap: this.opts.basemap, mode: this.mode, globe: this.globe, dem: this.opts.dem, districts: this.opts.districts, textScale: this.opts.textScale });
     if (!s.sprite) delete (s as { sprite?: unknown }).sprite;
     return s;
+  }
+
+  setTextScale(k: number): void {
+    if (k === (this.opts.textScale ?? 1)) return;
+    this.opts.textScale = k;
+    this.styleReady = false;
+    this.map.setStyle(this.style(), { diff: false });
+  }
+
+  /** Draws the map with this many pixels per screen point; null goes back to the screen's own. */
+  setPixelRatio(r: number | null): void {
+    this.map.setPixelRatio(r ?? window.devicePixelRatio);
   }
 
   setTheme(theme: ThemeDef): void {
@@ -210,8 +235,19 @@ export class MapController {
   }
 
   setGlobe(on: boolean): void {
+    const changed = on !== this.globe;
     this.globe = on;
     if (this.styleReady) this.map.setProjection({ type: on ? 'globe' : 'mercator' });
+    if (changed && on) this.fitGlobe();
+  }
+
+  /** Seen from far away, the whole globe fills the view. */
+  fitGlobe(): void {
+    const c = this.map.getContainer();
+    const { lng, lat } = this.map.getCenter();
+    const to = Math.max(-35, Math.min(35, lat));
+    const zoom = globeZoom(c.clientWidth, c.clientHeight, to);
+    if (this.map.getZoom() < zoom) this.map.easeTo({ center: [lng, to], zoom, duration: 900 });
   }
 
   /** 3D terrain from the DEM source, with optional hillshade. Terrain opens in Mercator. */
@@ -300,16 +336,28 @@ export class MapController {
   setSpin(on: boolean): void {
     if (on === this.spinning) return;
     this.spinning = on;
+    let frames = 0;
+    let slow = 0;
+    let turning = false;
+    const count = () => frames++;
     const step = () => {
-      if (!this.spinning) return;
+      // Under ten pictures a second the computer cannot keep up; turning on would only pile up work for it.
+      slow = turning && frames < 10 ? slow + 1 : 0;
+      frames = 0;
+      if (slow >= 2) this.spinning = false;
+      if (!this.spinning) return void this.map.off('render', count);
       const idle = Date.now() - this.lastInteraction > 4000;
-      if (idle && this.globe && this.map.getZoom() < 3 && !this.map.isMoving()) {
+      turning = idle && this.globe && this.map.getZoom() < 3.4 && !this.map.isMoving();
+      if (turning) {
         const c = this.map.getCenter();
         this.map.easeTo({ center: [c.lng + 6, c.lat], duration: 1000, easing: (x) => x });
       }
       setTimeout(step, 1000);
     };
-    if (on) step();
+    if (on) {
+      this.map.on('render', count);
+      step();
+    }
   }
 
   /** Applies only the states that changed. */
@@ -443,7 +491,7 @@ export class MapController {
   }
 
   flyTo(lon: number, lat: number, zoom?: number): void {
-    this.map.flyTo({ center: [lon, lat], zoom: zoom ?? Math.max(this.map.getZoom(), 6), essential: true, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200 });
+    this.map.flyTo({ center: [lon, lat], zoom: zoom ?? Math.max(this.map.getZoom(), 6), offset: [0, -(this.opts.hiddenBelow?.() ?? 0) / 2], essential: true, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200 });
   }
 
   fitBounds(bbox: [number, number, number, number], maxZoom = 6): void {
@@ -517,6 +565,49 @@ export class MapController {
     } else {
       this.hoverPopup.remove();
     }
+    this.hoverArea(hits.length || this.moving || this.map.isMoving() ? null : e);
+  }
+
+  /** Names the country (or, closer in, the region) under the pointer and outlines it. */
+  private hoverArea(e: maplibregl.MapMouseEvent | null): void {
+    const set = (h: typeof this.hovered, hover: boolean) => h && this.styleReady && h.ids.forEach((id) => this.map.setFeatureState({ source: h.source, id }, { hover }));
+    const f = e && this.opts.describe ? this.map.queryRenderedFeatures(e.point, { layers: ['admin0-fill', 'admin1-fill'] }) : [];
+    const close = this.map.getZoom() >= 4.4;
+    const region = f.find((x) => x.layer.id === 'admin1-fill');
+    const country = f.find((x) => x.layer.id === 'admin0-fill');
+    const hit = close && region ? region : country;
+    if (!e || !hit) {
+      set(this.hovered, false);
+      this.hovered = null;
+      this.areaPopup.remove();
+      return;
+    }
+    const source = hit === region ? 'admin1' : 'admin0';
+    const key = `${source}:${hit.id}`;
+    if (key !== this.hovered?.key) {
+      set(this.hovered, false);
+      this.hovered = { source, ids: [hit.id as number], key };
+      set(this.hovered, true);
+      const d = this.opts.describe!({ iso2: String(hit.properties.iso2), region: source === 'admin1' ? String(hit.properties.code) : null });
+      if (!d) return void this.areaPopup.remove();
+      const el = document.createElement('div');
+      el.className = 'area-tip';
+      if (d.flag) {
+        const img = document.createElement('img');
+        img.src = d.flag;
+        img.alt = '';
+        el.append(img);
+      }
+      const text = document.createElement('span');
+      const b = document.createElement('strong');
+      b.textContent = d.title;
+      text.append(b);
+      if (d.sub) text.append(document.createElement('br'), d.sub);
+      el.append(text);
+      this.areaPopup.setDOMContent(el);
+    }
+    this.areaPopup.setLngLat(e.lngLat);
+    if (!this.areaPopup.isOpen()) this.areaPopup.addTo(this.map);
   }
 
   destroy(): void {

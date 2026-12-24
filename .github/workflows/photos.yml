@@ -1,0 +1,29 @@
+name: photos
+# Photos for the photo game. Runs only when one of these branches is pushed:
+#   photo-find: looks for candidates; contact sheets land on the photo-review branch
+#   photo-get:  downloads the ones chosen in data-build/photos/picks.json into the photos-v1 release
+on:
+  push:
+    branches: [photo-find, photo-get]
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --break-system-packages pillow
+      - if: github.ref_name == 'photo-find'
+        run: |
+          python3 data-build/photos/find_candidates.py out
+          cd out && git init -q && git checkout -q -b photo-review && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Photo candidates"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:photo-review
+      - if: github.ref_name == 'photo-get'
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python3 data-build/photos/get_photos.py out
+          (cd out && zip -q -0 -r ../photos.zip .)
+          gh release view photos-v1 >/dev/null 2>&1 || gh release create photos-v1 --prerelease --title "Photos for the photo game" --notes "Openly licensed photos from Wikimedia Commons, resized. Authors and licences are in photos.json inside the zip."
+          gh release upload photos-v1 photos.zip --clobber

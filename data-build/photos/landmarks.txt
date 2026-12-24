@@ -1,0 +1,308 @@
+Taj Mahal
+Hampi
+Golden Temple
+Hawa Mahal
+Amer Fort
+Mehrangarh
+Gateway of India
+Victoria Memorial, Kolkata
+Mysore Palace
+Meenakshi Temple
+Varanasi
+Munnar
+Alappuzha
+Pangong Tso
+Key Monastery
+Spiti
+Ajanta Caves
+Ellora Caves
+Khajuraho Group of Monuments
+Konark Sun Temple
+Qutb Minar
+Humayun's Tomb
+India Gate
+Charminar
+Rann of Kutch
+Jaisalmer Fort
+Valley of Flowers National Park
+Dal Lake
+Living root bridge
+Jog Falls
+Kangchenjunga
+Nanda Devi
+Brihadisvara Temple, Thanjavur
+Mahabalipuram
+Lotus Temple
+Statue of Unity
+Umaid Bhawan Palace
+City Palace, Udaipur
+Mount Everest
+Annapurna Massif
+Swayambhunath
+Pashupatinath Temple
+Paro Taktsang
+Punakha Dzong
+Sigiriya
+Nine Arch Bridge
+Badshahi Mosque
+Hunza Valley
+K2
+Bagan
+Shwedagon Pagoda
+Inle Lake
+Angkor Wat
+Bayon
+Wat Arun
+Wat Phra Kaew
+Phi Phi Islands
+Ha Long Bay
+Hội An
+Mù Cang Chải district
+Petronas Towers
+Batu Caves
+Marina Bay Sands
+Gardens by the Bay
+Borobudur
+Prambanan
+Mount Bromo
+Ulun Danu Beratan Temple
+Komodo National Park
+Banaue Rice Terraces
+Chocolate Hills
+Mayon
+Great Wall of China
+Forbidden City
+Temple of Heaven
+Potala Palace
+Li River (Guangxi)
+Zhangjiajie National Forest Park
+The Bund
+Leshan Giant Buddha
+Victoria Harbour
+Taipei 101
+Mount Fuji
+Fushimi Inari-taisha
+Kinkaku-ji
+Himeji Castle
+Itsukushima Shrine
+Shibuya Crossing
+Shirakawa-gō
+Tokyo Tower
+Gyeongbokgung
+Seongsan Ilchulbong
+Registan
+Itchan Kala
+Almaty Lake
+Baiterek (monument)
+Burj Khalifa
+Burj Al Arab
+Sheikh Zayed Grand Mosque
+Petra
+Wadi Rum
+Western Wall
+Dead Sea
+Masada
+Persepolis
+Naqsh-e Jahan Square
+Nasir-ol-Molk Mosque
+Hagia Sophia
+Blue Mosque, Istanbul
+Cappadocia
+Pamukkale
+Ephesus
+Gergeti Trinity Church
+Tatev Monastery
+Flame Towers
+Maiden's Tower (Istanbul)
+Giza pyramid complex
+Abu Simbel
+Karnak
+Luxor Temple
+Hassan II Mosque
+Chefchaouen
+Aït Benhaddou
+Jemaa el-Fnaa
+El Djem
+Lalibela
+Mount Kilimanjaro
+Ngorongoro Crater
+Serengeti National Park
+Victoria Falls
+Table Mountain
+Blyde River Canyon
+Sossusvlei
+Fish River Canyon
+Avenue of the Baobabs
+Okavango Delta
+Great Mosque of Djenné
+Le Morne Brabant
+Anse Source d'Argent
+Stone Town
+Eiffel Tower
+Arc de Triomphe
+Louvre Pyramid
+Notre-Dame de Paris
+Mont-Saint-Michel
+Palace of Versailles
+Château de Chambord
+Pont du Gard
+Mont Blanc
+Colosseum
+St. Peter's Basilica
+Trevi Fountain
+Leaning Tower of Pisa
+Florence Cathedral
+Rialto Bridge
+Grand Canal (Venice)
+Milan Cathedral
+Cinque Terre
+Amalfi Coast
+Tre Cime di Lavaredo
+Mount Etna
+Valley of the Temples
+Sagrada Família
+Alhambra
+Plaza de España, Seville
+Mosque–Cathedral of Córdoba
+Guggenheim Museum Bilbao
+Teide
+Ronda
+Belém Tower
+Pena Palace
+Dom Luís I Bridge
+Tower Bridge
+Big Ben
+Stonehenge
+Edinburgh Castle
+Forth Bridge
+Eilean Donan
+Giant's Causeway
+Cliffs of Moher
+Durdle Door
+Atomium
+Grand-Place
+Kinderdijk
+Amsterdam canals
+Brandenburg Gate
+Neuschwanstein Castle
+Cologne Cathedral
+Reichstag building
+Bastei
+Matterhorn
+Château de Chillon
+Jungfrau
+Lauterbrunnen
+Hallstatt
+Schönbrunn Palace
+Hohensalzburg Fortress
+Charles Bridge
+Hungarian Parliament Building
+Fisherman's Bastion
+Lake Bled
+Dubrovnik
+Plitvice Lakes National Park
+Stari Most
+Kotor
+Sveti Stefan
+Acropolis of Athens
+Meteora
+Santorini
+Navagio
+Bran Castle
+Palace of the Parliament
+Rila Monastery
+Wawel Castle
+Malbork Castle
+Trakai Island Castle
+House of the Blackheads (Riga)
+Tallinn Old Town
+Saint Basil's Cathedral
+Moscow Kremlin
+Church of the Savior on Blood
+Lake Baikal
+Kizhi Pogost
+Saint Sophia Cathedral, Kyiv
+Swallow's Nest (Crimea)
+Geirangerfjord
+Preikestolen
+Lofoten
+Bryggen
+Nyhavn
+Øresund Bridge
+Stockholm Palace
+Helsinki Cathedral
+Skógafoss
+Kirkjufell
+Hallgrímskirkja
+Jökulsárlón
+Ilulissat Icefjord
+Statue of Liberty
+Golden Gate Bridge
+Grand Canyon
+Horseshoe Bend (Arizona)
+Monument Valley
+Yosemite Valley
+Grand Prismatic Spring
+Old Faithful
+Antelope Canyon
+Delicate Arch
+Mount Rushmore
+Space Needle
+Hoover Dam
+Brooklyn Bridge
+United States Capitol
+Lincoln Memorial
+Cloud Gate
+Gateway Arch
+Bryce Canyon National Park
+Denali
+Diamond Head, Hawaii
+Niagara Falls
+CN Tower
+Moraine Lake
+Château Frontenac
+Peggys Cove, Nova Scotia
+Chichen Itza
+Teotihuacan
+Tulum
+Palacio de Bellas Artes
+Guanajuato City
+Tikal
+Lake Atitlán
+Arenal Volcano
+Panama Canal
+Old Havana
+Pitons (Saint Lucia)
+Christ the Redeemer (statue)
+Sugarloaf Mountain
+Iguazu Falls
+Cathedral of Brasília
+Lençóis Maranhenses National Park
+Machu Picchu
+Vinicunca
+Nazca Lines
+Salar de Uyuni
+Moai
+Torres del Paine National Park
+Perito Moreno Glacier
+Fitz Roy
+Obelisco de Buenos Aires
+Valparaíso
+Angel Falls
+Cartagena, Colombia
+Las Lajas Shrine
+Cotopaxi
+Galápagos Islands
+Sydney Opera House
+Sydney Harbour Bridge
+Uluru
+The Twelve Apostles (Victoria)
+Great Barrier Reef
+Cradle Mountain
+Bungle Bungle Range
+Milford Sound
+Aoraki / Mount Cook
+Hobbiton Movie Set
+Tongariro National Park
+Bora Bora
+Lemaire Channel

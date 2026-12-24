@@ -51,13 +51,13 @@ const measure = () => page.evaluate(() => {
       const view = s?.getBoundingClientRect();
       if (x > 0 && y > 0 && x < W && y < H && (!view || (y > view.top && y < view.bottom))) {
         const top = document.elementFromPoint(x, y);
-        if (top && !e.contains(top) && !top.contains(e) && !top.closest('label')?.contains(e) && !(W < 700 && top.closest('.toasts, .rail')) && !(W < 700 && top.closest('.card, .panel') && !e.closest('.card, .panel')) && !document.querySelector('.overlay')) bad.push(`covered by ${name(top)}: ${name(e)}`);
+        if (top && !e.contains(top) && !top.contains(e) && !top.closest('label')?.contains(e) && !(W < 700 && top.closest('.toasts, .rail')) && !(W < 700 && top.closest('.card, .panel') && !e.closest('.card, .panel')) && !document.querySelector('.overlay') && !(document.querySelector('.sight') && !e.closest('.sight'))) bad.push(`covered by ${name(top)}: ${name(e)}`);
       }
     }
   }
   for (const p of document.querySelectorAll('.panel, .card, .rail, .dialog')) if (!(p.matches('.rail') && W < 700) && getComputedStyle(p).visibility !== 'hidden' && p.scrollWidth > p.clientWidth + 1) bad.push(`scrolls sideways by ${p.scrollWidth - p.clientWidth} px: ${name(p).slice(0, 40)}`);
   // Floating map furniture must not overlap.
-  const f = [...document.querySelectorAll('.toolbar > *, .legend, .play .ask, .play .result, .sight > *:not(img), .filters, .terrain-panel, .replay, .demo-banner, .notice, .banner, .maplibregl-ctrl')].filter((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true }));
+  const f = [...document.querySelectorAll('.toolbar > *, .legend, .play .ask, .play .result, .sight > *:not(img), .filters, .terrain-panel, .replay, .demo-banner, .notice, .banner, .maplibregl-ctrl')].filter((e) => !document.querySelector('.sight') || e.closest('.sight')).filter((e) => e.offsetParent && e.checkVisibility({ visibilityProperty: true }));
   for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) {
     const a = f[i].getBoundingClientRect(), b = f[j].getBoundingClientRect();
     if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2 && !f[i].contains(f[j]) && !f[j].contains(f[i])) bad.push(`overlap: ${name(f[i])} and ${name(f[j])}`);

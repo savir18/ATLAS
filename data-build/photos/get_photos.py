@@ -24,7 +24,7 @@ def get(url):
 
 def query(**q):
     for i in range(10):
-        d = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": 2, "maxlag": 5, **q})))
+        d = json.loads(get("https://commons.wikimedia.org/w/api.php?" + urllib.parse.urlencode({"action": "query", "format": "json", "formatversion": 2, **q})))
         if "error" not in d:
             return d
         time.sleep(5 * (i + 1))

@@ -1,6 +1,6 @@
 name: photos
 # Photos for the photo game. Runs only when one of these branches is pushed:
-#   photo-find: looks for candidates; contact sheets land on the photo-review-2 branch
+#   photo-find: looks for candidates; contact sheets land on the photo-review-3 branch
 #   photo-get:  downloads the ones chosen in data-build/photos/picks.json into the photos-v1 release
 on:
   push:
@@ -17,9 +17,9 @@ jobs:
       - if: github.ref_name == 'photo-find'
         run: |
           python3 data-build/photos/find_candidates.py out data-build/photos/again.txt
-          cd out && git init -q && git checkout -q -b photo-review-2 && git add -A
+          cd out && git init -q && git checkout -q -b photo-review-3 && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -q -m "Photo candidates"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:photo-review-2
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:photo-review-3
       - if: github.ref_name == 'photo-get'
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |

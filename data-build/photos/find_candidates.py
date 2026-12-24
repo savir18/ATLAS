@@ -17,7 +17,7 @@ def get(url, raw=False):
             if raw:
                 return b
             d = json.loads(b)
-            if "error" in d:  # a busy server answers "maxlag" with status 200
+            if "error" in d:  # errors come with status 200
                 raise RuntimeError(str(d["error"])[:120])
             return d
         except Exception as e:  # noqa: BLE001
@@ -28,8 +28,8 @@ def get(url, raw=False):
 
 
 def api(host, **q):
-    time.sleep(0.15)
-    return get(f"https://{host}/w/api.php?" + urllib.parse.urlencode({"format": "json", "formatversion": 2, "maxlag": 5, **q})) or {}
+    time.sleep(0.6)
+    return get(f"https://{host}/w/api.php?" + urllib.parse.urlencode({"format": "json", "formatversion": 2, **q})) or {}
 
 
 text = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip()

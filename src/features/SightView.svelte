@@ -6,15 +6,22 @@
   import Icon from '../ui/Icon.svelte';
 
   let { onFly }: { onFly: (p: GamePhoto) => void } = $props();
-  const s = $derived(store.sight!);
+  const s = $derived(store.sight ?? { list: [], at: 0 });
   const p = $derived(s.list[s.at]);
   const mine = $derived(store.livePlaces.find((x) => x.name === p.name && x.lat !== null && Math.abs(x.lat - p.lat) < 0.05));
   const go = (d: number) => (store.sight = { list: s.list, at: (s.at + d + s.list.length) % s.list.length });
+  // Closing clears `p`, so keep the photo at hand first.
+  function fly(): void {
+    const at = p;
+    store.sight = null;
+    onFly(at);
+  }
   async function wish(): Promise<void> {
-    const id = await repo.createPlace({ type: 'custom', name: p.name, lat: p.lat, lon: p.lon, country_iso2: p.iso2, wishlist: true }, store.locatedWith());
+    const at = p;
+    const id = await repo.createPlace({ type: 'custom', name: at.name, lat: at.lat, lon: at.lon, country_iso2: at.iso2, wishlist: true }, store.locatedWith());
     store.sight = null;
     store.selection = { kind: 'place', id };
-    onFly(p);
+    onFly(at);
   }
   let closeBtn = $state<HTMLButtonElement>();
   $effect(() => closeBtn?.focus());
@@ -31,7 +38,7 @@
   <footer>
     <div><h1>{p.name}</h1><p>{store.countryByIso.get(p.iso2)?.name ?? ''}</p><p class="credit">{t('games.photoBy', { author: p.author || t('games.unknownAuthor') })} · {t('sight.source', { licence: p.licence })}</p></div>
     <div class="do">
-      <button onclick={() => { store.sight = null; onFly(p); }}><Icon name="map" size={16} /> {t('sight.fly')}</button>
+      <button onclick={fly}><Icon name="map" size={16} /> {t('sight.fly')}</button>
       <button class="primary" onclick={wish} disabled={!!mine}><Icon name="heart" size={16} /> {mine ? t('sight.wished') : t('sight.wish')}</button>
     </div>
   </footer>

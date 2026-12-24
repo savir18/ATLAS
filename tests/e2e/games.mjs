@@ -65,6 +65,23 @@ await step('take me somewhere opens a country and closes again', async () => {
   await page.waitForFunction(() => window.__atlas.store.selection?.kind === 'country');
 });
 
+if (hasPhotos)
+  await step('a sight can be shown on the map and wished for', async () => {
+    const centre = () => page.evaluate(() => { const c = window.__atlas.map().getCenter(); return [c.lng, c.lat]; });
+    const seen = () => page.evaluate(() => { const s = window.__atlas.store.sight; return s.list[s.at]; });
+    for (const button of ['Show on the map', 'Add to wishlist']) {
+      await page.evaluate(() => { window.__atlas.store.screen = 'map'; });
+      await page.getByTestId('surprise').click();
+      const p = await seen();
+      await page.getByTestId('sight').getByRole('button', { name: button }).click();
+      await page.getByTestId('sight').waitFor({ state: 'detached' });
+      await page.waitForFunction(() => !window.__atlas.map().isMoving());
+      const [lon, lat] = await centre();
+      if (Math.abs(lon - p.lon) > 1 || Math.abs(lat - p.lat) > 1) throw new Error(`${button}: the map is at ${lon}, ${lat}, not at ${p.name}`);
+      if (button.startsWith('Add')) eq(await page.evaluate((n) => window.__atlas.store.livePlaces.find((x) => x.name === n)?.wishlist ? 1 : 0, p.name), 1, 'on the wishlist');
+    }
+  });
+
 await step('games home', async () => {
   await page.evaluate(() => (window.__atlas.store.screen = 'games'));
   await page.getByTestId('games').waitFor();

@@ -145,7 +145,7 @@ Click a companion to see only the visits you shared on the map.
 
 Open **Games** in the menu. Choose where (the world, a continent or India), how hard, a time limit if you like, and a flat map or the globe.
 
-- **Where in the world:** look at the photo, then click the small map where you think it was taken. Scroll to zoom into the photo. The closer your pin, the more of the 5,000 points you get.
+- **Photo guess:** look at the photo, then click the small map where you think it was taken. Scroll to zoom into the photo. The closer your pin, the more of the 5,000 points you get.
 - **Pin the city, Find it on the map, Mystery country:** answer on the map. Mystery country gives one clue at a time; fewer clues, more points.
 - **Flags, Capitals, Outlines:** ten questions, answered by clicking or with keys 1 to 4.
 - **Name them all:** type every country (or Indian state) you can think of.

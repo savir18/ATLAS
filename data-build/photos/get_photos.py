@@ -7,7 +7,7 @@ UA = {"User-Agent": "AtlasDataBuild/1.3 (https://github.com/savir18/ATLAS)"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 Image.MAX_IMAGE_PIXELS = 400_000_000
 # width -> most bytes allowed, highest and lowest quality
-SIZES = {3840: (1_050_000, 80, 56), 1920: (380_000, 80, 60), 480: (45_000, 74, 55)}
+SIZES = {3840: (740_000, 80, 48), 1920: (270_000, 78, 52), 480: (32_000, 72, 50)}
 out = sys.argv[1]
 os.makedirs(out, exist_ok=True)
 
@@ -52,7 +52,7 @@ for p in json.load(open(os.path.join(HERE, "picks.json"), encoding="utf-8")):
     sizes = []
     for width, (limit, hi, lo) in SIZES.items():
         s = im if im.width == width else im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)
-        for q in range(hi, lo - 1, -4):
+        for q in range(hi, lo - 1, -5):
             b = io.BytesIO()
             s.save(b, "WEBP", quality=q, method=4)
             if b.tell() <= limit:

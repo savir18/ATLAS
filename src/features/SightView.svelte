@@ -44,6 +44,7 @@
   h1 { font-size: clamp(1.5rem, 2.6vw, 2.8rem); margin: 0; }
   p { margin: 0; }
   .credit { opacity: 0.85; font-size: 0.86rem; margin-top: 4px; }
+  button:not(.primary) { background: var(--panel); color: var(--text); }
   .do { display: flex; flex-wrap: wrap; gap: 8px; }
   .x { position: absolute; top: 16px; right: 16px; }
   .turn { position: absolute; top: 45%; }

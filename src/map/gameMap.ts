@@ -129,14 +129,15 @@ export class GameMap {
   }
 
   /** Brings points into view, going the short way round the world. */
-  fit(points: { lat: number; lon: number }[], still: boolean): void {
+  fit(points: { lat: number; lon: number }[], still: boolean, covered = 0): void {
     if (!points.length) return;
+    this.map.resize(); // the small map beside a photo has just grown
     const lon0 = points[0].lon;
     const lons = points.map((p) => lon0 + ((((p.lon - lon0) % 360) + 540) % 360) - 180);
     const lats = points.map((p) => p.lat);
     const box = this.map.getContainer().getBoundingClientRect();
     const pad = Math.min(box.width, box.height) * 0.2;
-    this.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: { top: pad, left: pad, right: pad, bottom: Math.min(box.height * 0.45, pad + 90 * (this.o.textScale ?? 1)) }, maxZoom: 6, duration: still ? 0 : 900 });
+    this.map.fitBounds([[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]], { padding: { top: pad, left: pad, right: pad, bottom: Math.min(box.height * 0.6, covered + pad * 0.5) }, maxZoom: 6, duration: still ? 0 : 900 });
   }
   home(still: boolean): void {
     this.map.easeTo({ ...this.o.view, duration: still ? 0 : 600 });

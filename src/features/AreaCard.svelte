@@ -117,7 +117,7 @@
   {#if isCountry && cState && cState.regionsTotal > 0}
     <div class="progress-block">
       <div class="progress-label">{t('area.regionsVisited', { n: cState.regionsVisited, total: cState.regionsTotal })}</div>
-      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax={cState.regionsTotal} aria-valuenow={cState.regionsVisited}>
+      <div class="bar" role="progressbar" aria-label={t("stats.regions")} aria-valuemin="0" aria-valuemax={cState.regionsTotal} aria-valuenow={cState.regionsVisited}>
         <span style="width:{(100 * cState.regionsVisited) / cState.regionsTotal}%"></span>
       </div>
     </div>

@@ -21,7 +21,7 @@ async function clickAt(lon, lat, zoom = 4) {
 const next = () => page.getByTestId('next').click();
 /** The games screen, whatever was going on before. */
 async function home() {
-  await page.evaluate(() => (window.__atlas.store.screen = 'map'));
+  await page.evaluate(() => { window.__atlas.store.sight = null; window.__atlas.store.screen = 'map'; });
   await page.waitForTimeout(100);
   await page.evaluate(() => (window.__atlas.store.screen = 'games'));
 }
@@ -55,7 +55,7 @@ await step('take me somewhere opens a country and closes again', async () => {
   await page.getByTestId('surprise').click();
   if (hasPhotos) {
     await page.getByTestId('sight').waitFor();
-    await page.waitForFunction(() => document.querySelector('[data-testid=sight] img').naturalWidth >= 1900, null, { timeout: 60000 });
+    await page.waitForFunction(() => ((i) => i.complete && i.naturalWidth > 0 && /-(1920|3840)\.webp$/.test(i.currentSrc))(document.querySelector('[data-testid=sight] img')), null, { timeout: 60000 });
     await shot('games-sight');
     await axe('photo of a sight');
     await page.keyboard.press('Escape');
@@ -184,7 +184,7 @@ if (hasPhotos)
     const r = await round();
     const text = await page.getByTestId('play').innerText();
     if (text.includes(r.name) || text.includes(r.photo.author)) throw new Error('the answer is on the screen');
-    await page.waitForFunction(() => document.querySelector('[data-testid=game-photo] img').naturalWidth >= 1900, null, { timeout: 60000 });
+    await page.waitForFunction(() => ((i) => i.complete && i.naturalWidth > 0 && /-(1920|3840)\.webp$/.test(i.currentSrc))(document.querySelector('[data-testid=game-photo] img')), null, { timeout: 60000 });
     await shot('games-photo');
     await axe('photo game');
     await clickAt(r.lon, r.lat, 5);

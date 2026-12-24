@@ -30,6 +30,31 @@
     const k = z / zoom;
     place(cx - (cx - x) * k, cy - (cy - y) * k, z);
   }
+  // Two fingers zoom, one moves.
+  const fingers = new Map<number, { x: number; y: number }>();
+  const spread = () => { const [a, b] = [...fingers.values()]; return { gap: Math.hypot(a.x - b.x, a.y - b.y), cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 }; };
+  function down(e: PointerEvent): void {
+    if ((e.target as HTMLElement).closest('button')) return;
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    drag = { px: e.clientX, py: e.clientY, x, y };
+    box!.setPointerCapture(e.pointerId);
+  }
+  function move(e: PointerEvent): void {
+    if (!fingers.has(e.pointerId)) return;
+    if (fingers.size === 2) {
+      const was = spread();
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const is = spread();
+      const r = box!.getBoundingClientRect();
+      by(is.gap / Math.max(1, was.gap), is.cx - r.left - r.width / 2, is.cy - r.top - r.height / 2);
+      place(x + is.cx - was.cx, y + is.cy - was.cy, zoom);
+    } else if (drag) place(drag.x + e.clientX - drag.px, drag.y + e.clientY - drag.py, zoom);
+  }
+  function up(e: PointerEvent): void {
+    fingers.delete(e.pointerId);
+    const [rest] = fingers.values();
+    drag = rest ? { px: rest.x, py: rest.y, x, y } : null;
+  }
   function wheel(e: WheelEvent): void {
     e.preventDefault();
     const r = box!.getBoundingClientRect();
@@ -44,13 +69,7 @@
 
 <div
   class="view" class:hidden class:grab={zoom > 1} bind:this={box} role="group" aria-label={t('games.photo.title')} data-testid="game-photo" data-loaded={loaded}
-  onpointerdown={(e) => {
-    if ((e.target as HTMLElement).closest('button')) return;
-    drag = { px: e.clientX, py: e.clientY, x, y };
-    box!.setPointerCapture(e.pointerId);
-  }}
-  onpointermove={(e) => drag && place(drag.x + e.clientX - drag.px, drag.y + e.clientY - drag.py, zoom)}
-  onpointerup={() => (drag = null)} onpointercancel={() => (drag = null)}
+  onpointerdown={down} onpointermove={move} onpointerup={up} onpointercancel={up}
   ondblclick={(e) => { const r = box!.getBoundingClientRect(); by(zoom > 1 ? 0.01 : 2.5, e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2); }}
 >
   <!-- The larger file is used on 4K and high-density screens, and as soon as you zoom in. -->
@@ -65,6 +84,8 @@
 <style>
   .view { position: absolute; inset: 0; overflow: hidden; background: #0b1116; touch-action: none; user-select: none; }
   .view.hidden { visibility: hidden; }
+  /* On a phone the photo sits above the map, not under it. */
+  @container games (max-width: 40rem) { .view { bottom: calc(42% + 8px); } }
   .grab { cursor: grab; }
   .grab:active { cursor: grabbing; }
   img { width: 100%; height: 100%; object-fit: cover; will-change: transform; }

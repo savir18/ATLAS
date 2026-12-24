@@ -149,9 +149,11 @@
     scores = [...scores, score];
     km = [...km, distance];
     phase = 'reveal';
-    if (point && gm) requestAnimationFrame(() => gm?.fit([...(guess ? [guess] : []), point!], still));
-    else if (target && gm) requestAnimationFrame(() => gm?.fit([target!], still));
+    if (point && gm) requestAnimationFrame(() => gm?.fit([...(guess ? [guess] : []), point!], still, card()));
+    else if (target && gm) requestAnimationFrame(() => gm?.fit([target!], still, card()));
   }
+  /** How much of the map the result card covers. */
+  const card = () => { const r = document.querySelector('.play .result')?.getBoundingClientRect(); return r ? mapEl!.getBoundingClientRect().bottom - r.top : 0; };
   function confirm(): void {
     if (!point || !guess || phase !== 'guess') return;
     const d = haversineKm(guess.lat, guess.lon, point.lat, point.lon);
@@ -361,6 +363,9 @@
   .corner { inset: auto 16px 16px auto; width: min(26rem, 46cqi); height: min(17rem, 40vh); border-radius: 14px; overflow: hidden; border: 2px solid var(--panel); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45); z-index: 2; }
   .corner.open { width: min(70rem, 82cqi); height: min(44rem, 72vh); }
   .corner .gmap { bottom: 46px; }
+  /* The full credit line is one tap away, and shown on the large map. */
+  .corner:not(.open) :global(.maplibregl-ctrl-attrib-inner), .corner:not(.open) :global(.maplibregl-ctrl-group) { display: none; }
+  .corner:not(.open) :global(.maplibregl-ctrl-attrib) { background: transparent; }
   .corner-bar { position: absolute; inset: auto 0 0 0; height: 46px; display: flex; gap: 6px; padding: 5px 6px; background: var(--panel); }
   .corner-bar button { justify-content: center; }
   /* On a phone the question fills the top; there one zooms with two fingers. */
@@ -404,8 +409,8 @@
   .great { background: #1f9d61; } .good { background: #cfa400; } .fair { background: #d9742b; } .mark.miss { background: #69727d; }
   @container games (max-width: 40rem) {
     .options { grid-template-columns: 1fr; }
-    .corner { inset: auto 8px 8px 8px; width: auto; height: 38vh; }
-    .corner.open { width: auto; height: 66vh; }
+    .corner { inset: auto 8px 8px 8px; width: auto; height: calc(42% - 8px); }
+    .corner.open { width: auto; height: 74%; }
     .result { bottom: 42px; left: 8px; right: 8px; }
     .result .primary { width: 100%; justify-content: center; }
   }

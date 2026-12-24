@@ -379,7 +379,6 @@
   .result { left: 16px; right: 16px; bottom: 34px; margin: 0 auto; max-width: 62rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 14px 20px; }
   .result h1 { font-size: 1.45rem; margin: 0; }
   .result p { margin: 0; color: var(--muted); }
-  @container (max-width: 700px) { .result { bottom: 66px; } }
   .credit { font-size: 0.86rem; }
   .figure { display: grid; text-align: right; }
   .figure strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
@@ -407,7 +406,7 @@
     .options { grid-template-columns: 1fr; }
     .corner { inset: auto 8px 8px 8px; width: auto; height: 38vh; }
     .corner.open { width: auto; height: 66vh; }
-    .result { bottom: 8px; left: 8px; right: 8px; }
+    .result { bottom: 42px; left: 8px; right: 8px; }
     .result .primary { width: 100%; justify-content: center; }
   }
 </style>

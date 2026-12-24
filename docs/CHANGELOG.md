@@ -3,7 +3,7 @@
 ## 1.3.0
 
 **Games.** A new section with eight of them, on a flat map or a globe, for the whole world, one continent or India:
-- Photo guess: look at a 4K photo and put a pin where it was taken
+- Photo guess: look at one of 288 photos in 4K and put a pin where it was taken
 - Pin the city, Find it on the map, Mystery country (guess from the weather, size and neighbours), Flags, Capitals, Outlines, Name them all
 - A daily challenge that is the same for everyone, with a streak; three difficulty levels, optional timer, best scores, results to copy
 

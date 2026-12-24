@@ -1,7 +1,7 @@
 {
   "name": "atlas",
   "private": true,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,7 @@
     "e2e": "node tests/e2e/smoke.mjs",
     "e2e:features": "node tests/e2e/features.mjs",
     "e2e:games": "node tests/e2e/games.mjs",
+    "e2e:holo": "node tests/e2e/holo.mjs",
     "e2e:visual": "node tests/e2e/visual.mjs",
     "e2e:web": "node tests/e2e/web.mjs",
     "e2e:scale": "node tests/e2e/scale.mjs",
@@ -29,6 +30,7 @@
     "maplibre-contour": "^0.2.0",
     "maplibre-gl": "^6.23.1",
     "pmtiles": "^4.5.0",
+    "three": "^0.188.0",
     "uplot": "^1.6.32"
   },
   "devDependencies": {
@@ -37,6 +39,7 @@
     "@tsconfig/svelte": "^5.0.9",
     "@types/geojson": "^7946.0.16",
     "@types/node": "^22.20.8",
+    "@types/three": "^0.188.0",
     "axe-core": "^4.14.1",
     "cldr-core": "^45.0.0",
     "cldr-localenames-modern": "^45.0.0",

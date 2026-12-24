@@ -41,7 +41,7 @@ Map style
   @protomaps/basemaps style layers (BSD-3-Clause).
 
 Software
-  MapLibre GL JS and maplibre-contour (BSD-3-Clause), Tauri (MIT/Apache-2.0), Svelte (MIT),
+  MapLibre GL JS and maplibre-contour (BSD-3-Clause), three.js (MIT, © three.js authors), Tauri (MIT/Apache-2.0), Svelte (MIT),
   SQLite (public domain), Turf (MIT), rusqlite (MIT), flate2 (MIT/Apache-2.0).
 
 Climate averages: CHELSA V2.1 climatologies 1981-2010 (Karger et al. 2017, Climatologies at high resolution for the earth's land surface areas, Scientific Data 4, 170122), CC BY 4.0. Averaged to a 0.25 degree grid and rounded for Atlas.

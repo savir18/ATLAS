@@ -482,7 +482,7 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
 @container app (max-width: 44rem) {
   .app.app, .app.app.has-panel, .app.app.has-card, .app.app.has-panel.has-card { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
   .app.app.poster { grid-template-columns: minmax(0, 1fr) !important; }
-  .app > .panel, .app > .card, .app > .map-wrap, .app > .games { grid-column: 1; grid-row: 1; }
+  .app > .panel, .app > .card, .app > .map-wrap, .app > .games, .app > .holo { grid-column: 1; grid-row: 1; }
   .app > .rail { grid-column: 1; grid-row: 2; flex-direction: row; gap: 2px; padding: 4px 6px calc(4px + env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--border); overflow: auto hidden; scrollbar-width: none; }
   .rail .brand { display: none; }
   .rail .rail-btn { flex: none; min-width: 4.5rem; padding: 6px 2px; }
@@ -492,6 +492,7 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
   .rail .rail-btn { order: 3; }
   .rail .rail-btn[data-screen='map'] { order: 1; }
   .rail .rail-btn[data-screen='games'] { order: 2; }
+  .rail .rail-btn[data-screen='hologram'] { order: 3; }
   .app > .map-wrap { isolation: isolate; }
   .app > .panel { border: 0; }
   .app > .card { align-self: end; max-height: 64%; border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.28); }

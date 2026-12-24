@@ -117,12 +117,12 @@ export function climateAt(c: ClimateGrid, lat: number, lon: number, elevation: n
 /** Day highs people usually find easy for walking around, and rain that still leaves most days dry. */
 export const MILD = { min: 13, max: 34.5, rain: 140 };
 
-function penalty(c: MonthlyClimate, m: number): number {
-  const heat = Math.max(0, c.hi[m] - MILD.max) / 5;
-  const cold = Math.max(0, MILD.min - c.hi[m]) / 5;
-  const wet = Math.max(0, c.rain[m] - MILD.rain) / 60;
-  return heat + cold + wet;
+function unease(hi: number, rain: number): number {
+  return Math.max(0, hi - MILD.max) / 5 + Math.max(0, MILD.min - hi) / 5 + Math.max(0, rain - MILD.rain) / 60;
 }
+const penalty = (c: MonthlyClimate, m: number): number => unease(c.hi[m], c.rain[m]);
+/** 1 for a mild and fairly dry month, falling to 0 as it gets hot, cold or wet. */
+export const comfort = (hi: number, rain: number): number => Math.max(0, 1 - unease(hi, rain) / 1.4);
 
 /** Months (1-12) that are mild and fairly dry; if there are none, the up to four that come closest. */
 export function pleasantMonths(c: MonthlyClimate): { months: number[]; ideal: boolean } {

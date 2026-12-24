@@ -29,7 +29,7 @@
   const act = (key: string, label: string, icon: string, run: () => void | Promise<void>, sub = ''): Item => ({ key: `a:${key}`, label, sub, icon, kind: t('palette.action'), run });
   const SCREENS: [Screen, string][] = [
     ['places', 'list'], ['trips', 'route'], ['treks', 'mountain'], ['peaks', 'flag'], ['timeline', 'clock'], ['countries', 'globe'], ['stats', 'stats'],
-    ['insights', 'bulb'], ['achievements', 'trophy'], ['games', 'game'], ['studio', 'image'], ['settings', 'settings'], ['trash', 'trash'], ['about', 'info'],
+    ['insights', 'bulb'], ['achievements', 'trophy'], ['games', 'game'], ['hologram', 'holo'], ['studio', 'image'], ['settings', 'settings'], ['trash', 'trash'], ['about', 'info'],
   ];
   const actions: Item[] = [
     ...SCREENS.map(([id, icon]) => act(id, t('palette.open', { name: t(`nav.${id}`) }), icon, () => void (store.screen = id))),

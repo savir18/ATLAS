@@ -69,5 +69,13 @@ await h.step('sample data opens separately and can be left', async () => {
   await page.waitForSelector('[data-testid=map][data-ready=true]');
   await page.waitForFunction(() => window.__atlas.store.livePlaces.length === 1);
 });
+await h.step('the hologram opens from its own link', async () => {
+  await page.goto('about:blank');
+  await page.goto(`${site.url.replace(/#.*$/, '')}#hologram`);
+  await page.waitForSelector('[data-testid=hologram][data-ready=true]', { timeout: 120000 });
+  await page.getByTestId('layer-good').click();
+  await page.getByTestId('good-list').getByRole('button').first().waitFor();
+  await h.shot('web-hologram');
+});
 await h.finish();
 site.close();

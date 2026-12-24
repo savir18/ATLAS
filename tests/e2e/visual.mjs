@@ -20,7 +20,7 @@ const measure = () => page.evaluate(() => {
   const W = innerWidth, H = innerHeight;
   const scroller = (e) => { for (let p = e.parentElement; p; p = p.parentElement) { const o = getComputedStyle(p); if (/(auto|scroll)/.test(o.overflowY + o.overflowX)) return p; } return null; };
   for (const e of document.querySelectorAll('.app *, .toasts *, .overlay *')) {
-    if (e.closest('.maplibregl-canvas-container, svg, .sr-only, .maplibregl-popup')) continue;
+    if (e.closest('.maplibregl-canvas-container, .names, svg, .sr-only, .maplibregl-popup')) continue;
     const r = e.getBoundingClientRect();
     if (!r.width || !r.height) continue;
     const cs = getComputedStyle(e);
@@ -125,6 +125,9 @@ const SCREENS = {
   'game-over': async () => { for (let i = 0; i < 10; i++) { await page.keyboard.press('2'); await page.getByTestId('next').click(); } await page.getByTestId('game-over').waitFor(); },
   'game-photo': async () => { if (await hasPhotos()) { await play('photo'); await page.waitForTimeout(2500); } },
   'game-photo-answer': async () => { if (await hasPhotos()) { const b = await page.getByTestId('game-map').boundingBox(); await page.mouse.click(b.x + b.width * 0.55, b.y + b.height * 0.5); await page.getByTestId('confirm').click(); await page.waitForTimeout(1500); } },
+  hologram: async () => { await pick(() => { window.__atlas.store.screen = 'hologram'; }); await page.waitForSelector('[data-testid=hologram][data-ready=true]', { timeout: 90000 }); await page.getByTestId('layer-good').click(); await page.waitForTimeout(1500); },
+  'hologram-country': async () => { await page.getByTestId('good-list').getByRole('button').first().click(); await page.waitForTimeout(2500); },
+  'hologram-travels': async () => { await page.keyboard.press('Escape'); await page.getByTestId('layer-travels').click(); await page.getByTestId('holo-reset').click(); await page.waitForTimeout(2000); },
   sight: async () => { await page.evaluate(() => (window.__atlas.store.screen = 'map')); if (await hasPhotos()) { await page.getByTestId('surprise').click(); await page.waitForTimeout(2500); } },
   shortcuts: async () => { await pick(() => { const s = window.__atlas.store; s.toasts = []; s.sight = null; s.selection = null; s.shortcutsOpen = true; }); },
   'first-run': async () => { await pick(() => { window.__atlas.store.shortcutsOpen = false; }); await pick(() => window.__atlas.store.setSetting('onboarded', false)); },

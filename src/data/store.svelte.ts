@@ -25,7 +25,7 @@ import { bridge } from './bridge';
 export type Theme = 'system' | 'light' | 'dark' | 'vintage' | 'minimal' | 'high-contrast';
 export type Units = 'metric' | 'imperial';
 export type MapMode = 'explore' | 'status' | 'scratch' | 'heatmap';
-export type Screen = 'map' | 'places' | 'trips' | 'treks' | 'peaks' | 'timeline' | 'stats' | 'countries' | 'achievements' | 'insights' | 'studio' | 'games' | 'settings' | 'about' | 'trash';
+export type Screen = 'map' | 'places' | 'trips' | 'treks' | 'peaks' | 'timeline' | 'stats' | 'countries' | 'achievements' | 'insights' | 'studio' | 'games' | 'hologram' | 'settings' | 'about' | 'trash';
 
 export interface Filters {
   visited: boolean;
@@ -155,6 +155,8 @@ class AppStore {
   info = $state.raw<Record<string, unknown>>({});
 
   screen = $state<Screen>('map');
+  /** Games and the hologram take the whole window; the map behind them rests. */
+  full = $derived(this.screen === 'games' || this.screen === 'hologram');
   selection = $state<Selection | null>(null);
   paletteOpen = $state(false);
   /** Text size setting times the enlargement for very large screens. */

@@ -33,6 +33,7 @@
   import { photos } from './data/gamesRepo';
   import SightView from './features/SightView.svelte';
   import GamesScreen from './features/games/GamesScreen.svelte';
+  import HoloScreen from './features/holo/HoloScreen.svelte';
   import ShortcutsDialog from './features/ShortcutsDialog.svelte';
   import ReplayBar from './features/ReplayBar.svelte';
   import { buildTimeline, frameAt } from './core/replay';
@@ -67,6 +68,7 @@
 
   const screens = [
     { id: 'map', icon: 'map', label: 'nav.map', key: '' },
+    { id: 'hologram', icon: 'holo', label: 'nav.hologram', key: '' },
     { id: 'places', icon: 'list', label: 'nav.places', key: '' },
     { id: 'trips', icon: 'route', label: 'nav.trips', key: '' },
     { id: 'treks', icon: 'mountain', label: 'nav.treks', key: '' },
@@ -210,7 +212,7 @@
   });
   $effect(() => {
     // Never behind something that hides the map: that would only cost battery.
-    ctl?.setSpin(store.settings.globe && store.settings.spin && !reducedMotion && store.screen !== 'games' && !store.sight);
+    ctl?.setSpin(store.settings.globe && store.settings.spin && !reducedMotion && !store.full && !store.sight);
   });
   $effect(() => {
     store.screenScale = Math.round((store.settings.uiScale ?? 1) * roomScale * 100) / 100;
@@ -464,6 +466,7 @@
         e.preventDefault();
         store.paletteOpen = true;
       } else if (e.key === '?') store.shortcutsOpen = !store.shortcutsOpen;
+      else if (store.full) return; // the rest are for the map
       else if (e.key === 'e') void store.setSetting('mode', 'explore');
       else if (e.key === 's') void store.setSetting('mode', 'status');
       else if (e.key === 'c') void store.setSetting('mode', 'scratch');
@@ -522,7 +525,7 @@
   }
 </script>
 
-<div class="app" class:has-panel={store.screen !== 'map' && store.screen !== 'games' && !store.poster} class:has-card={!!store.selection && store.screen !== 'games' && !store.poster} class:in-games={store.screen === 'games'} class:poster={store.poster}>
+<div class="app" class:has-panel={store.screen !== 'map' && !store.full && !store.poster} class:has-card={!!store.selection && !store.full && !store.poster} class:in-games={store.full} class:poster={store.poster}>
   <nav class="rail" aria-label={t('nav.label')}>
     <div class="brand" title="Atlas"><Icon name="pin" size={22} /></div>
     {#each screens as s}
@@ -534,7 +537,8 @@
   </nav>
 
   {#if store.screen === 'games' && store.ready}<GamesScreen {theme} />{/if}
-  {#if store.screen !== 'map' && store.screen !== 'games' && !store.poster}
+  {#if store.screen === 'hologram' && store.ready}<HoloScreen onOpen={(s) => { store.screen = 'map'; openFromPanel(s); }} />{/if}
+  {#if store.screen !== 'map' && !store.full && !store.poster}
     <section class="panel" bind:this={panelEl} aria-label={t(`nav.${store.screen}`)} tabindex="0">
       {#if store.screen === 'places'}<PlacesPanel onOpen={openFromPanel} />
       {:else if store.screen === 'trips'}<TripsPanel onOpen={openFromPanel} onFit={fitTrip} />
@@ -578,7 +582,7 @@
   {#if store.poster}
     <button class="poster-exit" onclick={() => (store.poster = false)}>{t('poster.exit')}</button>
   {/if}
-  {#if store.selection && store.screen !== 'games' && !store.poster}
+  {#if store.selection && !store.full && !store.poster}
     <aside class="card" aria-label={t('card.label')} tabindex="0">
       <button class="icon-btn close" onclick={() => (store.selection = null)} aria-label={t('common.close')}><Icon name="close" /></button>
       {#key store.selection}
@@ -592,9 +596,9 @@
   {#if store.paletteOpen}
     <SearchPalette onPick={openFromPanel} onClose={() => (store.paletteOpen = false)} />
   {/if}
-  {#if store.sight}<SightView onFly={(p) => ctl?.flyTo(p.lon, p.lat, 8)} />{/if}
+  {#if store.sight}<SightView onFly={(p) => { if (store.full) store.screen = 'map'; ctl?.flyTo(p.lon, p.lat, 8); }} />{/if}
   {#if store.shortcutsOpen}<ShortcutsDialog />{/if}
-  {#if store.ready && !store.settings.onboarded && store.screen !== 'games'}
+  {#if store.ready && !store.settings.onboarded && !store.full}
     <Onboarding />
   {/if}
   <Toasts onUndo={doUndo} />

@@ -158,6 +158,12 @@ await step('opening it again and again leaves nothing behind', async () => {
   eq(await page.locator('.scene').count(), 0, 'canvases left');
   ok(await page.evaluate(() => window.__atlas.map().getCanvas().getContext('webgl2')?.isContextLost() === false), 'the map lost its graphics');
 });
+await step('opens straight on travels with colours and beams', async () => {
+  await open();
+  eq(await page.getByTestId('layer-travels').getAttribute('aria-checked'), 'true', 'first layer for someone with places');
+  await page.waitForFunction(() => { const s = window.__atlas.holo(); return s.beams > 10 && s.arcs && s.coloured; }, null, { timeout: 15000 });
+  await page.evaluate(() => (window.__atlas.store.screen = 'map'));
+});
 await step('works with reduced motion, on a phone', async () => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 390, height: 780 });

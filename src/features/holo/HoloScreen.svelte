@@ -167,8 +167,8 @@
     const r = (s: string) => (states?.features ?? []).filter((f) => store.status.regions.get(String(f.properties?.code))?.status === s && statusOf(String(f.properties?.iso2)) !== 'visited');
     const areas = [
       { features: c('partial'), colour: 'rgba(20, 190, 170, 0.45)' },
-      { features: c('wishlist'), colour: 'rgba(255, 140, 24, 0.6)' },
-      { features: r('wishlist'), colour: 'rgba(255, 140, 24, 0.6)' },
+      { features: c('wishlist'), colour: 'rgba(255, 140, 24, 0.9)' },
+      { features: r('wishlist'), colour: 'rgba(255, 140, 24, 0.9)' },
       { features: c('visited'), colour: 'rgba(40, 255, 200, 1)' },
       { features: r('visited'), colour: 'rgba(40, 255, 200, 1)' },
     ];
@@ -179,8 +179,8 @@
   });
   $effect(() => holo?.show(layer, month));
   $effect(() => {
-    const list = beams;
-    const id = setTimeout(() => holo?.setBeams(list), 60);
+    const [at, list] = [holo, beams]; // read here, so that the effect runs again when the scene is ready
+    const id = setTimeout(() => at?.setBeams(list), 60);
     return () => clearTimeout(id);
   });
   $effect(() => holo?.setArcs(layer === 'travels' ? legs : []));
@@ -415,86 +415,86 @@
   .names :global(span) { position: absolute; left: 0; top: 0; white-space: nowrap; font-size: 0.8rem; letter-spacing: 0.02em; color: #d9f6ff; text-shadow: 0 0 3px #00131f, 0 0 8px #00131f, 0 0 2px #00131f; will-change: transform; }
   .names :global(span[hidden]) { display: none; }
   .names :global(.chosen) { font-size: 1.05rem; font-weight: 700; color: #fff; }
-  .names :global(.mark) { padding-top: 38px; font-size: 0.95rem; font-weight: 700; color: #fff; }
+  .names :global(.mark) { padding-top: 2.71rem; font-size: 0.95rem; font-weight: 700; color: #fff; }
   .names :global(.mark::before) { content: ''; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 8px #7fe3ff; }
-  .tip { position: absolute; transform: translate(16px, 14px); pointer-events: none; display: flex; gap: 8px; align-items: center; padding: 5px 10px; border-radius: 8px; background: rgb(4 18 30 / 0.92); border: 1px solid rgb(var(--c) / 0.4); font-size: 0.9rem; }
+  .tip { position: absolute; transform: translate(16px, 14px); pointer-events: none; display: flex; gap: 0.57rem; align-items: center; padding: 5px 0.71rem; border-radius: 0.57rem; background: rgb(4 18 30 / 0.92); border: 1px solid rgb(var(--c) / 0.4); font-size: 0.9rem; }
   .tip img { width: 1.6rem; border-radius: 2px; }
-  .glass { background: rgb(5 17 28 / 0.93); border: 1px solid rgb(var(--c) / 0.28); border-radius: 14px; }
+  .glass { background: rgb(5 17 28 / 0.93); border: 1px solid rgb(var(--c) / 0.28); border-radius: 1rem; }
   .holo button { background: rgb(var(--c) / 0.08); border: 1px solid rgb(var(--c) / 0.26); color: var(--ink); }
   .holo button:hover:not(:disabled) { background: rgb(var(--c) / 0.18); }
   .holo button:focus-visible, .scene:focus-visible { outline: 2px solid #9beaff; }
   .holo button.on, .holo button.on:hover, .holo button.main, .holo button.main:hover:not(:disabled) { background: #7fe3ff; border-color: #7fe3ff; color: #03202d; }
-  .side { position: absolute; left: 14px; top: 14px; bottom: 14px; width: 18.5rem; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; scrollbar-width: thin; scrollbar-color: rgb(var(--c) / 0.35) transparent; }
+  .side { position: absolute; left: 1rem; top: 1rem; bottom: 1rem; width: 18.5rem; padding: 1rem; overflow-y: auto; display: flex; flex-direction: column; gap: 0.86rem; scrollbar-width: thin; scrollbar-color: rgb(var(--c) / 0.35) transparent; }
   .side > * { flex: none; }
   h1 { margin: 0; font-size: 1.3rem; }
   h2 { margin: 0; font-size: 1.02rem; }
   p { margin: 0; }
   .dim { color: var(--soft); }
   .small { font-size: 0.82rem; }
-  .layers { display: grid; gap: 6px; }
-  .layers button { display: flex; align-items: center; gap: 10px; text-align: left; justify-content: flex-start; }
-  .months { display: flex; gap: 8px; align-items: center; }
+  .layers { display: grid; gap: 0.43rem; }
+  .layers button { display: flex; align-items: center; gap: 0.71rem; text-align: left; justify-content: flex-start; }
+  .months { display: flex; gap: 0.57rem; align-items: center; }
   .round { flex: none; border-radius: 50%; width: 2.3rem; height: 2.3rem; padding: 0; display: grid; place-items: center; }
   .ticks { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
   .ticks button { padding: 0; height: 1.9rem; min-width: 0; font-size: 0.8rem; border-radius: 5px; justify-content: center; }
   .ticks .one { display: none; }
   .scale i { display: block; height: 8px; border-radius: 4px; }
   .scale p { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--soft); margin-top: 4px; }
-  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.43rem; }
   .list li { position: relative; }
-  .row { width: 100%; display: flex; gap: 10px; align-items: center; text-align: left; padding: 6px; padding-right: 2.9rem; justify-content: flex-start; }
-  .row.bare { padding-right: 8px; }
-  .row img, .ph { flex: none; width: 4.1rem; height: 3rem; object-fit: cover; border-radius: 6px; }
+  .row { width: 100%; display: flex; gap: 0.71rem; align-items: center; text-align: left; padding: 0.43rem; padding-right: 2.9rem; justify-content: flex-start; }
+  .row.bare { padding-right: 0.57rem; }
+  .row img, .ph { flex: none; width: 4.1rem; height: 3rem; object-fit: cover; border-radius: 0.43rem; }
   .ph { display: grid; place-items: center; background: rgb(255 160 40 / 0.18); color: #ffb95c; }
   .what { min-width: 0; display: grid; line-height: 1.3; }
   .what b { font-size: 0.92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .what small { color: var(--soft); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .what em { color: #ffc277; font-style: normal; }
-  .list .mini { position: absolute; right: 7px; top: 50%; transform: translateY(-50%); width: 2.1rem; height: 2.1rem; padding: 0; display: grid; place-items: center; }
-  .sums { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .list .mini { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); width: 2.1rem; height: 2.1rem; padding: 0; display: grid; place-items: center; }
+  .sums { margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.43rem; }
   .sums div { display: flex; flex-direction: column-reverse; }
   .sums dd { margin: 0; font-size: 1.7rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .sums dt { color: var(--soft); font-size: 0.82rem; }
-  .keys { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 0.85rem; }
-  .keys i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
-  .land { position: absolute; right: 14px; top: 14px; width: 21.6rem; max-height: calc(100% - 90px); overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .keys { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.43rem 1rem; font-size: 0.85rem; }
+  .keys i { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.43rem; vertical-align: -1px; }
+  .land { position: absolute; right: 1rem; top: 1rem; width: 21.6rem; max-height: calc(100% - 90px); overflow-y: auto; padding: 1.14rem; display: flex; flex-direction: column; gap: 0.71rem; }
   .land > * { flex: none; }
-  .land h2 { font-size: 1.25rem; display: flex; gap: 10px; align-items: center; padding-right: 2.2rem; }
+  .land h2 { font-size: 1.25rem; display: flex; gap: 0.71rem; align-items: center; padding-right: 2.2rem; }
   .land h2 img { width: 2rem; border-radius: 3px; }
-  .land .x { position: absolute; right: 10px; top: 10px; padding: 0; width: 2rem; height: 2rem; display: grid; place-items: center; }
-  .pill { align-self: flex-start; border: 1px solid rgb(var(--c) / 0.4); border-radius: 99px; padding: 2px 10px; font-size: 0.82rem; }
+  .land .x { position: absolute; right: 0.71rem; top: 0.71rem; padding: 0; width: 2rem; height: 2rem; display: grid; place-items: center; }
+  .pill { align-self: flex-start; border: 1px solid rgb(var(--c) / 0.4); border-radius: 7.07rem; padding: 2px 0.71rem; font-size: 0.82rem; }
   .year { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; }
   .year button { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; height: 5.2rem; padding: 3px 0; min-width: 0; font-size: 0.82rem; border-radius: 5px; border-color: transparent; }
   .year i { width: 60%; border-radius: 3px; background: #7dff9a; }
   .year .on i { background: #04543a; }
-  .views { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
-  .views button { flex: none; padding: 0; overflow: hidden; border-radius: 8px; }
+  .views { display: flex; gap: 0.43rem; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin; }
+  .views button { flex: none; padding: 0; overflow: hidden; border-radius: 0.57rem; }
   .views img { display: block; width: 7.4rem; height: 5rem; object-fit: cover; }
-  .tools { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 6px; }
+  .tools { position: absolute; right: 1rem; bottom: 1rem; display: flex; gap: 0.43rem; }
   .tools button { width: 2.6rem; height: 2.6rem; padding: 0; display: grid; place-items: center; background: rgb(5 17 28 / 0.86); }
   .tools button.on { background: #7fe3ff; }
-  .note { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); padding: 20px; max-width: 24rem; display: grid; gap: 12px; z-index: 3; }
+  .note { position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); padding: 1.43rem; max-width: 24rem; display: grid; gap: 0.86rem; z-index: 3; }
   .wait { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--soft); }
   .fold { background: #000; }
-  .fold-bar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 14px; justify-content: space-between; align-items: end; font-size: 0.85rem; color: #7fa5b5; }
+  .fold-bar { position: absolute; left: 0.86rem; right: 0.86rem; bottom: 0.86rem; display: flex; gap: 1rem; justify-content: space-between; align-items: end; font-size: 0.85rem; color: #7fa5b5; }
   .fold-bar p { max-width: 21rem; }
   @container holo (max-width: 900px) and (min-width: 700px) { .side { width: 16rem; } .land { width: 15.5rem; } .year { grid-template-columns: repeat(6, 1fr); } }
   /* Phones: controls along the bottom, the globe above them. */
   @container holo (max-width: 699px) {
-    .side { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 46%; border-radius: 16px 16px 0 0; border-width: 1px 0 0; padding: 12px; gap: 10px; }
+    .side { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 46%; border-radius: 1.14rem 1.14rem 0 0; border-width: 1px 0 0; padding: 0.86rem; gap: 0.71rem; }
     h1 { display: none; }
     .ticks { grid-template-columns: repeat(12, 1fr); }
     .ticks button { height: 2.1rem; }
     .ticks .full { display: none; }
     .ticks .one { display: inline; }
-    .layers { display: flex; overflow-x: auto; margin: 0 -12px; padding: 0 12px; scrollbar-width: none; }
+    .layers { display: flex; overflow-x: auto; margin: 0 -0.86rem; padding: 0 0.86rem; scrollbar-width: none; }
     .layers button { flex: none; }
-    .list { display: flex; overflow-x: auto; margin: 0 -12px; padding: 0 12px 4px; scrollbar-width: none; }
+    .list { display: flex; overflow-x: auto; margin: 0 -0.86rem; padding: 0 0.86rem 4px; scrollbar-width: none; }
     .list li { flex: none; width: 15.5rem; }
     /* The card takes the place of the controls, so the globe stays in view. */
-    .land { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 52%; border-radius: 16px 16px 0 0; border-width: 1px 0 0; padding: 12px; gap: 8px; }
+    .land { left: 0; right: 0; bottom: 0; top: auto; width: auto; max-height: 52%; border-radius: 1.14rem 1.14rem 0 0; border-width: 1px 0 0; padding: 0.86rem; gap: 0.57rem; }
     .holo:has(.land) .side { visibility: hidden; }
     .year button { height: 4.4rem; }
-    .tools { bottom: auto; top: 10px; right: 10px; flex-direction: column; }
+    .tools { bottom: auto; top: 0.71rem; right: 0.71rem; flex-direction: column; }
   }
 </style>

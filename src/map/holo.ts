@@ -255,12 +255,13 @@ export class Hologram {
     const was = this.travels;
     this.travels = this.picture(ctx.canvas);
     this.travels.premultiplyAlpha = false;
-    if (this.shared.uTintB.value === was) this.shared.uTintB.value = this.travels;
+    if (this.shared.uTintB.value === (was ?? (this.onTravels ? this.empty : null))) this.shared.uTintB.value = this.travels;
     if (this.shared.uTintA.value === was) this.shared.uTintA.value = this.travels;
     was?.dispose();
   }
   /** Blends to another colouring of the land. */
   show(layer: WeatherLayer | 'travels' | 'day', month: number): void {
+    this.onTravels = layer === 'travels';
     const next = layer === 'travels' ? (this.travels ?? this.empty) : layer === 'day' ? this.empty : this.data(bleed(weatherPixels(this.o.climate, this.grid.cell, layer, month), this.grid.cols, this.grid.rows), this.grid.cols, this.grid.rows, RGBAFormat, UnsignedByteType);
     const u = this.shared;
     // A quick second change starts from what was coming, not from the start.
@@ -275,6 +276,7 @@ export class Hologram {
     if (this.o.still) u.uDay.value = this.dayTo;
   }
   private dayTo = 0;
+  private onTravels = false;
   private drop(t: Texture, ...keep: Texture[]): void {
     if (t !== this.empty && t !== this.travels && !keep.includes(t)) t.dispose();
   }
@@ -712,8 +714,8 @@ export class Hologram {
   }
 
   /** For the end-to-end tests. */
-  state(): { lat: number; lon: number; dist: number; chosen: string | null; beams: number; arcs: boolean; scale: number; bloom: boolean; at: (lat: number, lon: number) => { x: number; y: number; front: number } } {
-    return { lat: this.lat, lon: this.lon, dist: this.dist, chosen: this.chosen, beams: this.beamList.length, arcs: !!this.arcs, scale: this.scale, bloom: this.bloom.enabled, at: (a, b) => this.project(a, b) };
+  state(): { lat: number; lon: number; dist: number; chosen: string | null; beams: number; arcs: boolean; coloured: boolean; scale: number; bloom: boolean; at: (lat: number, lon: number) => { x: number; y: number; front: number } } {
+    return { lat: this.lat, lon: this.lon, dist: this.dist, chosen: this.chosen, beams: this.beamList.length, arcs: !!this.arcs, coloured: this.shared.uTintB.value !== this.empty, scale: this.scale, bloom: this.bloom.enabled, at: (a, b) => this.project(a, b) };
   }
 
   destroy(): void {

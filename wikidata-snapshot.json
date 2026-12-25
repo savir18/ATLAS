@@ -1,0 +1,4785 @@
+{
+ "fetched": "2026-12-22",
+ "source": "Wikidata (CC0) via query.wikidata.org",
+ "countries": {
+  "AC": {
+   "calling": [
+    "+247"
+   ],
+   "tld": [
+    ".ac"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "AD": {
+   "calling": [
+    "+376"
+   ],
+   "tld": [
+    ".ad"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "AE": {
+   "calling": [
+    "+971"
+   ],
+   "tld": [
+    ".ae",
+    ".امارات"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "G"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "AF": {
+   "calling": [
+    "+93"
+   ],
+   "tld": [
+    ".af"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "AG": {
+   "calling": [
+    "+1268"
+   ],
+   "tld": [
+    ".ag"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "AI": {
+   "calling": [
+    "+1264"
+   ],
+   "tld": [
+    ".ai"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "AL": {
+   "calling": [
+    "+355"
+   ],
+   "tld": [
+    ".al"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "AM": {
+   "calling": [
+    "+374"
+   ],
+   "tld": [
+    ".am",
+    ".հայ"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "AN": {
+   "calling": [],
+   "tld": [
+    ".an"
+   ],
+   "drive": [],
+   "plugs": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "volt": [
+    127,
+    220
+   ],
+   "freq": []
+  },
+  "AO": {
+   "calling": [
+    "+244"
+   ],
+   "tld": [
+    ".ao"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "AQ": {
+   "calling": [
+    "+672"
+   ],
+   "tld": [
+    ".aq"
+   ],
+   "drive": [],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "AR": {
+   "calling": [
+    "+54"
+   ],
+   "tld": [
+    ".ar"
+   ],
+   "drive": [
+    "left",
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "I"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "AS": {
+   "calling": [
+    "+1684"
+   ],
+   "tld": [
+    ".as"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "F",
+    "I"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "AT": {
+   "calling": [
+    "+43"
+   ],
+   "tld": [
+    ".at"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "AU": {
+   "calling": [
+    "+61"
+   ],
+   "tld": [
+    ".au"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    230,
+    240
+   ],
+   "freq": []
+  },
+  "AW": {
+   "calling": [
+    "+297"
+   ],
+   "tld": [
+    ".aw"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "F"
+   ],
+   "volt": [
+    127
+   ],
+   "freq": []
+  },
+  "AX": {
+   "calling": [],
+   "tld": [
+    ".ax"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "AZ": {
+   "calling": [
+    "+994"
+   ],
+   "tld": [
+    ".az"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "BA": {
+   "calling": [
+    "+387"
+   ],
+   "tld": [
+    ".ba"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "BB": {
+   "calling": [
+    "+1246"
+   ],
+   "tld": [
+    ".bb"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    115
+   ],
+   "freq": []
+  },
+  "BD": {
+   "calling": [
+    "+880"
+   ],
+   "tld": [
+    ".bd",
+    ".বাংলা"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "C",
+    "G",
+    "K"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "BE": {
+   "calling": [
+    "+32"
+   ],
+   "tld": [
+    ".be"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "BF": {
+   "calling": [
+    "+226"
+   ],
+   "tld": [
+    ".bf"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "BG": {
+   "calling": [
+    "+359"
+   ],
+   "tld": [
+    ".bg",
+    ".бг"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "BH": {
+   "calling": [
+    "+973"
+   ],
+   "tld": [
+    ".bh"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "BI": {
+   "calling": [
+    "+257"
+   ],
+   "tld": [
+    ".bi"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "BJ": {
+   "calling": [
+    "+229"
+   ],
+   "tld": [
+    ".bj"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "BL": {
+   "calling": [
+    "+590"
+   ],
+   "tld": [
+    ".bl"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "BM": {
+   "calling": [
+    "+1441"
+   ],
+   "tld": [
+    ".bm"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "BN": {
+   "calling": [
+    "+673"
+   ],
+   "tld": [
+    ".bn"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "BO": {
+   "calling": [
+    "+591"
+   ],
+   "tld": [
+    ".bo"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "C"
+   ],
+   "volt": [
+    115,
+    230
+   ],
+   "freq": []
+  },
+  "BQ": {
+   "calling": [
+    "+599"
+   ],
+   "tld": [
+    ".bq",
+    ".nl"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "BR": {
+   "calling": [
+    "+55"
+   ],
+   "tld": [
+    ".br"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "N"
+   ],
+   "volt": [
+    127,
+    220
+   ],
+   "freq": []
+  },
+  "BS": {
+   "calling": [
+    "+1242"
+   ],
+   "tld": [
+    ".bs"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "BT": {
+   "calling": [
+    "+975"
+   ],
+   "tld": [
+    ".bt"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "D",
+    "F",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "BV": {
+   "calling": [],
+   "tld": [
+    ".bv"
+   ],
+   "drive": [],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "BW": {
+   "calling": [
+    "+267"
+   ],
+   "tld": [
+    ".bw"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "D",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "BY": {
+   "calling": [
+    "+375"
+   ],
+   "tld": [
+    ".by",
+    ".бел"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "BZ": {
+   "calling": [
+    "+501"
+   ],
+   "tld": [
+    ".bz"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "G"
+   ],
+   "volt": [
+    220,
+    550
+   ],
+   "freq": []
+  },
+  "CA": {
+   "calling": [
+    "+1"
+   ],
+   "tld": [
+    ".ca"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "CC": {
+   "calling": [
+    "+61891"
+   ],
+   "tld": [
+    ".cc"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "CD": {
+   "calling": [
+    "+243"
+   ],
+   "tld": [
+    ".cd"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "CF": {
+   "calling": [
+    "+236"
+   ],
+   "tld": [
+    ".cf"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "CG": {
+   "calling": [
+    "+242"
+   ],
+   "tld": [
+    ".cg"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "CH": {
+   "calling": [
+    "+41"
+   ],
+   "tld": [
+    ".ch",
+    ".swiss"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "J"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "CI": {
+   "calling": [
+    "+225"
+   ],
+   "tld": [
+    ".ci"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "CK": {
+   "calling": [
+    "+682"
+   ],
+   "tld": [
+    ".ck"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "CL": {
+   "calling": [
+    "+56"
+   ],
+   "tld": [
+    ".cl"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "L"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "CM": {
+   "calling": [
+    "+237"
+   ],
+   "tld": [
+    ".cm"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "CN": {
+   "calling": [
+    "+86"
+   ],
+   "tld": [
+    ".cn",
+    ".中国",
+    ".中國",
+    ".公司"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "C",
+    "I"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "CO": {
+   "calling": [
+    "+57"
+   ],
+   "tld": [
+    ".co"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "CP": {
+   "calling": [],
+   "tld": [],
+   "drive": [],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "CQ": {
+   "calling": [],
+   "tld": [],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "CR": {
+   "calling": [
+    "+506"
+   ],
+   "tld": [
+    ".cr"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "CU": {
+   "calling": [
+    "+53"
+   ],
+   "tld": [
+    ".cu"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "CV": {
+   "calling": [
+    "+238"
+   ],
+   "tld": [
+    ".cv"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "CW": {
+   "calling": [
+    "+5999"
+   ],
+   "tld": [
+    ".cw"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "CX": {
+   "calling": [],
+   "tld": [
+    ".cx"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "CY": {
+   "calling": [
+    "+357"
+   ],
+   "tld": [
+    ".cy"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "CZ": {
+   "calling": [
+    "+420"
+   ],
+   "tld": [
+    ".cz"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "DD": {
+   "calling": [
+    "+37"
+   ],
+   "tld": [
+    ".dd"
+   ],
+   "drive": [],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "DE": {
+   "calling": [
+    "+49"
+   ],
+   "tld": [
+    ".de"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220,
+    230
+   ],
+   "freq": []
+  },
+  "DG": {
+   "calling": [],
+   "tld": [],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "DJ": {
+   "calling": [
+    "+253"
+   ],
+   "tld": [
+    ".dj"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "DK": {
+   "calling": [
+    "+45"
+   ],
+   "tld": [
+    ".dk"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "F",
+    "K"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "DM": {
+   "calling": [
+    "+1767"
+   ],
+   "tld": [
+    ".dm"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "DO": {
+   "calling": [
+    "+1809",
+    "+1829",
+    "+1849"
+   ],
+   "tld": [
+    ".do"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "DZ": {
+   "calling": [
+    "+213"
+   ],
+   "tld": [
+    ".dz"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "EC": {
+   "calling": [
+    "+593"
+   ],
+   "tld": [
+    ".ec"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "EE": {
+   "calling": [
+    "+372"
+   ],
+   "tld": [
+    ".ee"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "EG": {
+   "calling": [
+    "+20"
+   ],
+   "tld": [
+    ".eg",
+    ".مصر"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "EH": {
+   "calling": [
+    "+212"
+   ],
+   "tld": [],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "ER": {
+   "calling": [
+    "+291"
+   ],
+   "tld": [
+    ".er"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "L"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "ES": {
+   "calling": [
+    "+34"
+   ],
+   "tld": [
+    ".es"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "ET": {
+   "calling": [
+    "+251"
+   ],
+   "tld": [
+    ".et"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "F",
+    "J",
+    "L"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "FI": {
+   "calling": [
+    "+358"
+   ],
+   "tld": [
+    ".fi"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "FJ": {
+   "calling": [
+    "+679"
+   ],
+   "tld": [
+    ".fj"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "FK": {
+   "calling": [
+    "+500"
+   ],
+   "tld": [
+    ".fk"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "FM": {
+   "calling": [
+    "+691"
+   ],
+   "tld": [
+    ".fm"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "FO": {
+   "calling": [
+    "+298"
+   ],
+   "tld": [
+    ".fo"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "F",
+    "K"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "FR": {
+   "calling": [
+    "+33"
+   ],
+   "tld": [
+    ".fr"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    230,
+    400
+   ],
+   "freq": []
+  },
+  "GA": {
+   "calling": [
+    "+241"
+   ],
+   "tld": [
+    ".ga"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "GB": {
+   "calling": [
+    "+44"
+   ],
+   "tld": [
+    ".uk"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "GD": {
+   "calling": [
+    "+1473"
+   ],
+   "tld": [
+    ".gd"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "GE": {
+   "calling": [
+    "+995"
+   ],
+   "tld": [
+    ".ge"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "GF": {
+   "calling": [
+    "+594"
+   ],
+   "tld": [
+    ".gf"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "GG": {
+   "calling": [
+    "+44"
+   ],
+   "tld": [
+    ".gg"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "GH": {
+   "calling": [
+    "+233"
+   ],
+   "tld": [
+    ".gh"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "GI": {
+   "calling": [
+    "+350"
+   ],
+   "tld": [
+    ".gi"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "GL": {
+   "calling": [
+    "+299"
+   ],
+   "tld": [
+    ".gl"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "F",
+    "K"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "GM": {
+   "calling": [
+    "+220"
+   ],
+   "tld": [
+    ".gm"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "GN": {
+   "calling": [
+    "+224"
+   ],
+   "tld": [
+    ".gn"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F",
+    "K"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "GP": {
+   "calling": [
+    "+590"
+   ],
+   "tld": [
+    ".gp"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "GQ": {
+   "calling": [
+    "+240"
+   ],
+   "tld": [
+    ".gq"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "GR": {
+   "calling": [
+    "+30"
+   ],
+   "tld": [],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "GS": {
+   "calling": [
+    "+500"
+   ],
+   "tld": [
+    ".gs"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "GT": {
+   "calling": [
+    "+502"
+   ],
+   "tld": [
+    ".gt"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "GU": {
+   "calling": [
+    "+1671"
+   ],
+   "tld": [
+    ".gu"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "GW": {
+   "calling": [
+    "+245"
+   ],
+   "tld": [
+    ".gw"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "GY": {
+   "calling": [
+    "+592"
+   ],
+   "tld": [
+    ".gy"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "HK": {
+   "calling": [
+    "+852"
+   ],
+   "tld": [
+    ".hk"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "HM": {
+   "calling": [],
+   "tld": [
+    ".hm"
+   ],
+   "drive": [],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "HN": {
+   "calling": [
+    "+504"
+   ],
+   "tld": [
+    ".hn"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "HR": {
+   "calling": [
+    "+385"
+   ],
+   "tld": [
+    ".hr"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "HT": {
+   "calling": [
+    "+509"
+   ],
+   "tld": [
+    ".ht"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "HU": {
+   "calling": [
+    "+36"
+   ],
+   "tld": [
+    ".hu"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "ID": {
+   "calling": [
+    "+62"
+   ],
+   "tld": [
+    ".id"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    127,
+    230
+   ],
+   "freq": []
+  },
+  "IE": {
+   "calling": [
+    "+353"
+   ],
+   "tld": [
+    ".ie"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "IL": {
+   "calling": [
+    "+972"
+   ],
+   "tld": [
+    ".il",
+    "ישראל."
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "D",
+    "H"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "IM": {
+   "calling": [
+    "+44"
+   ],
+   "tld": [
+    ".im"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "IN": {
+   "calling": [
+    "+91"
+   ],
+   "tld": [
+    ".in",
+    ".بھارت",
+    ".भारत",
+    ".ভারত",
+    ".ভাৰত",
+    ".ਭਾਰਤ",
+    ".ભારત",
+    ".ଭାରତ",
+    ".இந்தியா",
+    ".భారత్",
+    ".ಭಾರತ",
+    ".ഭാരതം"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "D"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "IO": {
+   "calling": [
+    "+246"
+   ],
+   "tld": [
+    ".io"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "IQ": {
+   "calling": [
+    "+964"
+   ],
+   "tld": [
+    ".iq"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "IR": {
+   "calling": [
+    "+98"
+   ],
+   "tld": [
+    ".ir",
+    "ایران."
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "IS": {
+   "calling": [
+    "+354"
+   ],
+   "tld": [
+    ".is"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "IT": {
+   "calling": [
+    "+39"
+   ],
+   "tld": [
+    ".it"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F",
+    "L"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "JE": {
+   "calling": [
+    "+44"
+   ],
+   "tld": [
+    ".je"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [],
+   "freq": []
+  },
+  "JM": {
+   "calling": [
+    "+1876"
+   ],
+   "tld": [
+    ".jm"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    116
+   ],
+   "freq": []
+  },
+  "JO": {
+   "calling": [
+    "+962"
+   ],
+   "tld": [
+    ".jo",
+    ".الاردن"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "B",
+    "C",
+    "F",
+    "G",
+    "J"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "JP": {
+   "calling": [
+    "+81"
+   ],
+   "tld": [
+    ".jp"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    100
+   ],
+   "freq": []
+  },
+  "KE": {
+   "calling": [
+    "+254"
+   ],
+   "tld": [
+    ".ke"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "KG": {
+   "calling": [
+    "+996"
+   ],
+   "tld": [
+    ".kg"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "KH": {
+   "calling": [
+    "+855"
+   ],
+   "tld": [
+    ".kh"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "C",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "KI": {
+   "calling": [
+    "+686"
+   ],
+   "tld": [
+    ".ki"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "KM": {
+   "calling": [
+    "+269"
+   ],
+   "tld": [
+    ".km"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "KN": {
+   "calling": [
+    "+1869"
+   ],
+   "tld": [
+    ".kn"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "KP": {
+   "calling": [
+    "+850"
+   ],
+   "tld": [
+    ".kp"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "C",
+    "F"
+   ],
+   "volt": [
+    110,
+    220
+   ],
+   "freq": []
+  },
+  "KR": {
+   "calling": [
+    "+82"
+   ],
+   "tld": [
+    ".kr",
+    ".한국"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "KW": {
+   "calling": [
+    "+965"
+   ],
+   "tld": [
+    ".kw"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "KY": {
+   "calling": [
+    "+1345"
+   ],
+   "tld": [
+    ".ky"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "KZ": {
+   "calling": [
+    "+7"
+   ],
+   "tld": [
+    ".kz",
+    ".қаз"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "LA": {
+   "calling": [
+    "+856"
+   ],
+   "tld": [
+    ".la"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "LB": {
+   "calling": [
+    "+961"
+   ],
+   "tld": [
+    ".lb"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "C",
+    "G"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "LC": {
+   "calling": [
+    "+1758"
+   ],
+   "tld": [
+    ".lc"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "LI": {
+   "calling": [
+    "+423"
+   ],
+   "tld": [
+    ".li"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "J"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "LK": {
+   "calling": [
+    "+94"
+   ],
+   "tld": [
+    ".lk",
+    ".இலங்கை"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "D",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "LR": {
+   "calling": [
+    "+231"
+   ],
+   "tld": [
+    ".lr"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "F"
+   ],
+   "volt": [
+    120,
+    220
+   ],
+   "freq": []
+  },
+  "LS": {
+   "calling": [
+    "+266"
+   ],
+   "tld": [
+    ".ls"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "D"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "LT": {
+   "calling": [
+    "+370"
+   ],
+   "tld": [
+    ".lt"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "LU": {
+   "calling": [
+    "+352"
+   ],
+   "tld": [
+    ".lu"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "LV": {
+   "calling": [
+    "+371"
+   ],
+   "tld": [
+    ".lv"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "LY": {
+   "calling": [
+    "+218"
+   ],
+   "tld": [
+    ".ly"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F",
+    "L"
+   ],
+   "volt": [
+    127,
+    230
+   ],
+   "freq": []
+  },
+  "MA": {
+   "calling": [
+    "+212"
+   ],
+   "tld": [
+    ".ma"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    127,
+    220
+   ],
+   "freq": []
+  },
+  "MC": {
+   "calling": [
+    "+377"
+   ],
+   "tld": [
+    ".mc"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "MD": {
+   "calling": [
+    "+373"
+   ],
+   "tld": [
+    ".md"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "ME": {
+   "calling": [
+    "+382"
+   ],
+   "tld": [
+    ".me"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "MF": {
+   "calling": [
+    "+590"
+   ],
+   "tld": [
+    ".mf"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    120,
+    220
+   ],
+   "freq": []
+  },
+  "MG": {
+   "calling": [
+    "+261"
+   ],
+   "tld": [
+    ".mg"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "J",
+    "K"
+   ],
+   "volt": [
+    127,
+    220
+   ],
+   "freq": []
+  },
+  "MH": {
+   "calling": [
+    "+692"
+   ],
+   "tld": [
+    ".mh"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "MK": {
+   "calling": [
+    "+389"
+   ],
+   "tld": [
+    ".mk"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "ML": {
+   "calling": [
+    "+223"
+   ],
+   "tld": [
+    ".ml"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "MM": {
+   "calling": [
+    "+95"
+   ],
+   "tld": [
+    ".mm"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "MN": {
+   "calling": [
+    "+976"
+   ],
+   "tld": [
+    ".mn"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "MO": {
+   "calling": [
+    "+853"
+   ],
+   "tld": [
+    ".mo"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "D",
+    "F",
+    "G"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "MP": {
+   "calling": [
+    "+1670"
+   ],
+   "tld": [
+    ".mp"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "MQ": {
+   "calling": [
+    "+596"
+   ],
+   "tld": [
+    ".mq"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "MR": {
+   "calling": [
+    "+222"
+   ],
+   "tld": [
+    ".mr"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "MS": {
+   "calling": [
+    "+1664"
+   ],
+   "tld": [
+    ".ms"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "MT": {
+   "calling": [
+    "+356"
+   ],
+   "tld": [
+    ".mt"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "MU": {
+   "calling": [
+    "+230"
+   ],
+   "tld": [
+    ".mu"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "MV": {
+   "calling": [
+    "+960"
+   ],
+   "tld": [
+    ".mv"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "C",
+    "G",
+    "J",
+    "K",
+    "L"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "MW": {
+   "calling": [
+    "+265"
+   ],
+   "tld": [
+    ".mw"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "MX": {
+   "calling": [
+    "+52"
+   ],
+   "tld": [
+    ".mx"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    127
+   ],
+   "freq": []
+  },
+  "MY": {
+   "calling": [
+    "+60"
+   ],
+   "tld": [
+    ".my"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "MZ": {
+   "calling": [
+    "+258"
+   ],
+   "tld": [
+    ".mz"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "D",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "NA": {
+   "calling": [
+    "+264"
+   ],
+   "tld": [
+    ".na"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "D"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "NC": {
+   "calling": [
+    "+687"
+   ],
+   "tld": [
+    ".nc"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "NE": {
+   "calling": [
+    "+227"
+   ],
+   "tld": [
+    ".ne"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "NF": {
+   "calling": [
+    "+6723"
+   ],
+   "tld": [
+    ".nf"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "NG": {
+   "calling": [
+    "+234"
+   ],
+   "tld": [
+    ".ng"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "D",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "NI": {
+   "calling": [
+    "+505"
+   ],
+   "tld": [
+    ".ni"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "NL": {
+   "calling": [
+    "+31"
+   ],
+   "tld": [
+    ".nl"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "NO": {
+   "calling": [
+    "+47"
+   ],
+   "tld": [
+    ".no"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "NP": {
+   "calling": [
+    "+977"
+   ],
+   "tld": [
+    ".np"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "D"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "NR": {
+   "calling": [
+    "+674"
+   ],
+   "tld": [
+    ".nr"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "NU": {
+   "calling": [
+    "+683"
+   ],
+   "tld": [
+    ".nu"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "NZ": {
+   "calling": [
+    "+64"
+   ],
+   "tld": [
+    ".nz"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "OM": {
+   "calling": [
+    "+968"
+   ],
+   "tld": [
+    ".om"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "PA": {
+   "calling": [
+    "+507"
+   ],
+   "tld": [
+    ".pa"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "PC": {
+   "calling": [],
+   "tld": [],
+   "drive": [],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "PE": {
+   "calling": [
+    "+51"
+   ],
+   "tld": [
+    ".pe"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "PF": {
+   "calling": [
+    "+689"
+   ],
+   "tld": [
+    ".pf"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "PG": {
+   "calling": [
+    "+675"
+   ],
+   "tld": [
+    ".pg"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "PH": {
+   "calling": [
+    "+63"
+   ],
+   "tld": [
+    ".ph"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "PK": {
+   "calling": [
+    "+92"
+   ],
+   "tld": [
+    ".pk"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "D",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "PL": {
+   "calling": [
+    "+48"
+   ],
+   "tld": [
+    ".pl"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    220,
+    230
+   ],
+   "freq": []
+  },
+  "PM": {
+   "calling": [
+    "+508"
+   ],
+   "tld": [
+    ".fr",
+    ".pm"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "PN": {
+   "calling": [
+    "+64"
+   ],
+   "tld": [
+    ".pn"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "PR": {
+   "calling": [
+    "+1787",
+    "+1939"
+   ],
+   "tld": [
+    ".pr"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "PS": {
+   "calling": [
+    "+970"
+   ],
+   "tld": [
+    ".ps"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "D",
+    "H"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "PT": {
+   "calling": [
+    "+351"
+   ],
+   "tld": [
+    ".pt"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "PW": {
+   "calling": [
+    "+680"
+   ],
+   "tld": [
+    ".pw"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "PY": {
+   "calling": [
+    "+595"
+   ],
+   "tld": [
+    ".py"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "QA": {
+   "calling": [
+    "+974"
+   ],
+   "tld": [
+    ".qa"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "RE": {
+   "calling": [
+    "+262"
+   ],
+   "tld": [
+    ".re"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "E"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "RO": {
+   "calling": [
+    "+40"
+   ],
+   "tld": [
+    ".ro"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "RS": {
+   "calling": [
+    "+381"
+   ],
+   "tld": [
+    ".rs",
+    ".срб"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "RU": {
+   "calling": [
+    "+7"
+   ],
+   "tld": [
+    ".ru",
+    ".su",
+    ".рус",
+    ".рф"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "RW": {
+   "calling": [
+    "+250"
+   ],
+   "tld": [
+    ".rw"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SA": {
+   "calling": [
+    "+966"
+   ],
+   "tld": [
+    ".sa",
+    "AlSaudiah"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    220,
+    230
+   ],
+   "freq": []
+  },
+  "SB": {
+   "calling": [
+    "+677"
+   ],
+   "tld": [
+    ".sb"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G",
+    "I"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "SC": {
+   "calling": [
+    "+248"
+   ],
+   "tld": [
+    ".sc"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "SD": {
+   "calling": [
+    "+249"
+   ],
+   "tld": [
+    ".sd"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SE": {
+   "calling": [
+    "+46"
+   ],
+   "tld": [
+    ".se"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SG": {
+   "calling": [
+    "+65"
+   ],
+   "tld": [
+    ".sg"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SH": {
+   "calling": [
+    "+247",
+    "+27",
+    "+290"
+   ],
+   "tld": [],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "SI": {
+   "calling": [
+    "+386"
+   ],
+   "tld": [
+    ".si"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SJ": {
+   "calling": [],
+   "tld": [
+    ".sj"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "SK": {
+   "calling": [
+    "+421"
+   ],
+   "tld": [
+    ".sk"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SL": {
+   "calling": [
+    "+232"
+   ],
+   "tld": [
+    ".sl"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SM": {
+   "calling": [
+    "+378"
+   ],
+   "tld": [
+    ".sm"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F",
+    "L"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SN": {
+   "calling": [
+    "+221"
+   ],
+   "tld": [
+    ".sn"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "K"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "SO": {
+   "calling": [
+    "+252"
+   ],
+   "tld": [
+    ".so"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "SR": {
+   "calling": [
+    "+597"
+   ],
+   "tld": [
+    ".sr"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    127
+   ],
+   "freq": []
+  },
+  "SS": {
+   "calling": [
+    "+211"
+   ],
+   "tld": [
+    ".ss"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "ST": {
+   "calling": [
+    "+239"
+   ],
+   "tld": [
+    ".st"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "SU": {
+   "calling": [],
+   "tld": [
+    ".su"
+   ],
+   "drive": [],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "SV": {
+   "calling": [
+    "+503"
+   ],
+   "tld": [
+    ".sv"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    115
+   ],
+   "freq": []
+  },
+  "SX": {
+   "calling": [
+    "+1721"
+   ],
+   "tld": [
+    ".sx"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "SY": {
+   "calling": [
+    "+963"
+   ],
+   "tld": [
+    ".sy"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "L"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "SZ": {
+   "calling": [
+    "+268"
+   ],
+   "tld": [
+    ".sz"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "D"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "TA": {
+   "calling": [
+    "+2908"
+   ],
+   "tld": [],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "TC": {
+   "calling": [
+    "+1649"
+   ],
+   "tld": [
+    ".tc"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "TD": {
+   "calling": [
+    "+235"
+   ],
+   "tld": [
+    ".td"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "TF": {
+   "calling": [],
+   "tld": [
+    ".tf"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "TG": {
+   "calling": [
+    "+228"
+   ],
+   "tld": [
+    ".tg"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "TH": {
+   "calling": [
+    "+66"
+   ],
+   "tld": [
+    ".th"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B",
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "TJ": {
+   "calling": [
+    "+992"
+   ],
+   "tld": [
+    ".tj"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F",
+    "I"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "TK": {
+   "calling": [
+    "+690"
+   ],
+   "tld": [
+    ".tk"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "TL": {
+   "calling": [
+    "+670"
+   ],
+   "tld": [
+    ".tl"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "E",
+    "F",
+    "I"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "TM": {
+   "calling": [
+    "+993"
+   ],
+   "tld": [
+    ".tm"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "B",
+    "C",
+    "F"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "TN": {
+   "calling": [
+    "+216"
+   ],
+   "tld": [
+    ".tn"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "E"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "TO": {
+   "calling": [
+    "+676"
+   ],
+   "tld": [
+    ".to"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "TR": {
+   "calling": [
+    "+36",
+    "+90"
+   ],
+   "tld": [
+    ".tr"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "TT": {
+   "calling": [
+    "+1868"
+   ],
+   "tld": [
+    ".tt"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    115
+   ],
+   "freq": []
+  },
+  "TV": {
+   "calling": [
+    "+688"
+   ],
+   "tld": [
+    ".tv"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "TW": {
+   "calling": [
+    "+886"
+   ],
+   "tld": [
+    ".tw"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "TZ": {
+   "calling": [
+    "+255"
+   ],
+   "tld": [
+    ".tz"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "UA": {
+   "calling": [
+    "+380"
+   ],
+   "tld": [
+    ".ua"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "UG": {
+   "calling": [
+    "+256"
+   ],
+   "tld": [
+    ".ug"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    240
+   ],
+   "freq": []
+  },
+  "UM": {
+   "calling": [],
+   "tld": [
+    ".um"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "US": {
+   "calling": [
+    "+1"
+   ],
+   "tld": [
+    ".us"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "UY": {
+   "calling": [
+    "+598"
+   ],
+   "tld": [
+    ".uy"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F",
+    "I",
+    "L"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "UZ": {
+   "calling": [
+    "+998"
+   ],
+   "tld": [
+    ".uz"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "F",
+    "I"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "VA": {
+   "calling": [
+    "+379"
+   ],
+   "tld": [
+    ".va"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "VC": {
+   "calling": [
+    "+1784"
+   ],
+   "tld": [
+    ".vc"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "C",
+    "E",
+    "G",
+    "I",
+    "K"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "VE": {
+   "calling": [
+    "+58"
+   ],
+   "tld": [
+    ".ve"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    120
+   ],
+   "freq": []
+  },
+  "VG": {
+   "calling": [
+    "+1284"
+   ],
+   "tld": [
+    ".vg"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "A",
+    "B"
+   ],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "VI": {
+   "calling": [
+    "+1340"
+   ],
+   "tld": [
+    ".vi"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [],
+   "volt": [
+    110
+   ],
+   "freq": []
+  },
+  "VN": {
+   "calling": [
+    "+84"
+   ],
+   "tld": [
+    ".vn"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "C",
+    "F",
+    "G"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "VU": {
+   "calling": [
+    "+678"
+   ],
+   "tld": [
+    ".vu"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "C",
+    "G",
+    "I"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  },
+  "WF": {
+   "calling": [
+    "+681"
+   ],
+   "tld": [
+    ".wf"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "WS": {
+   "calling": [
+    "+685"
+   ],
+   "tld": [
+    ".ws"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "I"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "XK": {
+   "calling": [
+    "+383"
+   ],
+   "tld": [
+    ".xk"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "F"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "YE": {
+   "calling": [
+    "+967"
+   ],
+   "tld": [
+    ".ye"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [
+    "A",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "YT": {
+   "calling": [
+    "+262"
+   ],
+   "tld": [
+    ".yt"
+   ],
+   "drive": [
+    "right"
+   ],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "YU": {
+   "calling": [
+    "+38"
+   ],
+   "tld": [
+    ".yu"
+   ],
+   "drive": [],
+   "plugs": [],
+   "volt": [],
+   "freq": []
+  },
+  "ZA": {
+   "calling": [
+    "+27"
+   ],
+   "tld": [
+    ".za"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "D",
+    "N"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "ZM": {
+   "calling": [
+    "+260"
+   ],
+   "tld": [
+    ".zm"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "C",
+    "G"
+   ],
+   "volt": [
+    230
+   ],
+   "freq": []
+  },
+  "ZW": {
+   "calling": [
+    "+263"
+   ],
+   "tld": [
+    ".zw"
+   ],
+   "drive": [
+    "left"
+   ],
+   "plugs": [
+    "G"
+   ],
+   "volt": [
+    220
+   ],
+   "freq": []
+  }
+ }
+}

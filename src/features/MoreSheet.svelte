@@ -24,4 +24,8 @@
   button { width: 100%; flex-direction: column; justify-content: center; gap: 7px; min-height: 5.1rem; padding: 8px 2px; border: 0; border-radius: 14px; background: var(--panelAlt); font-size: 0.86rem; }
   button :global(svg) { color: var(--accent); }
   button.on { box-shadow: inset 0 0 0 2px var(--accent); }
+  @container app (max-height: 31rem) and (min-width: 44rem) {
+    .veil, .sheet { grid-column: 2 / -1; }
+    ul { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  }
 </style>

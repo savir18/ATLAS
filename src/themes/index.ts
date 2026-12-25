@@ -30,6 +30,7 @@ const DARK_THEMES = new Set(['dark', 'high-contrast']);
 /** Applies UI tokens as CSS variables on the document root. */
 export function applyThemeTokens(theme: ThemeDef): void {
   const root = document.documentElement;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', theme.ui.bg); // the phone's status bar
   for (const [k, v] of Object.entries(theme.ui)) root.style.setProperty(`--${k}`, String(v));
   for (const [k, v] of Object.entries(theme.map)) root.style.setProperty(`--map-${k}`, String(v));
   for (const k of ['visited', 'partial', 'wishlist', 'planned'] as const) root.style.setProperty(`--on-${k}`, readableOn(theme.map[k]));

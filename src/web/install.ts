@@ -19,6 +19,8 @@ export function setUp(onUpdated: () => void): void {
     e.preventDefault();
     onUpdated();
   });
+  // iPhones zoom the page in when a small field is tapped. This stops that; zooming with two fingers still works there.
+  if (isApple()) document.querySelector('meta[name=viewport]')?.setAttribute('content', 'width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1');
   if (import.meta.env.PROD && 'serviceWorker' in navigator) void navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 

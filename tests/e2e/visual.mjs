@@ -131,7 +131,7 @@ const SCREENS = {
   'hologram-travels': async () => { await page.keyboard.press('Escape'); await page.getByTestId('layer-travels').click(); await page.getByTestId('holo-reset').click(); await page.waitForTimeout(2000); },
   sight: async () => { await page.evaluate(() => (window.__atlas.store.screen = 'map')); if (await hasPhotos()) { await page.getByTestId('surprise').click(); await page.waitForTimeout(2500); } },
   ticks: async () => { await pick(() => { window.__atlas.store.sight = null; }); await nav('Countries'); await page.getByTestId('tick-countries').click(); await page.waitForTimeout(300); },
-  more: async () => { await page.getByTestId('ticks-done').click(); if (innerWidthIs() < 700) await page.getByTestId('more').click(); },
+  more: async () => { const done = page.getByTestId('ticks-done'); if (await done.isVisible()) await done.click(); const b = page.getByTestId('more'); if (await b.isVisible()) await b.click(); },
   shortcuts: async () => { await pick(() => { const s = window.__atlas.store; document.querySelector('.veil')?.click(); s.toasts = []; s.sight = null; s.selection = null; s.shortcutsOpen = true; }); },
   'first-run': async () => { await pick(() => { window.__atlas.store.shortcutsOpen = false; }); await pick(() => window.__atlas.store.setSetting('onboarded', false)); },
   palette: async () => { await pick(() => window.__atlas.store.setSetting('onboarded', true)); await nav('Map'); await page.keyboard.press('Control+k'); await page.getByTestId('search-input').fill('goa'); await page.waitForTimeout(500); },

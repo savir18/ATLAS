@@ -128,7 +128,7 @@ for old in os.listdir(site):
         shutil.rmtree(os.path.join(site, old))
 os.rename(a.out, os.path.join(site, data))
 
-# Of the fonts, only the house style is fetched ahead; the others when they are chosen.
+# Of the fonts, the Latin parts are fetched ahead (0.8 MB), so that every choice works offline.
 # Icons, manifest, offline worker and what a shared link shows.
 web = os.path.join(HERE, "web")
 for f in os.listdir(web):
@@ -142,6 +142,7 @@ head = f"""<meta name="atlas-data" content="{data}" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="icon" href="icon-192.png" />
     <link rel="apple-touch-icon" href="icon-180.png" />
+    <meta name="theme-color" content="#0b1116" />
     <meta name="apple-mobile-web-app-title" content="Atlas" />
     <meta property="og:title" content="Atlas" />
     <meta property="og:description" content="Your travels on a map, a 3D hologram of the world, and geography games." />
@@ -154,7 +155,7 @@ if base:
 """
 html = html.replace("</title>\n", "</title>\n    " + head, 1)
 open(index, "w").write(html)
-shell = ["./", "manifest.webmanifest", "icon-192.png"] + sorted("assets/" + f for f in os.listdir(os.path.join(site, "assets")) if not f.endswith(".woff2") or re.match(r"(onest|unbounded|chakra-petch)-latin(-ext)?-", f))
+shell = ["./", "manifest.webmanifest", "icon-192.png"] + sorted("assets/" + f for f in os.listdir(os.path.join(site, "assets")) if not f.endswith(".woff2") or "-latin-" in f)
 sw = open(os.path.join(web, "sw.js")).read().replace("__SHELL__", json.dumps(shell)).replace("__DATA__", data)
 sw = sw.replace("__BUILD__", hashlib.sha256((html + "".join(shell)).encode()).hexdigest()[:10])
 open(os.path.join(site, "sw.js"), "w").write(sw)

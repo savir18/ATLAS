@@ -7,6 +7,7 @@
 - Works without a connection once opened, and can be put on the home screen like an app (Settings, On this device)
 - A bar with the six main sections and a "More" sheet for the others, a wide search field, and wording for fingers instead of mouse and keyboard
 - Games come first, their options fold away
+- A layout for a phone on its side; no accidental zooming, pull-to-refresh or grey flashes
 - A shared link shows a picture and a description
 
 **Quicker start.** Tap the flags of the countries you have been to, on first start or later from Countries

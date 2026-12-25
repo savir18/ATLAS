@@ -24,7 +24,7 @@ export async function start({ width = 1400, height = 880 } = {}) {
     const u = new URL(r.url());
     if (!['127.0.0.1', 'localhost'].includes(u.hostname) && !['data:', 'blob:'].includes(u.protocol)) external.push(r.url());
   });
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(/Failed to load/.test(m.text()) ? `${m.text()} ${m.location().url}` : m.text()); });
   page.on('pageerror', (e) => errors.push(`pageerror ${e.stack ?? e}`));
   page.on('response', (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   return {

@@ -5,6 +5,7 @@
   import { pickBackupPath, saveText, stamp } from '../data/files';
   import * as repo from '../data/repo';
   import { store } from '../data/store.svelte';
+  import { FACES, stack, type FaceId } from '../fonts';
   import { t } from '../i18n';
   import HomePicker from './HomePicker.svelte';
   import CsvImport from './CsvImport.svelte';
@@ -115,6 +116,13 @@
         </button>
       {/each}
     </div>
+    <h3 id="font-h">{t('settings.font')}</h3>
+    <div class="fonts" role="radiogroup" aria-labelledby="font-h" data-testid="fonts">
+      <button role="radio" aria-checked={store.settings.font === 'mix'} class:on={store.settings.font === 'mix'} onclick={() => store.setSetting('font', 'mix')}><b style="font-family:{stack('unbounded')}; font-size:0.86em">Atlas</b><small>{t('settings.fontMix')}</small></button>
+      {#each Object.entries(FACES) as [id, f]}
+        <button role="radio" aria-checked={store.settings.font === id} class:on={store.settings.font === id} onclick={() => store.setSetting('font', id)}><b style="font-family:{stack(id as FaceId)}; font-weight:{f.weight}; font-size:{f.size}em">{f.name}</b>{#if 'headingsOnly' in f}<small>{t('settings.fontHead')}</small>{/if}</button>
+      {/each}
+    </div>
     <label class="check"><input type="checkbox" checked={store.settings.cbSafe} onchange={(e) => store.setSetting('cbSafe', e.currentTarget.checked)} /> {t('settings.cbSafe')}</label>
     <label class="check"><input type="checkbox" checked={store.settings.spin} onchange={(e) => store.setSetting('spin', e.currentTarget.checked)} /> {t('settings.spin')}</label>
     <label>{t('settings.uiScale', { p: Math.round((store.settings.uiScale ?? 1) * 100) })}
@@ -222,3 +230,11 @@
     {#if bridge.isTauri || bridge.isWeb}<p><button class="link" onclick={() => store.setDemo(!store.demo)}>{store.demo ? t('demo.leave') : t('demo.try')}</button></p>{/if}
   </section>
 </div>
+
+<style>
+  .fonts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .fonts button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 3.2rem; padding: 6px 10px; text-align: left; }
+  .fonts b { font-weight: 600; line-height: 1.2; font-size: 1.02rem; }
+  .fonts small { color: var(--muted); font-size: 0.8rem; line-height: 1.2; }
+  .fonts .on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+</style>

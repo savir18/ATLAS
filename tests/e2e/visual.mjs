@@ -142,9 +142,10 @@ for (const theme of THEMES)
       const tag = `${theme}-${w}x${h}${scale !== 1 ? `-${scale}` : ''}`;
       await step(`${tag}: ${Object.keys(SCREENS).length} screens`, async () => {
         await page.setViewportSize({ width: w, height: h });
-        await page.evaluate(async ([t, s]) => { await window.__atlas.store.setSetting('theme', t); await window.__atlas.store.setSetting('uiScale', s); }, [theme, scale]);
+        await page.evaluate(async ([t, s, f]) => { await window.__atlas.store.setSetting('theme', t); await window.__atlas.store.setSetting('uiScale', s); if (f) await window.__atlas.store.setSetting('font', f); }, [theme, scale, process.env.FONT]);
         await page.waitForTimeout(1200);
         for (const [n, go] of Object.entries(SCREENS)) {
+          if (process.env.ONLY && !process.env.ONLY.split(',').includes(n)) continue; // ONLY=stats,trips
           await go();
           await page.waitForTimeout(500);
           await page.mouse.move(w - 5, h / 2);

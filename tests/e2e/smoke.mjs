@@ -45,6 +45,7 @@ try {
     await page.getByRole('button', { name: 'Set up' }).click();
     await page.getByTestId('home-search').fill('Delhi');
     await page.locator('.home-picker .row').first().click();
+  await page.getByTestId('onboard-ticks').click();
     await page.getByTestId('onboard-done').click();
     await page.getByTestId('onboarding').waitFor({ state: 'detached' });
   });

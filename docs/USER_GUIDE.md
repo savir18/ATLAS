@@ -25,6 +25,8 @@ Atlas asks where home is (for distances) and a few preferences. You can skip
 this, and you can explore **sample data** first: it opens a separate demo file,
 so your own data is never touched. Leave the demo from Settings.
 
+**Tick off countries.** Setup also shows every country's flag: tap the ones you have been to. The same screen is under **Countries**, any time.
+
 ## Adding places and visits
 
 - **Search** with `Ctrl K` (`⌘K` on a Mac) or `/`: cities, regions, countries,
@@ -90,6 +92,8 @@ Open a trip and scroll below its stops:
   calendar file for Google, Apple or Outlook.
 
 Mark a place's **Best months** on its card and Atlas warns when a trip misses them.
+
+**Planning help.** Below the stops, Atlas shows the best months for all of them together, and offers a shorter order if there is one (only while no stop has a date). Once the trip or a stop has a date, each stop shows its usual weather for that month.
 
 ## Timeline and replay
 
@@ -211,6 +215,10 @@ folder if you installed terrain packs) to the same place on the other computer,
 then start Atlas there. A USB stick works, and so does a synced folder such as
 Syncthing, as long as Atlas is only open on one computer at a time.
 
+## Fonts
+
+**Settings → Look → Font** has fourteen typefaces. "The house style" uses a different one for headings, text and the hologram.
+
 ## Accessibility
 
 Atlas works with the keyboard alone, follows your system's reduced-motion
@@ -220,9 +228,11 @@ size slider in Settings.
 ## The web version
 
 **https://savir18.github.io/ATLAS/** is the same app in a browser, on a computer or a phone. What you add stays in
-that one browser and is not sent anywhere; clearing the site's data deletes it, so export from Settings if you want to
+that one browser and is not sent anywhere; clearing the site's data deletes it, so save a copy (**Settings → This device**) if you want to
 keep it. The export file opens in the desktop app. Contour lines, extra terrain packs and automatic backups need the
 desktop app.
+
+After the first visit it also opens without a connection, with the parts of the map and the photos you have already seen. To use it like an app, put it on the home screen: **Settings → This device** says how. On an iPhone or iPad this also protects your data, because Safari can delete what a site has stored when you have not visited it for about a week. There the home-screen version starts empty: save a copy in Safari first and open it in the new one.
 
 A link ending in `#games` (https://savir18.github.io/ATLAS/#games) opens the games straight away; `#hologram` opens the hologram.
 

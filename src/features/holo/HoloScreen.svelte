@@ -411,7 +411,7 @@
 
 <style>
   /* Always dark: a hologram needs a dark room, whatever the app's theme. */
-  .holo { --c: 125 225 255; --ink: #e2f7ff; --soft: #9cc6d8; grid-column: 2 / 5; grid-row: 1; position: relative; z-index: 4; overflow: hidden; background: #04090f; color: var(--ink); container: holo / inline-size; }
+  .holo { --c: 125 225 255; --ink: #e2f7ff; --soft: #9cc6d8; grid-column: 2 / 5; grid-row: 1; position: relative; z-index: 4; overflow: hidden; background: #04090f; color: var(--ink); container: holo / inline-size; font-family: var(--font-holo); --font-head: var(--font-holo); --head-size: 1; --head-weight: 700; --head-spacing: 0; }
   .scene, .fold { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .scene { cursor: grab; touch-action: none; outline-offset: -3px; }
   .scene:active { cursor: grabbing; }

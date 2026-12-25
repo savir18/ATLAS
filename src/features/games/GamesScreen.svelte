@@ -113,7 +113,7 @@
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 14, 20, 0.86), rgba(6, 14, 20, 0.5) 45%, rgba(6, 14, 20, 0.12)); }
   .hero-in { position: relative; z-index: 1; padding: 28px clamp(18px, 4cqi, 72px); width: 100%; max-width: 1700px; margin: 0 auto; }
-  .hero h1 { font-size: clamp(1.8rem, 3.6cqi, 3.4rem); line-height: 1.1; margin: 2px 0 6px; }
+  .hero h1 { font-size: calc(clamp(1.9rem, 3.8cqi, 3.8rem) * var(--head-size)); line-height: 1.1; margin: 2px 0 6px; }
   .hero p { margin: 0; max-width: 60ch; font-size: 1.05rem; }
   .kicker { opacity: 0.9; }
   .hero-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }

@@ -70,7 +70,7 @@ await step('a trip shows weather per stop, the best months, and a shorter order 
   await tap(page.locator('.toast').getByRole('button', { name: 'Undo' }));
   await page.waitForFunction((b) => [...document.querySelectorAll('.stops .link.strong')].map((x) => x.innerText).join() === b, before.join());
   await st(async () => { const { store, tripsRepo } = window.__atlas; await tripsRepo.updateTrip(store.focusTripId, { start_date: '2027-07-01', date_precision: 'day' }); });
-  await page.getByTestId('stop-weather').first().getByText('in July').waitFor();
+  await page.getByTestId('stop-weather').first().getByText('July:').waitFor();
 });
 await step('from a country card to the hologram and back', async () => {
   await st(() => { const s = window.__atlas.store; s.screen = 'map'; s.selection = { kind: 'country', iso2: 'IN' }; });

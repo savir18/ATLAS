@@ -128,6 +128,7 @@ for old in os.listdir(site):
         shutil.rmtree(os.path.join(site, old))
 os.rename(a.out, os.path.join(site, data))
 
+# Of the fonts, only the house style is fetched ahead; the others when they are chosen.
 # Icons, manifest, offline worker and what a shared link shows.
 web = os.path.join(HERE, "web")
 for f in os.listdir(web):
@@ -153,7 +154,7 @@ if base:
 """
 html = html.replace("</title>\n", "</title>\n    " + head, 1)
 open(index, "w").write(html)
-shell = ["./", "manifest.webmanifest", "icon-192.png"] + sorted("assets/" + f for f in os.listdir(os.path.join(site, "assets")))
+shell = ["./", "manifest.webmanifest", "icon-192.png"] + sorted("assets/" + f for f in os.listdir(os.path.join(site, "assets")) if not f.endswith(".woff2") or re.match(r"(onest|unbounded|chakra-petch)-latin(-ext)?-", f))
 sw = open(os.path.join(web, "sw.js")).read().replace("__SHELL__", json.dumps(shell)).replace("__DATA__", data)
 sw = sw.replace("__BUILD__", hashlib.sha256((html + "".join(shell)).encode()).hexdigest()[:10])
 open(os.path.join(site, "sw.js"), "w").write(sw)

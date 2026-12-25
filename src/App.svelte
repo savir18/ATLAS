@@ -41,6 +41,7 @@
   import ReplayBar from './features/ReplayBar.svelte';
   import { buildTimeline, frameAt } from './core/replay';
   import { arcGeometry } from './core/geo/arc';
+  import { applyFonts, fontsFor } from './fonts';
   import { applyThemeTokens, resolveTheme } from './themes';
   import Icon from './ui/Icon.svelte';
   import Loading from './ui/Loading.svelte';
@@ -118,6 +119,7 @@
   });
 
   $effect(() => applyThemeTokens(theme));
+  $effect(() => applyFonts(fontsFor(store.settings.font, theme.name)));
   $effect(() => void (store.ready && flagUrl(null))); // so that the first name under the pointer already has its flag
 
   // Create the map once data is loaded.

@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.5.0
+
+**The website, made for phones**
+- Opens after an 8 MB download instead of 52 MB; the rest comes when something needs it
+- Works without a connection once opened, and can be put on the home screen like an app (Settings, On this device)
+- A bar with the six main sections and a "More" sheet for the others, a wide search field, and wording for fingers instead of mouse and keyboard
+- Games come first, their options fold away
+- A shared link shows a picture and a description
+
+**Quicker start.** Tap the flags of the countries you have been to, on first start or later from Countries
+
+**Trips**
+- The best months for all stops together, from typical weather
+- What the weather is usually like at each stop in the month you are there
+- A shorter order for the stops, when there is one; one click to use it, one to undo
+
+**Fonts.** Fourteen typefaces in Settings, and a new house style: Onest for text, Unbounded for headings, Instrument Serif in the vintage theme, Chakra Petch in the hologram
+
+**Looks**
+- Flags in the lists of places, countries, the timeline and statistics
+- The menu is grouped, and nothing in it is hidden in low windows
+- A town you have pinned is no longer named twice on the map
+- Country cards show the time there now and open the country in the hologram
+- Badge messages come as one, with a button to the badges
+- A city found under another name says so ("also Bombay")
+
 ## 1.4.0
 
 **Hologram.** A new section: the world as a 3D hologram above a projector, with real mountain heights

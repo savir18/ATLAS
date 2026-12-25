@@ -373,7 +373,7 @@
   .grow { flex: 1; min-width: 0; }
   .ask, .result { position: absolute; z-index: 2; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
   .ask { top: 16px; left: 50%; transform: translateX(-50%); padding: 14px 22px; text-align: center; width: max-content; max-width: min(40rem, calc(100% - 32px)); }
-  .ask h1 { font-size: clamp(1.4rem, 2.4cqi, 2.3rem); margin: 0; overflow-wrap: anywhere; }
+  .ask h1 { font-size: calc(clamp(1.5rem, 2.5cqi, 2.5rem) * var(--head-size)); margin: 0; overflow-wrap: anywhere; }
   .ask p { margin: 2px 0 8px; }
   .ask .muted { margin: 0; }
   .clues { text-align: left; margin: 8px 0 12px; padding-left: 1.4em; max-width: 44ch; }
@@ -382,14 +382,14 @@
   .type input { display: block; width: min(24rem, 70cqi); font-size: 1.15rem; margin-top: 4px; }
   .miss { color: var(--danger); font-weight: 600; margin: 10px 0 0 !important; }
   .result { left: 16px; right: 16px; bottom: 34px; margin: 0 auto; max-width: 62rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 14px 20px; }
-  .result h1 { font-size: 1.45rem; margin: 0; }
+  .result h1 { font-size: calc(1.6rem * var(--head-size)); margin: 0; }
   .result p { margin: 0; color: var(--muted); }
   .credit { font-size: 0.82rem; flex-basis: 100%; margin-top: -4px !important; }
   .figure { display: grid; text-align: right; }
   .figure strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
   .figure span { color: var(--muted); font-size: 0.86rem; }
   .centre { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; padding: 20px; text-align: center; }
-  .quiz h1, .done h1 { font-size: clamp(1.5rem, 2.6cqi, 2.6rem); margin: 0; text-wrap: balance; }
+  .quiz h1, .done h1 { font-size: calc(clamp(1.6rem, 2.7cqi, 2.8rem) * var(--head-size)); margin: 0; text-wrap: balance; }
   .flag { max-height: 38vh; max-width: min(46rem, 88%); min-height: 120px; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
   .shape { height: min(44vh, 40rem); max-width: 92%; }
   .shape path { fill: var(--accent); fill-rule: evenodd; }

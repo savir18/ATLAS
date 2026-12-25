@@ -20,6 +20,15 @@
   });
   let credits = $state.raw<GamePhoto[]>([]);
   void photos().then((p) => (credits = p));
+  // The font licence asks for its text to travel with the fonts.
+  let fontText = $state('');
+  async function loadFonts(): Promise<void> {
+    if (fontText) return;
+    const files = import.meta.glob<string>(['/node_modules/@fontsource/*/LICENSE', '/node_modules/@fontsource-variable/*/LICENSE'], { query: '?raw', import: 'default' });
+    const all = await Promise.all(Object.values(files).map((f) => f()));
+    const owners = all.map((x) => x.split('\n')[0].replace(/\)[^)]*\.ttf:.*$/, ')'));
+    fontText = `${owners.join('\n')}\n\n${all[0].split('\n').slice(2).join('\n')}`;
+  }
   const meta = $derived(store.ref.meta);
 </script>
 
@@ -37,6 +46,8 @@
   </dl></details>
   <details><summary>{t('about.licenses')}</summary>
   <pre class="licenses">{attribution || t('about.noLicenses')}</pre></details>
+  <details ontoggle={(e) => e.currentTarget.open && loadFonts()}><summary>{t('about.fonts')}</summary>
+  <pre class="licenses">{fontText}</pre></details>
   {#if credits.length}
     <details><summary>{t('about.photos')}</summary>
     <p class="muted small">{t('about.photosHelp')}</p>

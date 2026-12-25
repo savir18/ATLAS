@@ -112,6 +112,14 @@ jobs:
           ATLAS_DATA_DIR=$RUNNER_TEMP/holo PORT=8793 ./target/debug/atlas-devserver &
           sleep 2
           BASE=http://127.0.0.1:8793 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/holo.mjs
+      - name: First use, with a mouse and on a phone
+        if: ${{ !cancelled() }}
+        run: |
+          ATLAS_DATA_DIR=$RUNNER_TEMP/ev1 PORT=8794 ./target/debug/atlas-devserver &
+          ATLAS_DATA_DIR=$RUNNER_TEMP/ev2 PORT=8795 ./target/debug/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8794 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/everyday.mjs
+          BASE=http://127.0.0.1:8795 MOBILE=1 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/everyday.mjs
       - name: Random-action test
         if: ${{ !cancelled() }}
         run: |

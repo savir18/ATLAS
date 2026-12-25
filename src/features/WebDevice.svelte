@@ -27,7 +27,7 @@
   {:else}
     <p class="muted small">{t('device.installHelp')}</p>
     {#if offer}<button class="primary" onclick={web.install}><Icon name="download" size={16} /> {t('device.install')}</button>
-    {:else}<p class="small">{t(web.isApple() ? 'device.how.apple' : 'device.how.other')}</p>{/if}
+    {:else}<p class="small">{t(web.isApple() ? 'device.how.apple' : 'device.how.other')}</p>{#if web.isApple()}<p class="muted small">{t('device.why.apple')}</p>{/if}{/if}
   {/if}
   <h3>{t('device.keep')}</h3>
   <p class="muted small">{t('web.note')}</p>

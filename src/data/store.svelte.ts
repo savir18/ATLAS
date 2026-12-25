@@ -38,6 +38,7 @@ export interface Filters {
 }
 
 export interface Settings {
+  font: string;
   theme: Theme;
   denominator: Denominator;
   units: Units;
@@ -58,6 +59,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  font: 'mix',
   theme: 'system',
   denominator: 'un193',
   units: 'metric',

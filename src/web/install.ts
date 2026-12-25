@@ -1,4 +1,6 @@
 /** Browser build: works without a connection after the first visit, and can be put on the home screen. */
+import { isApple } from '../data/files';
+
 interface InstallEvent extends Event {
   prompt(): Promise<void>;
 }
@@ -26,7 +28,7 @@ export function setUp(onUpdated: () => void): void {
 
 export const installed = (): boolean => matchMedia('(display-mode: standalone)').matches || (navigator as { standalone?: boolean }).standalone === true;
 export const canOffer = (): boolean => offer !== null;
-export const isApple = (): boolean => /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+export { isApple };
 export async function install(): Promise<void> {
   await offer?.prompt();
 }

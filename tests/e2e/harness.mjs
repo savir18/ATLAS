@@ -26,7 +26,8 @@ export async function start({ width = 1400, height = 880 } = {}) {
   });
   page.on('console', (m) => { if (m.type() === 'error') errors.push(/Failed to load/.test(m.text()) ? `${m.text()} ${m.location().url}` : m.text()); });
   page.on('pageerror', (e) => errors.push(`pageerror ${e.stack ?? e}`));
-  page.on('response', (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
+  // No elevation data at sea: the contour builder needs a plain 404 there (crates/atlas-core/src/assets.rs).
+  page.on('response', (r) => { if (r.status() >= 400 && !(r.status() === 404 && r.url().includes('/demc/'))) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   return {
     page,
     shot: (n) => page.screenshot({ path: `${SHOTS}/${n}.png` }),

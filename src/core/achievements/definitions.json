@@ -210,7 +210,7 @@
  },
  {
   "id": "altitude-3000",
-  "name": "3 000 m",
+  "name": "3,000 m",
   "description": "Reach 3,000 m above sea level.",
   "tier": "bronze",
   "rule": "altitude_reached",
@@ -221,7 +221,7 @@
  },
  {
   "id": "altitude-4000",
-  "name": "4 000 m",
+  "name": "4,000 m",
   "description": "Reach 4,000 m above sea level.",
   "tier": "bronze",
   "rule": "altitude_reached",

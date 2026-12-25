@@ -46,6 +46,13 @@
     void run(query, my);
   });
 
+  /** Why a city turned up whose name looks nothing like what was typed. */
+  function otherName(c: repo.CityRow, nq: string): string {
+    if (normalize(c.name).includes(nq)) return '';
+    const alt = (c.alt_names ?? '').split('|').find((x) => normalize(x).startsWith(nq));
+    return alt ? t('palette.also', { name: alt }) : '';
+  }
+
   async function run(query: string, my: number): Promise<void> {
     const nq = normalize(query);
     if (!nq) {
@@ -101,7 +108,7 @@
     for (const c of cities) {
       out.push({
         key: `city:${c.geonameid}`, label: c.name,
-        sub: [store.countryName(c.country_iso2), c.population ? t('palette.pop', { n: formatNumber(c.population) }) : ''].filter(Boolean).join(' · '),
+        sub: [otherName(c, nq), store.countryName(c.country_iso2), c.population ? t('palette.pop', { n: formatNumber(c.population) }) : ''].filter(Boolean).join(' · '),
         kind: t('type.town'), icon: 'pin',
         run: () => {
           const existing = store.livePlaces.find((p) => p.ref_kind === 'city' && p.ref_id === String(c.geonameid));
@@ -148,6 +155,7 @@
       <Icon name="search" />
       <input bind:this={input} bind:value={q} placeholder={t('palette.placeholder')} aria-label={t('palette.placeholder')} role="combobox" aria-expanded="true" aria-controls="palette-list" aria-activedescendant={items[active] ? `pi-${active}` : undefined} data-testid="search-input" />
       <kbd>Esc</kbd>
+      <button class="icon-btn touch-only" onclick={onClose} aria-label={t('common.close')}><Icon name="close" /></button>
     </div>
     <ul id="palette-list" role="listbox">
       {#each items as it, i (it.key)}

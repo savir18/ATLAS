@@ -40,7 +40,8 @@ export interface ControllerOptions {
   onMove: (camera: { center: [number, number]; zoom: number }) => void;
   onReady: () => void;
   textScale?: number;
-  hiddenBelow?: () => number;
+  /** How much of the map's top and bottom something else covers, in pixels (on phones). */
+  covered?: () => { top: number; bottom: number };
   /** What to say about the country or region under the pointer. */
   describe?: (a: { iso2: string; region: string | null }) => { title: string; sub: string; flag: string | null } | null;
   onTrackHover?: (trekId: string | null, lngLat: { lat: number; lon: number } | null) => void;
@@ -128,6 +129,7 @@ export class MapController {
     });
     for (const ev of ['mousedown', 'wheel', 'touchstart', 'dragstart'] as const) this.map.on(ev, () => (this.lastInteraction = Date.now()));
     this.map.once('load', () => opts.onReady());
+    this.map.once('idle', () => dispatchEvent(new Event('atlas-drawn'))); // the web version loads the rest now
     this.map.on('moveend', () => {
       this.hideDoubledNames();
       const c = this.map.getCenter();
@@ -491,13 +493,16 @@ export class MapController {
   }
 
   flyTo(lon: number, lat: number, zoom?: number): void {
-    this.map.flyTo({ center: [lon, lat], zoom: zoom ?? Math.max(this.map.getZoom(), 6), offset: [0, -(this.opts.hiddenBelow?.() ?? 0) / 2], essential: true, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200 });
+    const { top, bottom } = this.opts.covered?.() ?? { top: 0, bottom: 0 };
+    this.map.flyTo({ center: [lon, lat], zoom: zoom ?? Math.max(this.map.getZoom(), 6), offset: [0, (top - bottom) / 2], essential: true, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1200 });
   }
 
   fitBounds(bbox: [number, number, number, number], maxZoom = 6): void {
     const [x0, y0, x1, y1] = bbox;
+    const { top, bottom } = this.opts.covered?.() ?? { top: 0, bottom: 0 };
+    const padding = bottom ? { top: top + 22, bottom: bottom + 18, left: 30, right: 30 } : 60;
     // Boxes crossing the antimeridian come in with x0 > x1; MapLibre handles x1 + 360.
-    this.map.fitBounds([[x0, y0], [x1 < x0 ? x1 + 360 : x1, y1]], { padding: 60, maxZoom, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900 });
+    this.map.fitBounds([[x0, y0], [x1 < x0 ? x1 + 360 : x1, y1]], { padding, maxZoom, duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900 });
   }
 
   resize(): void {

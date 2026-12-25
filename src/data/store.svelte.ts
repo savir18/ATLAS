@@ -15,6 +15,7 @@ import * as gamesRepo from './gamesRepo';
 import * as districtRepo from './districtRepo';
 import { tallyDistricts, type DistrictRef } from '../core/districts';
 import type { GoalRow } from '../core/insights';
+import { t, tn } from '../i18n';
 import { DEFINITIONS, evaluate, type Result } from '../core/achievements';
 import type { AscentRow, PeakRow } from '../core/peaks';
 import type { OverrideRow, PlaceRow, VisitRow } from '../core/types';
@@ -37,6 +38,7 @@ export interface Filters {
 }
 
 export interface Settings {
+  font: string;
   theme: Theme;
   denominator: Denominator;
   units: Units;
@@ -57,6 +59,7 @@ export interface Settings {
 }
 
 export const DEFAULT_SETTINGS: Settings = {
+  font: 'mix',
   theme: 'system',
   denominator: 'un193',
   units: 'metric',
@@ -87,6 +90,8 @@ export interface Toast {
   text: string;
   undo?: boolean;
   kind?: 'info' | 'error';
+  icon?: string;
+  action?: { label: string; run: () => void };
 }
 
 class AppStore {
@@ -168,6 +173,10 @@ class AppStore {
   shortcutsOpen = $state(false);
   movingPlaceId = $state<string | null>(null);
   toasts = $state<Toast[]>([]);
+  /** The flag-tapping dialog, opened from Countries. */
+  ticksOpen = $state(false);
+  /** A country the hologram should fly to when it opens. */
+  holoCountry: string | null = null;
   version = $state(0);
 
   planned = $derived(plannedPlaceIds(this.trips, this.stops));
@@ -364,14 +373,14 @@ class AppStore {
     await repo.saveSetting(key, $state.snapshot(value));
   }
 
-  toast(text: string, opts: { undo?: boolean; kind?: 'info' | 'error' } = {}): void {
+  toast(text: string, opts: Omit<Toast, 'id' | 'text'> = {}): void {
     const id = ++this.toastSeq;
     this.toasts = [...this.toasts, { id, text, ...opts }];
-    setTimeout(() => this.dismiss(id), opts.undo ? 7000 : 3500);
+    setTimeout(() => this.dismiss(id), opts.undo || opts.action ? 7000 : 3500);
   }
 
   dismiss(id: number): void {
-    this.toasts = this.toasts.filter((t) => t.id !== id);
+    this.toasts = this.toasts.filter((x) => x.id !== id);
   }
 
   /** Scheduled rolling backup: runs at startup when the last one is older than the interval. */
@@ -398,7 +407,8 @@ class AppStore {
       this.unlocked = await achievementsRepo.loadUnlocked();
       const names = new Map(DEFINITIONS.map((d) => [d.id, d.name]));
       // The first sync after install would announce everything at once: stay quiet then.
-      if (this.version > 1) for (const id of added.slice(0, 3)) this.toast(`🏅 ${names.get(id)}`);
+      if (this.version > 1 && added.length)
+        this.toast(tn('toast.badge', added.length, { names: added.slice(0, 3).map((id) => names.get(id)).join(', ') }), this.screen === 'achievements' ? { icon: 'trophy' } : { icon: 'trophy', action: { label: t('toast.seeBadges'), run: () => void (this.screen = 'achievements') } });
     } finally {
       this.syncing = false;
     }

@@ -45,6 +45,7 @@ try {
     await page.getByRole('button', { name: 'Set up' }).click();
     await page.getByTestId('home-search').fill('Delhi');
     await page.locator('.home-picker .row').first().click();
+  await page.getByTestId('onboard-ticks').click();
     await page.getByTestId('onboard-done').click();
     await page.getByTestId('onboarding').waitFor({ state: 'detached' });
   });
@@ -78,7 +79,7 @@ try {
     await card.getByText('Portuguese').waitFor();
     await card.getByText('BR · BRA').waitFor();
     await card.getByRole('button', { name: 'Paraguay' }).waitFor();
-    await card.locator('img.flag').evaluate((img) => (img.complete && img.naturalWidth > 0) || new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('flag did not load')); }));
+    await card.locator('.flag img').evaluate((img) => (img.complete && img.naturalWidth > 0) || new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('flag did not load')); }));
   });
   await page.waitForTimeout(1500);
   await shot('03-country');

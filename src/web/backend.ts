@@ -4,7 +4,8 @@
  * only from the site the page itself came from.
  */
 import initSqlite, { type Database, type SqlValue as WasmValue, type Sqlite3Static } from '@sqlite.org/sqlite-wasm';
-import type { ExecResult, SqlValue, Stmt } from '../data/bridge';
+import { assetBase, type ExecResult, type SqlValue, type Stmt } from '../data/bridge';
+import { route, type Part } from './parts';
 
 const MIGRATIONS = Object.entries(import.meta.glob('../../migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>)
   .map(([path, sql]) => ({ name: path.split('/').pop()!.replace('.sql', ''), sql }))
@@ -107,17 +108,52 @@ const progress = (share: number) => dispatchEvent(new CustomEvent('atlas-load', 
 async function start() {
   if (!(await claimTab())) throw new Error('Atlas is already open in another tab. Close that tab, then reload this one.');
   const s = await initSqlite();
-  const [saved, ref] = await Promise.all([idb<Uint8Array | undefined>('readonly', (f) => f.get(KEY)), fetch(new URL('atlas/reference.sqlite.gz', document.baseURI)).then((r) => gunzip(r, progress))]);
+  const [saved, ref] = await Promise.all([idb<Uint8Array | undefined>('readonly', (f) => f.get(KEY)), fetch(`${assetBase()}/reference.sqlite.gz`).then((r) => gunzip(r, progress))]);
   const db = new s.oo1.DB(':memory:');
   if (saved?.length) loadInto(s, db, 'main', saved);
   db.exec('PRAGMA foreign_keys = ON');
   const version = migrate(db);
   db.exec("ATTACH DATABASE ':memory:' AS ref");
   loadInto(s, db, 'ref', ref);
+  warmUp();
   void navigator.storage?.persist?.();
   addEventListener('visibilitychange', () => document.visibilityState === 'hidden' && void flush());
   addEventListener('pagehide', () => void flush());
   return { s, w: new WebDb(db), version };
+}
+
+const parts = new Map<Part, Promise<void>>();
+/** Fetches a part of the reference data the first time something needs it. */
+function part(name: Part): Promise<void> {
+  let p = parts.get(name);
+  if (!p) {
+    p = (async () => {
+      const { s, w } = await ready!;
+      const bytes = await gunzip(await fetch(`${assetBase()}/reference-${name}.sqlite.gz`), () => {});
+      w.db.exec(`ATTACH DATABASE ':memory:' AS ref_${name}`);
+      loadInto(s, w.db, `ref_${name}`, bytes);
+    })();
+    p.catch(() => parts.delete(name)); // try again next time, for example when the connection is back
+    parts.set(name, p);
+  }
+  return p;
+}
+async function routed(sql: string): Promise<string> {
+  const r = route(sql);
+  if (r.parts.length) await Promise.all(r.parts.map(part));
+  return r.sql;
+}
+/** Soon after opening, quietly gets what adding a first place and misspelt searches need. */
+function warmUp(): void {
+  if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
+  const go = () => {
+    clearTimeout(latest);
+    removeEventListener('atlas-drawn', go);
+    void part('geom').then(() => part('search')).catch(() => {});
+  };
+  // After the map is drawn, so it never competes with the map for a slow connection.
+  addEventListener('atlas-drawn', go);
+  const latest = setTimeout(go, 60_000);
 }
 
 async function flush(): Promise<void> {
@@ -150,14 +186,14 @@ export async function call(cmd: string, a: Record<string, unknown>): Promise<unk
   const { w, version } = await (ready ??= start());
   switch (cmd) {
     case 'db_select':
-      return w.select(a.sql as string, a.params as SqlValue[]);
+      return w.select(await routed(a.sql as string), a.params as SqlValue[]);
     case 'db_execute': {
-      const r = w.execute(a.sql as string, a.params as SqlValue[]);
+      const r = w.execute(await routed(a.sql as string), a.params as SqlValue[]);
       changed();
       return r;
     }
     case 'db_batch': {
-      const r = w.batch(a.stmts as Stmt[]);
+      const r = w.batch(await Promise.all((a.stmts as Stmt[]).map(async (x) => ({ ...x, sql: await routed(x.sql) }))));
       changed();
       return r;
     }

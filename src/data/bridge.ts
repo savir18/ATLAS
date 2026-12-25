@@ -102,7 +102,8 @@ export async function mapArchives(kind: 'archives' | 'packs'): Promise<unknown[]
 
 /** Base URL for map assets: the atlas:// protocol in the app, /atlas over HTTP in development. */
 export function assetBase(): string {
-  if (isWeb) return new URL('atlas', document.baseURI).href;
+  // The site's data folder carries a fingerprint in its name, so that browsers can keep it for good.
+  if (isWeb) return new URL(document.querySelector<HTMLMetaElement>('meta[name=atlas-data]')?.content ?? 'atlas', document.baseURI).href;
   if (!isTauri) return `${location.origin}/atlas`;
   return navigator.userAgent.includes('Windows') ? 'http://atlas.localhost' : 'atlas://localhost';
 }

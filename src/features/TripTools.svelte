@@ -4,8 +4,8 @@
   import { formatOffset, utcOffsetMinutes } from '../core/facts';
   import { nearbyWishes, outOfSeason } from '../core/insights';
   import { EXPENSE_CATEGORIES, formatMoney, formatShift, PACK_TEMPLATES, packingItems, summarizeBudget, tripHtml, tripIcs, zoneStep, type ExpenseCategory, type ExpenseRow, type Itinerary, type PackTemplate, type ZoneStep } from '../core/tripTools';
-  import { formatDuration, type StopRow, type TripRow, type TripSummary } from '../core/trips';
-  import { notable, type MonthlyClimate } from '../core/climate';
+  import { formatDuration, shorterOrder, type StopRow, type TripRow, type TripSummary } from '../core/trips';
+  import { bestTripMonths, monthSpans, notable, type MonthlyClimate } from '../core/climate';
   import { climateOf } from '../data/climateRepo';
   import { itineraryPdf } from './itineraryPdf';
   import { safeName, saveBlob, saveText } from '../data/files';
@@ -48,6 +48,27 @@
       return [{ id: s.id, text: t(`climate.warn.${kind}`, { name: p.name, month, hi: deg(c.hi[m - 1]), lo: deg(c.lo[m - 1]), rain: store.settings.units === 'imperial' ? `${(c.rain[m - 1] / 25.4).toFixed(1)} in` : `${Math.round(c.rain[m - 1])} mm` }) }];
     }),
   );
+
+  // ---------- best months and a shorter way round ----------
+  const open = $derived(trip.status !== 'completed');
+  const best = $derived(bestTripMonths(stops.flatMap((s) => climates.get(s.place_id) ?? [])));
+  const monthName = (m: number, style: 'narrow' | 'long') => new Date(Date.UTC(2024, m - 1, 1)).toLocaleDateString(undefined, { month: style, timeZone: 'UTC' });
+  const bestText = $derived(monthSpans(best.months).map(([a, b]) => (a === b ? monthName(a, 'long') : `${monthName(a, 'long')} – ${monthName(b, 'long')}`)).join(', '));
+  const tripMonth = $derived(trip.start_date && (trip.date_precision === 'day' || trip.date_precision === 'month') ? Number(trip.start_date.slice(5, 7)) : 0);
+  /** Only while no stop has a date of its own: a new order would put those out of step. */
+  const shorter = $derived.by(() => {
+    if (!open || stops.some((s) => s.arrive_date || s.depart_date)) return null;
+    const pts = stops.map((s) => store.placeById.get(s.place_id));
+    if (pts.some((p) => p?.lat == null || p.lon == null)) return null;
+    const r = shorterOrder(pts.map((p) => ({ lat: p!.lat!, lon: p!.lon! })));
+    return r && { ...r, names: r.order.map((i) => pts[i]!.name) };
+  });
+  async function useShorter(): Promise<void> {
+    if (!shorter) return;
+    const before = stops.map((s) => s.id);
+    await tripsRepo.reorderStops(shorter.order.map((i) => before[i]));
+    store.toast(t('route.done'), { action: { label: t('common.undo'), run: () => void tripsRepo.reorderStops(before) } });
+  }
 
   // ---------- time zones ----------
   let zones = $state.raw<{ name: string; zone: string | null }[]>([]);
@@ -161,6 +182,22 @@
 </script>
 
 <div class="pad-x tools" data-testid="trip-tools">
+  {#if open && best.months.length}
+    <section class="when" data-testid="trip-months">
+      <strong>{t(best.ideal ? (best.months.length === 12 ? 'tripWhen.any' : 'tripWhen.best') : 'tripWhen.closest', { months: bestText })}</strong>
+      <div class="mbars" aria-hidden="true">
+        {#each best.score as v, i}<span class:now={tripMonth === i + 1} class:good={best.months.includes(i + 1)}><i style="height:{6 + v * 26}px"></i>{monthName(i + 1, 'narrow')}</span>{/each}
+      </div>
+      <p class="muted tiny">{t('tripWhen.note')} {tripMonth ? t('tripWhen.marked') : ''}</p>
+    </section>
+  {/if}
+  {#if shorter}
+    <div class="hint" data-testid="shorter-route">
+      <strong>{t('route.shorter', { km: formatDistance(shorter.savedKm, unit) })}</strong>
+      <p class="small">{shorter.names.join(' → ')}</p>
+      <button class="small-btn" onclick={useShorter}>{t('route.use')}</button>
+    </div>
+  {/if}
   {#if wishes.length}
     <div class="hint" data-testid="nearby-wishes">
       <strong>{t('nearby.title')}</strong>
@@ -262,3 +299,13 @@
     </details>
   {/if}
 </div>
+
+<style>
+  .when { border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 12px 7px; margin: 8px 0; }
+  .mbars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; align-items: end; height: 54px; margin-top: 8px; }
+  .mbars span { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; font-size: 0.8rem; color: var(--muted); border-radius: 4px; }
+  .mbars i { width: 100%; border-radius: 3px; background: var(--border); }
+  .mbars .good i { background: var(--map-visited); }
+  .mbars .now { color: var(--accent); font-weight: 700; }
+  .hint p { margin: 4px 0 6px; }
+</style>

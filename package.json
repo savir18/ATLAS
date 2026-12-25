@@ -1,7 +1,7 @@
 {
   "name": "atlas",
   "private": true,
-  "version": "1.4.0",
+  "version": "1.5.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -14,6 +14,7 @@
     "e2e": "node tests/e2e/smoke.mjs",
     "e2e:features": "node tests/e2e/features.mjs",
     "e2e:games": "node tests/e2e/games.mjs",
+    "e2e:everyday": "node tests/e2e/everyday.mjs",
     "e2e:holo": "node tests/e2e/holo.mjs",
     "e2e:visual": "node tests/e2e/visual.mjs",
     "e2e:web": "node tests/e2e/web.mjs",
@@ -21,6 +22,20 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "5.3.2",
+    "@fontsource-variable/funnel-display": "5.3.1",
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/host-grotesk": "5.3.1",
+    "@fontsource-variable/instrument-sans": "5.3.1",
+    "@fontsource-variable/inter-tight": "5.3.1",
+    "@fontsource-variable/mulish": "5.3.1",
+    "@fontsource-variable/onest": "5.3.2",
+    "@fontsource-variable/schibsted-grotesk": "5.3.1",
+    "@fontsource-variable/space-grotesk": "5.3.1",
+    "@fontsource-variable/unbounded": "5.3.1",
+    "@fontsource/chakra-petch": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@fontsource/italiana": "5.3.1",
     "@protomaps/basemaps": "^5.7.2",
     "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "@tauri-apps/api": "^2.13.0",

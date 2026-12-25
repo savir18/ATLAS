@@ -2,6 +2,7 @@
   import { store } from '../data/store.svelte';
   import { t } from '../i18n';
   import HomePicker from './HomePicker.svelte';
+  import CountryTicks from './CountryTicks.svelte';
   import { bridge } from '../data/bridge';
   let step = $state(0);
   async function finish(): Promise<void> {
@@ -10,7 +11,7 @@
 </script>
 
 <div class="overlay">
-  <div class="dialog onboarding" role="dialog" aria-modal="true" aria-labelledby="ob-title" data-testid="onboarding">
+  <div class="dialog onboarding" class:tall={step === 2} role="dialog" aria-modal="true" aria-labelledby="ob-title" data-testid="onboarding">
     {#if step === 0}
       <h1 id="ob-title">{t('onboard.welcome')}</h1>
       <p>{t('onboard.lead')}</p>
@@ -24,6 +25,11 @@
       {#if store.settings.home}<p><strong>{t('settings.homeIs', { name: store.settings.home.name })}</strong></p>{/if}
       <HomePicker onDone={() => (step = 2)} />
       <div class="actions"><button class="primary" onclick={() => (step = 2)}>{store.settings.home ? t('common.next') : t('onboard.later')}</button></div>
+    {:else if step === 2}
+      <h1 id="ob-title">{t('ticks.title')}</h1>
+      <p class="muted">{t('ticks.help')}</p>
+      <CountryTicks />
+      <div class="actions"><button class="primary" onclick={() => (step = 3)} data-testid="onboard-ticks">{t('common.next')}</button></div>
     {:else}
       <h1 id="ob-title">{t('onboard.prefsTitle')}</h1>
       <label>{t('settings.units')}

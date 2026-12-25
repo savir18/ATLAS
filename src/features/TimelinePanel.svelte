@@ -2,6 +2,7 @@
   import { formatRange, fuzzy, yearOf } from '../core/dates';
   import { store, type Selection } from '../data/store.svelte';
   import { t } from '../i18n';
+  import Flag from '../ui/Flag.svelte';
   import Icon from '../ui/Icon.svelte';
 
   let { onOpen, onPlay }: { onOpen: (s: Selection) => void; onPlay: () => void } = $props();
@@ -57,7 +58,7 @@
       {#each g.rows as { v, p } (v.id)}
         <li>
           <button class="row" onclick={() => onOpen({ kind: 'place', id: p!.id })}>
-            <span class="dot status-visited"></span>
+            <Flag iso2={p!.country_iso2} />
             <span class="grow">
               <strong>{p!.name}</strong>
               <span class="muted small">

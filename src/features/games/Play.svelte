@@ -334,8 +334,7 @@
       {#if phase === 'reveal'}
         <div class="result" aria-live="polite" data-testid="reveal">
           {#if point}
-            <div class="grow"><h1>{point.name}</h1><p>{point.detail}</p>
-              {#if point.photo}<p class="credit">{t('games.photoBy', { author: point.photo.author || t('games.unknownAuthor') })} · {point.photo.licence} · {t('games.commons')}</p>{/if}</div>
+            <div class="grow"><h1>{point.name}</h1><p>{point.detail}</p></div>
             <div class="figure"><strong>{km[i] === null ? '–' : formatDistance(km[i]!, unit)}</strong><span>{t('games.away')}</span></div>
           {:else if target}
             <div class="grow"><h1>{target.name}</h1><p>{scores[i] ? t('games.right') : t('games.shownPurple')}</p></div>
@@ -344,6 +343,7 @@
           {/if}
           {#if game !== 'nameall'}<div class="figure"><strong>{scores[i].toLocaleString()}</strong><span>{t('games.ofPoints', { n: each.toLocaleString() })}</span></div>{/if}
           <button class="primary" onclick={next} data-testid="next">{t(i + 1 < rounds.length ? 'games.next' : 'games.finish')}</button>
+          {#if point?.photo}<p class="credit">{t('games.photoBy', { author: point.photo.author || t('games.unknownAuthor') })} · {point.photo.licence} · {t('games.commons')}</p>{/if}
         </div>
       {/if}
     </div>
@@ -360,20 +360,20 @@
   .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   .mapbox { position: absolute; inset: 0; }
   .gmap { position: absolute; inset: 0; }
-  .corner { inset: auto 16px 16px auto; width: min(26rem, 46cqi); height: min(17rem, 40vh); border-radius: 14px; overflow: hidden; border: 2px solid var(--panel); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45); z-index: 2; }
+  .corner { inset: auto 16px 16px auto; width: min(max(26rem, 27cqi), 46cqi); height: min(max(17rem, 32vh), 40vh); border-radius: 14px; overflow: hidden; border: 2px solid var(--panel); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45); z-index: 2; }
   .corner.open { width: min(70rem, 82cqi); height: min(44rem, 72vh); }
-  .corner .gmap { bottom: 46px; }
+  .corner .gmap { bottom: 2.9rem; }
   /* The full credit line is one tap away, and shown on the large map. */
   .corner:not(.open) :global(.maplibregl-ctrl-attrib-inner), .corner:not(.open) :global(.maplibregl-ctrl-group) { display: none; }
   .corner:not(.open) :global(.maplibregl-ctrl-attrib) { background: transparent; }
-  .corner-bar { position: absolute; inset: auto 0 0 0; height: 46px; display: flex; gap: 6px; padding: 5px 6px; background: var(--panel); }
+  .corner-bar { position: absolute; inset: auto 0 0 0; height: 2.9rem; display: flex; gap: 6px; padding: 5px 6px; background: var(--panel); }
   .corner-bar button { justify-content: center; }
   /* On a phone the question fills the top; there one zooms with two fingers. */
   @container (max-width: 700px) { .gmap :global(.maplibregl-ctrl-group) { display: none; } }
   .grow { flex: 1; min-width: 0; }
   .ask, .result { position: absolute; z-index: 2; background: var(--panel); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
   .ask { top: 16px; left: 50%; transform: translateX(-50%); padding: 14px 22px; text-align: center; width: max-content; max-width: min(40rem, calc(100% - 32px)); }
-  .ask h1 { font-size: clamp(1.4rem, 2.4cqi, 2.3rem); margin: 0; overflow-wrap: anywhere; }
+  .ask h1 { font-size: calc(clamp(1.5rem, 2.5cqi, 2.5rem) * var(--head-size)); margin: 0; overflow-wrap: anywhere; }
   .ask p { margin: 2px 0 8px; }
   .ask .muted { margin: 0; }
   .clues { text-align: left; margin: 8px 0 12px; padding-left: 1.4em; max-width: 44ch; }
@@ -382,14 +382,14 @@
   .type input { display: block; width: min(24rem, 70cqi); font-size: 1.15rem; margin-top: 4px; }
   .miss { color: var(--danger); font-weight: 600; margin: 10px 0 0 !important; }
   .result { left: 16px; right: 16px; bottom: 34px; margin: 0 auto; max-width: 62rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 14px 20px; }
-  .result h1 { font-size: 1.45rem; margin: 0; }
+  .result h1 { font-size: calc(1.6rem * var(--head-size)); margin: 0; }
   .result p { margin: 0; color: var(--muted); }
-  .credit { font-size: 0.86rem; }
+  .credit { font-size: 0.82rem; flex-basis: 100%; margin-top: -4px !important; }
   .figure { display: grid; text-align: right; }
   .figure strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
   .figure span { color: var(--muted); font-size: 0.86rem; }
   .centre { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; padding: 20px; text-align: center; }
-  .quiz h1, .done h1 { font-size: clamp(1.5rem, 2.6cqi, 2.6rem); margin: 0; text-wrap: balance; }
+  .quiz h1, .done h1 { font-size: calc(clamp(1.6rem, 2.7cqi, 2.8rem) * var(--head-size)); margin: 0; text-wrap: balance; }
   .flag { max-height: 38vh; max-width: min(46rem, 88%); min-height: 120px; border: 1px solid var(--border); border-radius: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); }
   .shape { height: min(44vh, 40rem); max-width: 92%; }
   .shape path { fill: var(--accent); fill-rule: evenodd; }

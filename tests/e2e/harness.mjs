@@ -9,7 +9,7 @@ export const fixture = (n) => new URL(`../fixtures/${n}`, import.meta.url).pathn
 
 export async function start({ width = 1400, height = 880 } = {}) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
+  const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true, ...(process.env.MOBILE ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) }) // MOBILE=1: a phone, with touch and no mouse;
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
   // THROTTLE=4 makes this computer behave like one four times slower.
@@ -24,9 +24,10 @@ export async function start({ width = 1400, height = 880 } = {}) {
     const u = new URL(r.url());
     if (!['127.0.0.1', 'localhost'].includes(u.hostname) && !['data:', 'blob:'].includes(u.protocol)) external.push(r.url());
   });
-  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(/Failed to load/.test(m.text()) ? `${m.text()} ${m.location().url}` : m.text()); });
   page.on('pageerror', (e) => errors.push(`pageerror ${e.stack ?? e}`));
-  page.on('response', (r) => { if (r.status() >= 400) errors.push(`HTTP ${r.status()} ${r.url()}`); });
+  // No elevation data at sea: the contour builder needs a plain 404 there (crates/atlas-core/src/assets.rs).
+  page.on('response', (r) => { if (r.status() >= 400 && !(r.status() === 404 && r.url().includes('/demc/'))) errors.push(`HTTP ${r.status()} ${r.url()}`); });
   return {
     page,
     shot: (n) => page.screenshot({ path: `${SHOTS}/${n}.png` }),

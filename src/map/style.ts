@@ -288,6 +288,8 @@ export function buildStyle(o: StyleOptions): StyleSpecification {
       layout: {
         'text-field': ['get', 'name'], 'text-font': ['Noto Sans Medium'], 'text-size': 12, 'text-offset': [0, 1.1],
         'text-anchor': 'top', 'text-optional': true, 'text-max-width': 9,
+        // Wide enough to push away the map's own name for the same town, which would read as a double.
+        'text-padding': 16,
       },
       paint: { 'text-color': theme.map.label, 'text-halo-color': theme.map.labelHalo, 'text-halo-width': 1.5 },
     },

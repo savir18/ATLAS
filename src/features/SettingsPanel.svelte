@@ -1,13 +1,16 @@
 <script lang="ts">
   import { placesCsv, placesGeoJson, visitsCsv } from '../core/export';
+  import { formatCoord } from '../core/format';
   import { assetBase, bridge } from '../data/bridge';
   import { pickBackupPath, saveText, stamp } from '../data/files';
   import * as repo from '../data/repo';
   import { store } from '../data/store.svelte';
+  import { FACES, stack, type FaceId } from '../fonts';
   import { t } from '../i18n';
   import HomePicker from './HomePicker.svelte';
   import CsvImport from './CsvImport.svelte';
   import HistoryImport from './HistoryImport.svelte';
+  import WebDevice from './WebDevice.svelte';
 
   let busy = $state(false);
   let fileInput: HTMLInputElement;
@@ -92,16 +95,18 @@
     confirmRemove = true;
   }
 
+  const centre = ([w, s, e, n]: number[]) => formatCoord((s + n) / 2, (w + e) / 2);
   const info = $derived(store.info as { dataDir?: string; db?: { user_db?: string; schema_version?: number }; version?: string });
 </script>
 
 <header class="panel-head"><h1>{t('settings.title')}</h1></header>
 <nav class="jump" aria-label={t('settings.jump')}>
-  {#each ['appearance', 'home', 'terrain', 'export', 'import', 'backup'] as const as k}
+  {#each [...(bridge.isWeb ? ['device'] : []), 'appearance', 'home', ...(bridge.isWeb ? [] : ['terrain']), 'export', 'import', ...(bridge.isWeb ? [] : ['backup'])] as k}
     <button onclick={() => document.getElementById(`set-${k}`)?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })}>{t(`settings.jump.${k}`)}</button>
   {/each}
 </nav>
 <div class="settings">
+  {#if bridge.isWeb}<WebDevice onSave={exportJson} onOpen={() => fileInput.click()} />{/if}
   <section id="set-appearance">
     <h2>{t('settings.appearance')}</h2>
     <div class="theme-grid" role="radiogroup" aria-label={t('settings.theme')}>
@@ -109,6 +114,13 @@
         <button role="radio" aria-checked={store.settings.theme === th} class:on={store.settings.theme === th} onclick={() => store.setSetting('theme', th)}>
           <span class="swatch theme-{th}"></span>{t(`theme.${th}`)}
         </button>
+      {/each}
+    </div>
+    <h3 id="font-h">{t('settings.font')}</h3>
+    <div class="fonts" role="radiogroup" aria-labelledby="font-h" data-testid="fonts">
+      <button role="radio" aria-checked={store.settings.font === 'mix'} class:on={store.settings.font === 'mix'} onclick={() => store.setSetting('font', 'mix')}><b style="font-family:{stack('unbounded')}; font-size:0.86em">Atlas</b><small>{t('settings.fontMix')}</small></button>
+      {#each Object.entries(FACES) as [id, f]}
+        <button role="radio" aria-checked={store.settings.font === id} class:on={store.settings.font === id} onclick={() => store.setSetting('font', id)}><b style="font-family:{stack(id as FaceId)}; font-weight:{f.weight}; font-size:{f.size}em">{f.name}</b>{#if 'headingsOnly' in f}<small>{t('settings.fontHead')}</small>{/if}</button>
       {/each}
     </div>
     <label class="check"><input type="checkbox" checked={store.settings.cbSafe} onchange={(e) => store.setSetting('cbSafe', e.currentTarget.checked)} /> {t('settings.cbSafe')}</label>
@@ -137,13 +149,14 @@
     <p class="muted small">{store.settings.home ? t('settings.homeIs', { name: store.settings.home.name }) : t('settings.noHome')}</p>
     <HomePicker />
   </section>
+  {#if !bridge.isWeb}
   <section id="set-terrain">
     <h2>{t('packs.title')}</h2>
     <p class="muted small">{t('packs.help')}</p>
     <ul class="list compact packs">
       {#each store.packs as p (p.name)}
         <li class="row static">
-          <span class="grow"><strong>{p.bundled ? t('packs.bundled') : p.name}</strong><span class="muted small">{t('packs.detail', { z0: p.header.min_zoom, z1: p.header.max_zoom, mb: (p.size / 1e6).toFixed(0), bbox: p.header.bounds.map((v) => v.toFixed(1)).join(', ') })}</span></span>
+          <span class="grow"><strong>{p.bundled ? t('packs.bundled') : p.name}</strong><span class="muted small">{p.bundled ? t('packs.world') : t('packs.detail', { mb: (p.size / 1e6).toFixed(0), where: centre(p.header.bounds) })}</span></span>
           {#if !p.bundled}<button class="danger small-btn" onclick={() => removePack(p.name)}>{t('packs.remove')}</button>{/if}
         </li>
       {/each}
@@ -152,6 +165,7 @@
     {#if bridge.isTauri}<button onclick={installPack} disabled={busy}>{t('packs.install')}</button>{/if}
     {#if confirmRemove}<p class="small">{t('packs.restart')}</p>{/if}
   </section>
+  {/if}
   <section id="set-export">
     <h2>{t('settings.export')}</h2>
     <p class="muted small">{t('settings.exportHelp')}</p>
@@ -176,6 +190,7 @@
     <p class="muted small">{t('settings.importHelp')}</p>
     <input bind:this={fileInput} type="file" accept=".json,application/json" onchange={importFile} aria-label={t('settings.import')} />
   </section>
+  {#if !bridge.isWeb}
   <section id="set-backup">
     <h2>{t('settings.backup')}</h2>
     <p class="muted small">{t('settings.backupHelp')}</p>
@@ -209,9 +224,17 @@
     <code class="path">{info.db?.user_db ?? ''}</code>
     <p class="muted tiny">{t('settings.schema', { v: info.db?.schema_version ?? 0, app: info.version ?? '' })}</p>
   </section>
+  {/if}
   <section>
     <button class="link" onclick={() => store.setSetting('onboarded', false)}>{t('settings.rerunSetup')}</button>
-    {#if bridge.isWeb}<p class="hint small">{t('web.note')}</p>{/if}
     {#if bridge.isTauri || bridge.isWeb}<p><button class="link" onclick={() => store.setDemo(!store.demo)}>{store.demo ? t('demo.leave') : t('demo.try')}</button></p>{/if}
   </section>
 </div>
+
+<style>
+  .fonts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-bottom: 10px; }
+  .fonts button { flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 3.2rem; padding: 6px 10px; text-align: left; }
+  .fonts b { font-weight: 600; line-height: 1.2; font-size: 1.02rem; }
+  .fonts small { color: var(--muted); font-size: 0.8rem; line-height: 1.2; }
+  .fonts .on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+</style>

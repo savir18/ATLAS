@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: key
         name: Data cache key (inputs + ISO week, so the basemap refreshes weekly)
-        run: echo "key=assets-v1-${{ hashFiles('data-build/**', 'package-lock.json') }}-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+        run: echo "key=assets-v1-${{ hashFiles('data-build/**', '!data-build/web/**', '!data-build/web_assets.py', 'package-lock.json') }}-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
       - id: cache
         uses: actions/cache@v4
         with:
@@ -112,6 +112,14 @@ jobs:
           ATLAS_DATA_DIR=$RUNNER_TEMP/holo PORT=8793 ./target/debug/atlas-devserver &
           sleep 2
           BASE=http://127.0.0.1:8793 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/holo.mjs
+      - name: First use, with a mouse and on a phone
+        if: ${{ !cancelled() }}
+        run: |
+          ATLAS_DATA_DIR=$RUNNER_TEMP/ev1 PORT=8794 ./target/debug/atlas-devserver &
+          ATLAS_DATA_DIR=$RUNNER_TEMP/ev2 PORT=8795 ./target/debug/atlas-devserver &
+          sleep 2
+          BASE=http://127.0.0.1:8794 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/everyday.mjs
+          BASE=http://127.0.0.1:8795 MOBILE=1 SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/everyday.mjs
       - name: Random-action test
         if: ${{ !cancelled() }}
         run: |
@@ -169,6 +177,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build:web
+        env: { SITE_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" }
       - name: Test it as a static site
         run: SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/web.mjs
       - name: Attach to the release

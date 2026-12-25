@@ -1,10 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { arcGeometry, curvedLine, greatCirclePoints, splitAntimeridian } from './geo/arc';
-import { legDurationH, plannedPlaceIds, summarize, visitsForCompletion, type LegRow, type StopRow, type TripRow } from './trips';
+import { haversineKm } from './geo/distance';
+import { legDurationH, plannedPlaceIds, shorterOrder, summarize, tripBox, visitsForCompletion, type LegRow, type StopRow, type TripRow } from './trips';
 
 const delhi = { stopId: 's1', placeId: 'p1', lat: 28.6139, lon: 77.209, country: 'IN', region: 'IN-DL' };
 const london = { stopId: 's2', placeId: 'p2', lat: 51.5074, lon: -0.1278, country: 'GB', region: 'GB-ENG' };
 const paris = { stopId: 's3', placeId: 'p3', lat: 48.8566, lon: 2.3522, country: 'FR', region: 'FR-IDF' };
+
+describe('tripBox', () => {
+  it('is the box around the stops', () => {
+    expect(tripBox([delhi, london, paris])).toEqual([-0.1278, 28.6139, 77.209, 51.5074]);
+    expect(tripBox([paris])).toEqual([2.3522, 48.8566, 2.3522, 48.8566]);
+    expect(tripBox([])).toBeNull();
+  });
+  it('goes the short way round over the date line', () => {
+    const tokyo = { lat: 35.69, lon: 139.69 }, la = { lat: 34.05, lon: -118.24 }, fiji = { lat: -18.14, lon: 178.44 };
+    expect(tripBox([tokyo, la])).toEqual([139.69, 34.05, -118.24, 35.69]);
+    expect(tripBox([la, fiji, tokyo])).toEqual([139.69, -18.14, -118.24, 35.69]);
+  });
+  it('keeps a trip round the world whole', () => {
+    const box = tripBox([{ lat: 0, lon: -120 }, { lat: 0, lon: 0 }, { lat: 0, lon: 120 }])!;
+    expect(box[0]).toBeLessThan(box[2]);
+  });
+});
 
 describe('arcs', () => {
   it('Tokyo to Los Angeles splits into two parts at the antimeridian', () => {
@@ -61,5 +79,40 @@ describe('trips', () => {
     const st = (trip_id: string, place_id: string): StopRow => ({ id: trip_id + place_id, trip_id, position: 0, place_id, arrive_date: null, depart_date: null, notes: null, links: null, deleted_at: null });
     const ids = plannedPlaceIds([t('a', 'planned'), t('b', 'idea'), t('c', 'completed')], [st('a', 'x'), st('b', 'y'), st('c', 'z')]);
     expect([...ids]).toEqual(['x']);
+  });
+});
+
+describe('a shorter order for the stops', () => {
+  const line = (...lons: number[]) => lons.map((lon) => ({ lat: 0, lon }));
+  it('untangles a zigzag and keeps the first stop', () => {
+    const r = shorterOrder(line(0, 30, 10, 40, 20))!;
+    expect(r.order).toEqual([0, 2, 4, 1, 3]);
+    expect(r.savedKm).toBeGreaterThan(5000);
+  });
+  it('says nothing when the order is already good', () => {
+    expect(shorterOrder(line(0, 10, 20, 30))).toBeNull();
+    expect(shorterOrder(line(0, 10))).toBeNull();
+    expect(shorterOrder([])).toBeNull();
+  });
+  it('keeps a round trip round', () => {
+    const r = shorterOrder([...line(0, 30, 10, 40, 20), { lat: 0, lon: 0 }])!;
+    expect(r.order[0]).toBe(0);
+    expect(r.order[5]).toBe(5);
+  });
+  it('knows that the shortest way can cross the date line', () => {
+    expect(shorterOrder(line(170, -170, 175, -175))!.order).toEqual([0, 2, 3, 1]);
+  });
+  it('never returns something longer, for many random trips', () => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let k = 0; k < 60; k++) {
+      const pts = Array.from({ length: 3 + Math.floor(rnd() * 22) }, () => ({ lat: rnd() * 140 - 70, lon: rnd() * 360 - 180 }));
+      const len = (o: number[]) => o.slice(1).reduce((s, j, i) => s + haversineKm(pts[o[i]].lat, pts[o[i]].lon, pts[j].lat, pts[j].lon), 0);
+      const r = shorterOrder(pts);
+      if (!r) continue;
+      expect([...r.order].sort((a, b) => a - b)).toEqual(pts.map((_, i) => i));
+      expect(len(pts.map((_, i) => i)) - len(r.order)).toBeCloseTo(r.savedKm, 3);
+      expect(r.savedKm).toBeGreaterThan(0);
+    }
   });
 });

@@ -2,6 +2,7 @@
   import { normalize } from '../core/search/normalize';
   import { store, type Selection } from '../data/store.svelte';
   import { t } from '../i18n';
+  import Flag from '../ui/Flag.svelte';
   import * as tripsRepo from '../data/tripsRepo';
 
   let { onOpen }: { onOpen: (s: Selection) => void } = $props();
@@ -77,11 +78,9 @@
     <select bind:value={type} aria-label={t('places.type')}><option value="">{t('places.anyType')}</option>{#each ['town', 'custom', 'country', 'region'] as ty}<option value={ty}>{t(`type.${ty}`)}</option>{/each}</select>
     {#if tab === 'wishlist'}
       <select bind:value={priority} aria-label={t('place.priority')}><option value="">{t('places.anyPriority')}</option><option value="high">{t('priority.high')}</option><option value="med">{t('priority.med')}</option><option value="low">{t('priority.low')}</option></select>
-    {:else}<span></span>{/if}
+    {/if}
+    <select bind:value={sort} aria-label={t('places.sort')} class:full={tab === 'wishlist'}><option value="recent">{t('places.sort.recent')}</option><option value="name">{t('countries.by.name')}</option><option value="visits">{t('places.sort.visits')}</option><option value="priority">{t('places.sort.priority')}</option></select>
   </div>
-  <label class="inline-label">{t('places.sort')}
-    <select bind:value={sort}><option value="recent">{t('places.sort.recent')}</option><option value="name">{t('places.sort.name')}</option><option value="visits">{t('places.sort.visits')}</option><option value="priority">{t('places.sort.priority')}</option></select>
-  </label>
 </div>
 <p class="muted small count">{t('places.count', { n: rows.length })}</p>
 {#if tab === 'wishlist' && rows.length}
@@ -103,7 +102,7 @@
     <li class="with-check">
       {#if tab === 'wishlist'}<input type="checkbox" checked={picked.has(p.id)} onchange={() => toggle(p.id)} aria-label={t('places.select', { name: p.name })} />{/if}
       <button class="row" onclick={() => onOpen({ kind: 'place', id: p.id })}>
-        <span class="dot status-{s}"></span>
+        <Flag iso2={p.country_iso2} status={s} />
         <span class="grow"><strong>{p.name}</strong><span class="muted small">{[store.regionName(p.admin1_code), store.countryName(p.country_iso2)].filter(Boolean).join(', ')}</span></span>
         {#if p.wishlist && s !== 'visited'}<span class="chip small">{t(`priority.${p.priority ?? 'med'}`)}</span>{/if}
         {#if store.status.visitCount.get(p.id)}<span class="muted small">×{store.status.visitCount.get(p.id)}</span>{/if}

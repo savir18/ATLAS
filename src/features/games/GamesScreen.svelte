@@ -17,6 +17,7 @@
   let level = $state<Level>('easy');
   let timer = $state(0);
   let globe = $state(store.settings.globe);
+  let opts = $state(false); // on a phone the options fold away, so that the games come first
   let run = $state<{ game: GameId; area: Area; level: Level; seed: string; daily: string | null; timer: number; globe: boolean } | null>(null);
 
   const games = $derived(GAMES.filter((g) => g !== 'photo' || (pack?.length ?? 0) >= 10));
@@ -64,7 +65,8 @@
       </header>
 
       <div class="inner">
-        <div class="setup">
+        <button class="setup-toggle" aria-expanded={opts} onclick={() => (opts = !opts)} data-testid="game-options"><span><b>{t('games.options')}</b> {[areaName(area), t(`games.level.${level}`), timer ? t('games.seconds', { n: timer }) : t('games.noTimer'), t(globe ? 'toolbar.globe' : 'games.flat')].join(' · ')}</span><Icon name={opts ? 'close' : 'settings'} size={18} /></button>
+        <div class="setup" class:open={opts}>
           <div><span class="cap" id="g-area">{t('games.where')}</span>
             <div class="seg" role="group" aria-labelledby="g-area">{#each areasFor('pin') as a}<button class:on={area === a} aria-pressed={area === a} onclick={() => (area = a)}>{areaName(a)}</button>{/each}</div></div>
           <div><span class="cap" id="g-level">{t('games.level')}</span>
@@ -83,7 +85,7 @@
                 <span class="badge g-{g}"><Icon name={ICON[g]} size={26} /></span>
                 <strong>{t(`games.${g}.title`)}</strong>
                 <span class="what">{can(g) ? t(`games.${g}.about`) : t('games.notHere', { area: areaName(area) })}</span>
-                <span class="best">{b !== undefined ? t('games.best', { n: Math.round(b * 100) }) : t('games.notPlayed')}</span>
+                <span class="best" class:none={b === undefined}>{b !== undefined ? t('games.best', { n: Math.round(b * 100) }) : t('games.notPlayed')}</span>
               </button>
             </li>
           {/each}
@@ -111,7 +113,7 @@
   .hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
   .hero.photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(6, 14, 20, 0.86), rgba(6, 14, 20, 0.5) 45%, rgba(6, 14, 20, 0.12)); }
   .hero-in { position: relative; z-index: 1; padding: 28px clamp(18px, 4cqi, 72px); width: 100%; max-width: 1700px; margin: 0 auto; }
-  .hero h1 { font-size: clamp(1.8rem, 3.6cqi, 3.4rem); line-height: 1.1; margin: 2px 0 6px; }
+  .hero h1 { font-size: calc(clamp(1.9rem, 3.8cqi, 3.8rem) * var(--head-size)); line-height: 1.1; margin: 2px 0 6px; }
   .hero p { margin: 0; max-width: 60ch; font-size: 1.05rem; }
   .kicker { opacity: 0.9; }
   .hero-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
@@ -125,6 +127,18 @@
   .game strong { font-size: 1.12rem; }
   .game .what { grid-column: 2; color: var(--muted); }
   .game .best { grid-column: 2; margin-top: 8px; font-size: 0.86rem; font-weight: 600; }
+  .game .none { color: var(--muted); font-weight: 400; }
+  .setup-toggle { display: none; }
+  @container games (max-width: 40rem) {
+    .setup-toggle { display: flex; width: 100%; justify-content: space-between; text-align: left; padding: 11px 14px; border-radius: 12px; }
+    .setup-toggle span { min-width: 0; }
+    .setup-toggle b { display: block; }
+    .setup { display: none; margin-top: 12px; }
+    .setup.open { display: flex; }
+    .cards { margin-top: 14px; gap: 10px; }
+    .game { padding: 12px 14px; }
+    .hero { min-height: 210px; }
+  }
   .badge { grid-row: 1 / span 3; width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; color: #fff; }
   .g-photo { background: #12657f; } .g-pin { background: #b03f4d; } .g-find { background: #1c7a4d; } .g-mystery { background: #5f55c4; }
   .g-flags { background: #a85a12; } .g-capitals { background: #8a6a00; } .g-shapes { background: #2b6fb8; } .g-nameall { background: #4c5a68; }

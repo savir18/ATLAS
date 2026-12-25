@@ -31,6 +31,6 @@ export function installTiles(): void {
 }
 
 export const toTiles: RequestTransformFunction = (url) => {
-  const m = /\/atlas\/((?:tiles|dem)\/.+)$/.exec(url);
+  const m = /\/atlas(?:-\w+)?\/((?:tiles|dem)\/.+)$/.exec(url);
   return m ? { url: `atlasweb://${m[1]}` } : { url };
 };

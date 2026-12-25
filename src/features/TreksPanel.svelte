@@ -2,7 +2,7 @@
   import { fuzzy, formatRange } from '../core/dates';
   import { haversineKm } from '../core/geo/distance';
   import { formatDistance, formatHeight } from '../core/format';
-  import { profile, trackBbox, type ProcessedTrack } from '../core/gpx/gpx';
+  import { profile, type ProcessedTrack } from '../core/gpx/gpx';
   import { formatDuration } from '../core/trips';
   import { saveText } from '../data/files';
   import { bridge } from '../data/bridge';
@@ -72,12 +72,10 @@
     if (!files.length) return;
     importing = true;
     let last: string | null = null;
-    let lastBox: [number, number, number, number] | null = null;
     for (const f of files) {
       try {
         const r = await treksRepo.importGpx(await f.text(), f.name, store.locatedWith());
         last = r.trekId;
-        lastBox = trackBbox(r.track.segments);
         store.toast(r.duplicate ? t('toast.trekDuplicate', { name: f.name }) : t('toast.trekImported', { name: r.track.name ?? f.name, km: r.track.stats.distanceKm.toFixed(1) }), { undo: true });
       } catch (err) {
         store.toast(t('toast.trekFailed', { name: f.name, e: String(err) }), { kind: 'error' });
@@ -87,17 +85,23 @@
     fileInput.value = '';
     if (last) {
       store.focusTrekId = last;
-      const bb = lastBox;
-      if (bb) setTimeout(() => onFit(bb), 120);
     }
   }
 
   function open(id: string): void {
     store.focusTrekId = id;
-    const tr = store.treks.find((x) => x.id === id);
-    const bb = tr && treksRepo.trekBbox(tr);
-    if (bb) setTimeout(() => onFit(bb), 80);
   }
+  // Shows the trek on the map, wherever it was opened from: this list, search or an import.
+  $effect(() => {
+    const id = store.focusTrekId;
+    if (!id) return;
+    const timer = setTimeout(() => {
+      const tr = store.treks.find((x) => x.id === id);
+      const bb = tr && treksRepo.trekBbox(tr);
+      if (bb) onFit(bb);
+    }, 100);
+    return () => clearTimeout(timer);
+  });
 
   async function exportGpx(): Promise<void> {
     if (!trek) return;

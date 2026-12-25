@@ -334,8 +334,7 @@
       {#if phase === 'reveal'}
         <div class="result" aria-live="polite" data-testid="reveal">
           {#if point}
-            <div class="grow"><h1>{point.name}</h1><p>{point.detail}</p>
-              {#if point.photo}<p class="credit">{t('games.photoBy', { author: point.photo.author || t('games.unknownAuthor') })} · {point.photo.licence} · {t('games.commons')}</p>{/if}</div>
+            <div class="grow"><h1>{point.name}</h1><p>{point.detail}</p></div>
             <div class="figure"><strong>{km[i] === null ? '–' : formatDistance(km[i]!, unit)}</strong><span>{t('games.away')}</span></div>
           {:else if target}
             <div class="grow"><h1>{target.name}</h1><p>{scores[i] ? t('games.right') : t('games.shownPurple')}</p></div>
@@ -344,6 +343,7 @@
           {/if}
           {#if game !== 'nameall'}<div class="figure"><strong>{scores[i].toLocaleString()}</strong><span>{t('games.ofPoints', { n: each.toLocaleString() })}</span></div>{/if}
           <button class="primary" onclick={next} data-testid="next">{t(i + 1 < rounds.length ? 'games.next' : 'games.finish')}</button>
+          {#if point?.photo}<p class="credit">{t('games.photoBy', { author: point.photo.author || t('games.unknownAuthor') })} · {point.photo.licence} · {t('games.commons')}</p>{/if}
         </div>
       {/if}
     </div>
@@ -384,7 +384,7 @@
   .result { left: 16px; right: 16px; bottom: 34px; margin: 0 auto; max-width: 62rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 14px 20px; }
   .result h1 { font-size: 1.45rem; margin: 0; }
   .result p { margin: 0; color: var(--muted); }
-  .credit { font-size: 0.86rem; }
+  .credit { font-size: 0.82rem; flex-basis: 100%; margin-top: -4px !important; }
   .figure { display: grid; text-align: right; }
   .figure strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
   .figure span { color: var(--muted); font-size: 0.86rem; }

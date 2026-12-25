@@ -129,6 +129,11 @@
         });
         fit();
         holo.fitNow();
+        if (store.holoCountry) {
+          layer = 'good';
+          pick(store.holoCountry, true);
+          store.holoCountry = null;
+        }
         const a1 = await get<Areas>('admin1.geojson');
         if (live) states = a1;
       } catch (e) {

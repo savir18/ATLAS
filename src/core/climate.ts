@@ -120,7 +120,7 @@ export const MILD = { min: 13, max: 34.5, rain: 140 };
 function unease(hi: number, rain: number): number {
   return Math.max(0, hi - MILD.max) / 5 + Math.max(0, MILD.min - hi) / 5 + Math.max(0, rain - MILD.rain) / 60;
 }
-const penalty = (c: MonthlyClimate, m: number): number => unease(c.hi[m], c.rain[m]);
+const penalty = (c: Pick<MonthlyClimate, 'hi' | 'rain'>, m: number): number => unease(c.hi[m], c.rain[m]);
 /** 1 for a mild and fairly dry month, falling to 0 as it gets hot, cold or wet. */
 export const comfort = (hi: number, rain: number): number => Math.max(0, 1 - unease(hi, rain) / 1.4);
 
@@ -158,4 +158,17 @@ export function notable(c: MonthlyClimate, month: number): 'hot' | 'cold' | 'wet
   if (c.rain[i] >= 200) return 'wet';
   if (c.hi[i] <= 0) return 'cold';
   return null;
+}
+
+/** Months that suit every stop of a trip; if there are none, those where the worst stop is least bad. */
+export function bestTripMonths(stops: Pick<MonthlyClimate, 'hi' | 'rain'>[]): { months: number[]; ideal: boolean; score: number[] } {
+  if (!stops.length) return { months: [], ideal: false, score: [] };
+  const months = Array.from({ length: 12 }, (_, m) => m);
+  const worst = months.map((m) => Math.max(...stops.map((c) => penalty(c, m))));
+  const score = months.map((m) => Math.min(...stops.map((c) => comfort(c.hi[m], c.rain[m]))));
+  const good = months.filter((m) => worst[m] <= 0.05);
+  if (good.length) return { months: good.map((m) => m + 1), ideal: true, score };
+  const min = Math.min(...worst);
+  const near = months.filter((m) => worst[m] <= min + 0.5).sort((a, b) => worst[a] - worst[b]).slice(0, 4);
+  return { months: near.map((m) => m + 1).sort((a, b) => a - b), ideal: false, score };
 }

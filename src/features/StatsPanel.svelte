@@ -3,6 +3,7 @@
   import { INHABITED_CONTINENTS, type Denominator } from '../core/stats';
   import { store, type Selection } from '../data/store.svelte';
   import { t } from '../i18n';
+  import Flag from '../ui/Flag.svelte';
   import BarChart from '../ui/BarChart.svelte';
   import { formatHeight } from '../core/format';
   import { peakStats } from '../core/peaks';
@@ -51,7 +52,7 @@
   {#if showMethod === 'land'}<p class="method">{t('stats.landMethod')}</p>{/if}
 
   <div class="seg small" role="radiogroup" aria-label={t('stats.denominator')}>
-    {#each [['un193', 'stats.den193'], ['un195', 'stats.den195'], ['all', 'stats.denAll']] as [d, k]}
+    {#each [['un193', 'stats.short193'], ['un195', 'stats.short195'], ['all', 'stats.shortAll']] as [d, k]}
       <button role="radio" aria-checked={store.settings.denominator === d} class:on={store.settings.denominator === d} onclick={() => setDen(d as Denominator)}>{t(k, { n: d === 'all' ? store.ref.countries.length : 0 })}</button>
     {/each}
   </div>
@@ -75,7 +76,7 @@
       {#each s.regions.perCountry.slice(0, drill ? 999 : 8) as c (c.iso2)}
         <li>
           <button class="row" onclick={() => onOpen({ kind: 'country', iso2: c.iso2 })}>
-            <span class="grow">{c.name}</span>
+            <Flag iso2={c.iso2} size={1.6} /><span class="grow">{c.name}</span>
             <span class="mini-bar"><span style="width:{c.total ? (100 * c.visited) / c.total : 100}%"></span></span>
             <span class="muted small tally">{c.total ? t('stats.ofRegions', { n: c.visited, total: c.total }) : '—'}</span>
           </button>
@@ -155,7 +156,7 @@
     <section>
       <h2>{t('stats.timeSpent')}</h2>
       <ol class="ranked">
-        {#each s.timeSpent.slice(0, 10) as c}<li><span>{c.name}</span><span class="muted">{t('stats.days', { n: c.days })}</span></li>{/each}
+        {#each s.timeSpent.slice(0, 10) as c}<li><span class="with-flag"><Flag iso2={c.iso2} size={1.5} /> {c.name}</span><span class="muted">{t('stats.days', { n: c.days })}</span></li>{/each}
       </ol>
     </section>
   {/if}

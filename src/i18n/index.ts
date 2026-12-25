@@ -8,9 +8,12 @@ export function setLanguage(lang: string): void {
   current = dicts[lang] ?? dicts.en;
 }
 
+/** Phones and tablets have no mouse and no keys: some texts have their own wording there. */
+const touch = typeof matchMedia !== 'undefined' && matchMedia('(hover: none) and (pointer: coarse)').matches;
+
 /** Translate a key; {name} placeholders are filled from vars. Missing keys show the key. */
 export function t(key: string, vars?: Record<string, string | number>): string {
-  let s = current[key] ?? dicts.en[key] ?? key;
+  let s = (touch && (current[`${key}.touch`] ?? dicts.en[`${key}.touch`])) || (current[key] ?? dicts.en[key] ?? key);
   if (vars) for (const [k, v] of Object.entries(vars)) s = s.replaceAll(`{${k}}`, String(v));
   return s;
 }

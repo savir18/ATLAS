@@ -1,7 +1,6 @@
 <script lang="ts">
   import { formatArea, formatNumber } from '../core/format';
   import { formatOffset, offsetRange, type CountryFacts } from '../core/facts';
-  import { assetBase } from '../data/bridge';
   import type { OverrideState } from '../core/types';
   import * as repo from '../data/repo';
   import { photos, photoUrl, type GamePhoto } from '../data/gamesRepo';
@@ -11,6 +10,7 @@
   import { store, type Selection } from '../data/store.svelte';
   import { t } from '../i18n';
   import Icon from '../ui/Icon.svelte';
+  import Flag from '../ui/Flag.svelte';
 
   let { selection, onOpen }: { selection: Extract<Selection, { kind: 'country' } | { kind: 'region' }>; onOpen: (s: Selection) => void } = $props();
 
@@ -26,6 +26,17 @@
     let live = true;
     repo.countryFacts(want).then((f) => { if (live) facts = f; });
     return () => { live = false; };
+  });
+  const shortNumber = (n: number) => new Intl.NumberFormat(undefined, { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 3 }).format(n);
+  // The time there now, when the whole country keeps the same time.
+  let now = $state(new Date());
+  $effect(() => {
+    const id = setInterval(() => (now = new Date()), 20_000);
+    return () => clearInterval(id);
+  });
+  const clockThere = $derived.by(() => {
+    const r = facts && offsetRange(facts.timezones, now);
+    return r && r.min === r.max ? now.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', weekday: 'short', timeZone: facts!.timezones[0] }) : null;
   });
   const nbrs = $derived((facts?.neighbors ?? []).map((iso2) => ({ iso2, name: store.countryName(iso2) })).sort((a, b) => a.name.localeCompare(b.name)));
   const tz = $derived.by(() => {
@@ -103,7 +114,7 @@
 
 <div class="card-body" data-testid="area-card">
   <p class="eyebrow">{isCountry ? t('type.country') : (region?.type ?? t('type.region'))}</p>
-  <h2 class="title-row">{#if isCountry && facts?.flag}<img class="flag" src="{assetBase()}/flags/{facts.flag}" alt="" width="32" height="24" />{/if}{isCountry ? (country?.name ?? code) : (region?.name ?? code)}</h2>
+  <h2 class="title-row">{#if isCountry}<Flag {iso2} size={2.4} />{/if}{isCountry ? (country?.name ?? code) : (region?.name ?? code)}</h2>
   {#if !isCountry}
     <nav class="crumbs"><button class="link" onclick={() => onOpen({ kind: 'country', iso2 })}>{store.countryName(iso2)}</button></nav>
   {:else if country?.official_name && country.official_name !== country.name}
@@ -142,6 +153,7 @@
     <button class="primary" onclick={addVisit}><Icon name="plus" size={16} /> {t('area.addVisit')}</button>
     {#if !isCountry}<button onclick={addPlaceHere} disabled={busy}><Icon name="pin" size={16} /> {t('area.addPlaceHere')}</button>{/if}
     <button onclick={wishlistArea} aria-pressed={override === 'wishlist'}><Icon name="heart" size={16} /> {t('area.wishlist')}</button>
+    {#if isCountry}<button onclick={() => { store.holoCountry = iso2; store.screen = 'hologram'; }} data-testid="see-hologram"><Icon name="holo" size={16} /> {t('area.hologram')}</button>{/if}
   </div>
 
   <h3>{t('override.title')}</h3>
@@ -149,20 +161,21 @@
   <div class="seg">
     <button class:on={override === 'visited'} onclick={() => setOv('visited')}>{t('override.visited')}</button>
     <button class:on={override === 'not_visited'} onclick={() => setOv('not_visited')}>{t('override.notVisited')}</button>
-    <button class:on={override === null} onclick={() => setOv(null)} disabled={override === null}>{t('override.reset')}</button>
+    <button class:on={override === null} onclick={() => setOv(null)}>{t('override.reset')}</button>
   </div>
 
   {#if isCountry && country}
     <h3>{t('area.facts')}</h3>
     <dl class="facts">
       {#if country.continent}<dt>{t('facts.continent')}</dt><dd>{country.continent}{country.subregion && country.subregion !== country.continent ? ` · ${country.subregion}` : ''}</dd>{/if}
-      {#if country.population}<dt>{t('facts.population')}</dt><dd>{formatNumber(country.population)}</dd>{/if}
+      {#if country.population}<dt>{t('facts.population')}</dt><dd title={formatNumber(country.population)}>{shortNumber(country.population)}</dd>{/if}
       {#if country.area_km2}<dt>{t('facts.area')}</dt><dd>{formatArea(country.area_km2, store.settings.units === 'imperial' ? 'mi' : 'km')}</dd>{/if}
       <dt>{t('facts.iso')}</dt><dd>{country.iso2}{country.iso3 && country.iso3 !== '-99' ? ` · ${country.iso3}` : ''}</dd>
       <dt>{t('facts.un')}</dt><dd>{country.un_member ? t('common.yes') : country.un_observer ? t('facts.observer') : t('common.no')}</dd>
       {#if facts?.capital}<dt>{t('facts.capital')}</dt><dd>{capitalOf(iso2, facts.capital) ?? facts.capital}</dd>{/if}
       {#if facts?.currency_code}<dt>{t('facts.currency')}</dt><dd>{facts.currency_name ?? facts.currency_code}{facts.currency_symbol && facts.currency_symbol !== facts.currency_code ? ` (${facts.currency_symbol}, ${facts.currency_code})` : ` (${facts.currency_code})`}</dd>{/if}
       {#if facts?.languages.length}<dt>{t('facts.languages')}</dt><dd>{facts.languages.join(', ')}</dd>{/if}
+      {#if clockThere}<dt>{t('facts.now')}</dt><dd>{clockThere}</dd>{/if}
       {#if tz}<dt>{t('facts.timezone')}</dt><dd>{tz}</dd>{/if}
       {#if facts?.driving_side}<dt>{t('facts.driving')}</dt><dd>{t(`facts.drive.${facts.driving_side}`)}</dd>{/if}
       {#if facts?.plug_types}<dt>{t('facts.plugs')}</dt><dd>{t('facts.plugTypes', { types: facts.plug_types.split('').join(', ') })}{facts.voltage ? ` · ${facts.voltage} V` : ''}{facts.frequency ? ` · ${facts.frequency} Hz` : ''}</dd>{/if}
@@ -209,5 +222,4 @@
 
 <style>
   .title-row { display: flex; align-items: center; gap: 10px; }
-  .flag { width: 32px; height: 24px; border-radius: 3px; box-shadow: 0 0 0 1px var(--border, rgba(0,0,0,.15)); flex: none; object-fit: cover; }
 </style>

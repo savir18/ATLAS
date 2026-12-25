@@ -9,7 +9,7 @@ export const fixture = (n) => new URL(`../fixtures/${n}`, import.meta.url).pathn
 
 export async function start({ width = 1400, height = 880 } = {}) {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-  const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true });
+  const context = await browser.newContext({ viewport: { width, height }, acceptDownloads: true, ...(process.env.MOBILE ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) }) // MOBILE=1: a phone, with touch and no mouse;
   const page = await context.newPage();
   page.setDefaultTimeout(30000);
   // THROTTLE=4 makes this computer behave like one four times slower.

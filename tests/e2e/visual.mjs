@@ -51,7 +51,7 @@ const measure = () => page.evaluate(() => {
       const view = s?.getBoundingClientRect();
       if (x > 0 && y > 0 && x < W && y < H && (!view || (y > view.top && y < view.bottom))) {
         const top = document.elementFromPoint(x, y);
-        if (top && !e.contains(top) && !top.contains(e) && !top.closest('label')?.contains(e) && !(W < 700 && top.closest('.toasts, .rail')) && !(W < 700 && top.closest('.card, .panel') && !e.closest('.card, .panel')) && !document.querySelector('.overlay') && !(document.querySelector('.sight') && !e.closest('.sight'))) bad.push(`covered by ${name(top)}: ${name(e)}`);
+        if (top && !e.contains(top) && !top.contains(e) && !top.closest('label')?.contains(e) && !(W < 700 && top.closest('.toasts, .rail')) && !(W < 700 && top.closest('.card, .panel') && !e.closest('.card, .panel')) && !document.querySelector('.overlay, .sheet') && !(document.querySelector('.sight') && !e.closest('.sight'))) bad.push(`covered by ${name(top)}: ${name(e)}`);
       }
     }
   }
@@ -81,7 +81,7 @@ await page.evaluate(async () => {
   }
   await planRepo.setGoal(new Date().getFullYear(), 'newCountries', 5);
 });
-await page.getByRole('button', { name: 'Treks', exact: true }).click();
+await page.evaluate(() => (window.__atlas.store.screen = 'treks')); // on a phone it is behind "More"
 await page.getByTestId('gpx-input').setInputFiles(fixture('kilimanjaro.gpx'));
 await page.getByTestId('trek-detail').waitFor();
 
@@ -97,8 +97,9 @@ async function play(game) {
   await page.waitForFunction(() => window.__atlas.game?.()?.round && (!document.querySelector('[data-testid=game-map]') || document.querySelector('[data-testid=game-map][data-ready=true] canvas')));
   await page.waitForTimeout(700);
 }
+const innerWidthIs = () => page.viewportSize().width;
 const SCREENS = {
-  map: () => nav('Map'),
+  map: async () => { await nav('Map'); await pick(() => window.__atlas.map().jumpTo({ center: [79, 22], zoom: innerWidth < 700 ? 3.2 : 4 })); await page.waitForTimeout(900); },
   places: () => nav('Places'),
   trips: async () => { await pick(() => { window.__atlas.store.focusTripId = null; }); await nav('Trips'); },
   'trip-detail': async () => { await nav('Trips'); await pick(() => { const s = window.__atlas.store; s.focusTripId = (s.liveTrips.find((t) => s.stopsByTrip.get(t.id)?.length > 1) ?? s.liveTrips[0]).id; }); await page.waitForTimeout(300); await openAll(); },
@@ -129,7 +130,9 @@ const SCREENS = {
   'hologram-country': async () => { await page.getByTestId('good-list').getByRole('button').first().click(); await page.waitForTimeout(2500); },
   'hologram-travels': async () => { await page.keyboard.press('Escape'); await page.getByTestId('layer-travels').click(); await page.getByTestId('holo-reset').click(); await page.waitForTimeout(2000); },
   sight: async () => { await page.evaluate(() => (window.__atlas.store.screen = 'map')); if (await hasPhotos()) { await page.getByTestId('surprise').click(); await page.waitForTimeout(2500); } },
-  shortcuts: async () => { await pick(() => { const s = window.__atlas.store; s.toasts = []; s.sight = null; s.selection = null; s.shortcutsOpen = true; }); },
+  ticks: async () => { await pick(() => { window.__atlas.store.sight = null; }); await nav('Countries'); await page.getByTestId('tick-countries').click(); await page.waitForTimeout(300); },
+  more: async () => { await page.getByTestId('ticks-done').click(); if (innerWidthIs() < 700) await page.getByTestId('more').click(); },
+  shortcuts: async () => { await pick(() => { const s = window.__atlas.store; document.querySelector('.veil')?.click(); s.toasts = []; s.sight = null; s.selection = null; s.shortcutsOpen = true; }); },
   'first-run': async () => { await pick(() => { window.__atlas.store.shortcutsOpen = false; }); await pick(() => window.__atlas.store.setSetting('onboarded', false)); },
   palette: async () => { await pick(() => window.__atlas.store.setSetting('onboarded', true)); await nav('Map'); await page.keyboard.press('Control+k'); await page.getByTestId('search-input').fill('goa'); await page.waitForTimeout(500); },
 };

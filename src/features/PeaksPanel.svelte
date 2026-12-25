@@ -95,6 +95,8 @@
     fileInput.value = '';
   }
 
+  /** The list opens with the whole description; here the first sentence is enough. */
+  const firstSentence = (s: string | null) => (s ?? '').replace(/(\.)\s.*$/s, '$1');
   const ascentsOf = (id: string) => store.ascents.filter((a) => a.peak_id === id);
 </script>
 
@@ -124,9 +126,10 @@
       {@const p = listProgress[l.id]}
       <li>
         <button class="row" onclick={() => openList(l)}>
-          <Icon name="mountain" size={16} />
-          <span class="grow"><strong>{l.name}</strong><span class="muted small">{l.user ? t('peaks.yourList') : l.source}</span></span>
-          {#if p}<span class="mini-bar"><span style="width:{p.total ? (100 * p.done) / p.total : 0}%"></span></span><span class="muted small tally">{p.done}/{p.total}</span>{/if}
+          <span class="peak-ico"><Icon name="mountain" size={18} /></span>
+          <span class="grow"><span class="head"><strong>{l.name}</strong>{#if p}<span class="muted small">{p.done}/{p.total}</span>{/if}</span>
+            <span class="muted small">{l.user ? t('peaks.yourList') : firstSentence(l.description)}</span>
+            {#if p}<span class="mini-bar wide"><span style="width:{p.total ? (100 * p.done) / p.total : 0}%"></span></span>{/if}</span>
         </button>
       </li>
     {/each}

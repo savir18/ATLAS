@@ -29,23 +29,26 @@
   <p class="muted small">{t('about.version', { v: String((store.info as { version?: string }).version ?? '') })}</p>
   <h2>{t('about.privacy')}</h2>
   <p>{t(bridge.isWeb ? 'about.privacyWeb' : 'about.privacyText')}</p>
-  <h2>{t('about.shortcuts')}</h2>
-  <ShortcutList />
-  <h2>{t('about.data')}</h2>
+  <div class="keys-only"><h2>{t('about.shortcuts')}</h2>
+  <ShortcutList /></div>
+  <details><summary>{t('about.data')}</summary>
   <dl class="facts">
     {#each Object.entries(meta) as [k, v]}<dt>{k.replaceAll('_', ' ')}</dt><dd>{v}</dd>{/each}
-  </dl>
-  <h2>{t('about.licenses')}</h2>
-  <pre class="licenses">{attribution || t('about.noLicenses')}</pre>
+  </dl></details>
+  <details><summary>{t('about.licenses')}</summary>
+  <pre class="licenses">{attribution || t('about.noLicenses')}</pre></details>
   {#if credits.length}
-    <h2>{t('about.photos')}</h2>
+    <details><summary>{t('about.photos')}</summary>
     <p class="muted small">{t('about.photosHelp')}</p>
     <ul class="credits" data-testid="photo-credits">
       {#each credits as p (p.id)}<li><b>{p.name}</b><br />{p.author || t('games.unknownAuthor')} · {p.licence}<br /><span class="muted">{decodeURIComponent(p.page.replace('https://', ''))}</span></li>{/each}
-    </ul>
+    </ul></details>
   {/if}
 </div>
 
 <style>
+  details { border: 1px solid var(--border); border-radius: var(--radius); padding: 9px 12px; margin: 10px 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details > :global(:nth-child(2)) { margin-top: 8px; }
   .credits { list-style: none; padding: 0; margin: 0; font-size: 0.82rem; display: grid; gap: 10px; overflow-wrap: anywhere; }
 </style>

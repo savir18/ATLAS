@@ -6,6 +6,7 @@
   import * as repo from '../data/repo';
   import { store, type Selection } from '../data/store.svelte';
   import * as tripsRepo from '../data/tripsRepo';
+  import StopWeather from './StopWeather.svelte';
   import TripTools from './TripTools.svelte';
   import { t } from '../i18n';
   import Icon from '../ui/Icon.svelte';
@@ -128,6 +129,8 @@
     store.toast(t('toast.tripDeleted'), { undo: true });
   }
 
+  /** When you are at a stop: its own date, or else the trip's. */
+  const monthOf = (s: StopRow) => s.arrive_date ?? (trip && (trip.date_precision === 'day' || trip.date_precision === 'month') ? trip.start_date : null);
   const preview = $derived(trip && confirmComplete ? visitsForCompletion(stops, trip) : []);
 </script>
 
@@ -187,6 +190,7 @@
         <div class="grow">
           <button class="link strong" onclick={() => onOpen({ kind: 'place', id: s.place_id })}>{p?.name ?? '?'}</button>
           <span class="muted small">{store.countryName(p?.country_iso2)}</span>
+          {#if p && monthOf(s)}<div><StopWeather place={p} date={monthOf(s)!} /></div>{/if}
           <div class="row2 tight">
             <input type="date" value={s.arrive_date ?? ''} onchange={(e) => tripsRepo.updateStop(s.id, { arrive_date: e.currentTarget.value || null })} aria-label={t('trips.arrive')} title={t('trips.arrive')} />
             <input type="date" value={s.depart_date ?? ''} onchange={(e) => tripsRepo.updateStop(s.id, { depart_date: e.currentTarget.value || null })} aria-label={t('trips.depart')} title={t('trips.depart')} />

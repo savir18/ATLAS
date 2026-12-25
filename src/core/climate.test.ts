@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { climateAt, encodeClimate, monthSpans, notable, parseClimate, pleasantMonths, type MonthlyClimate } from './climate';
+import { climateAt, encodeClimate, monthSpans, notable, parseClimate, pleasantMonths, bestTripMonths, type MonthlyClimate } from './climate';
 
 const flat = (v: number) => Array(12).fill(v) as number[];
 const cell = (index: number, elevation: number, hi: number[], lo: number[], rain: number[]) => ({ index, elevation, hi, lo, rain });
@@ -63,4 +63,23 @@ describe('good months', () => {
     expect(notable(DELHI, 11)).toBeNull();
     expect(notable({ ...DELHI, hi: flat(-3) }, 1)).toBe('cold');
   });
+});
+
+describe('best months for a whole trip', () => {
+  const flat = (hi: number[], rain: number[]) => ({ hi, lo: hi.map((x) => x - 8), rain });
+  const north = flat([2, 4, 10, 16, 21, 25, 27, 26, 21, 15, 8, 3], Array(12).fill(40)); // good from April to October
+  const monsoon = flat(Array(12).fill(30), [10, 10, 10, 20, 40, 400, 600, 500, 300, 60, 20, 10]); // good from October to May
+  it('takes the months that suit every stop', () => {
+    const r = bestTripMonths([north, monsoon]);
+    expect(r.months).toEqual([4, 5, 10]);
+    expect(r.ideal).toBe(true);
+  });
+  it('falls back to the least bad months when nothing suits all', () => {
+    const cold = flat(Array(12).fill(-5), Array(12).fill(10));
+    const r = bestTripMonths([cold, monsoon]);
+    expect(r.ideal).toBe(false);
+    expect(r.months.length).toBeGreaterThan(0);
+    expect(r.months).not.toContain(7);
+  });
+  it('has nothing to say without stops', () => expect(bestTripMonths([])).toEqual({ months: [], ideal: false, score: [] }));
 });

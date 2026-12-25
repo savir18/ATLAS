@@ -139,3 +139,57 @@ export function plannedPlaceIds(trips: TripRow[], stops: StopRow[]): Set<string>
   const active = new Set(trips.filter((t) => !t.deleted_at && (t.status === 'planned' || t.status === 'ongoing')).map((t) => t.id));
   return new Set(stops.filter((s) => !s.deleted_at && active.has(s.trip_id)).map((s) => s.place_id));
 }
+
+/**
+ * A shorter way round the same stops, or null when there is none worth mentioning. The first stop stays
+ * first, and a trip that ends where it began still does. Straight lines, so it is a hint, not a timetable.
+ */
+export function shorterOrder(stops: { lat: number; lon: number }[]): { order: number[]; savedKm: number } | null {
+  const n = stops.length;
+  if (n < 3 || n > 60) return null;
+  const km = stops.map((a) => stops.map((b) => haversineKm(a.lat, a.lon, b.lat, b.lon)));
+  const end = km[0][n - 1] < 1 ? n - 1 : n; // positions from here on stay where they are
+  const length = (o: number[]) => o.slice(1).reduce((s, j, i) => s + km[o[i]][j], 0);
+
+  const improve = (start: number[]): number[] => {
+    let o = start;
+    let best = length(o);
+    for (let better = true; better; ) {
+      better = false;
+      const attempt = (next: number[]) => {
+        const l = length(next);
+        if (l < best - 1e-6) {
+          o = next;
+          best = l;
+          better = true;
+        }
+      };
+      for (let i = 1; i < end - 1; i++) for (let j = i + 1; j < end; j++) attempt([...o.slice(0, i), ...o.slice(i, j + 1).reverse(), ...o.slice(j + 1)]);
+      for (let i = 1; i < end; i++)
+        for (let j = 1; j < end; j++) {
+          if (i === j) continue;
+          const next = o.filter((_, k) => k !== i);
+          next.splice(j, 0, o[i]);
+          attempt(next);
+        }
+    }
+    return o;
+  };
+
+  const asIs = stops.map((_, i) => i);
+  const greedy = [0];
+  const left = new Set(asIs.slice(1, end));
+  while (left.size) {
+    const at = greedy[greedy.length - 1];
+    const next = [...left].reduce((a, b) => (km[at][b] < km[at][a] ? b : a));
+    greedy.push(next);
+    left.delete(next);
+  }
+  if (end < n) greedy.push(n - 1);
+
+  const [a, b] = [improve(asIs), improve(greedy)];
+  const order = length(b) < length(a) - 1e-6 ? b : a;
+  const now = length(asIs);
+  const savedKm = now - length(order);
+  return savedKm > 50 && savedKm > now * 0.05 ? { order, savedKm } : null;
+}

@@ -4,7 +4,8 @@
   import { tallyDistricts } from './core/districts';
   import { assetBase, mapArchives } from './data/bridge';
   import * as repo from './data/repo';
-  import { store, type Selection } from './data/store.svelte';
+  import { store, type Screen, type Selection } from './data/store.svelte';
+  import { flagUrl } from './data/flags.svelte';
   import AboutPanel from './features/AboutPanel.svelte';
   import AreaCard from './features/AreaCard.svelte';
   import CountriesPanel from './features/CountriesPanel.svelte';
@@ -34,6 +35,8 @@
   import SightView from './features/SightView.svelte';
   import GamesScreen from './features/games/GamesScreen.svelte';
   import HoloScreen from './features/holo/HoloScreen.svelte';
+  import TicksDialog from './features/TicksDialog.svelte';
+  import MoreSheet from './features/MoreSheet.svelte';
   import ShortcutsDialog from './features/ShortcutsDialog.svelte';
   import ReplayBar from './features/ReplayBar.svelte';
   import { buildTimeline, frameAt } from './core/replay';
@@ -66,24 +69,27 @@
       : computeStatus({ places: store.places, visits: filtered, overrides: store.overrides, admin1: store.ref.admin1, countries: store.ref.countries, plannedPlaceIds: store.planned }),
   );
 
+  // `start` opens a new group in the menu; `bar` earns a place in the bar on a phone.
   const screens = [
-    { id: 'map', icon: 'map', label: 'nav.map', key: '' },
-    { id: 'hologram', icon: 'holo', label: 'nav.hologram', key: '' },
-    { id: 'places', icon: 'list', label: 'nav.places', key: '' },
-    { id: 'trips', icon: 'route', label: 'nav.trips', key: '' },
-    { id: 'treks', icon: 'mountain', label: 'nav.treks', key: '' },
-    { id: 'peaks', icon: 'flag', label: 'nav.peaks', key: '' },
-    { id: 'timeline', icon: 'clock', label: 'nav.timeline', key: '' },
-    { id: 'countries', icon: 'globe', label: 'nav.countries', key: '' },
-    { id: 'stats', icon: 'stats', label: 'nav.stats', key: '' },
-    { id: 'insights', icon: 'bulb', label: 'nav.insights', key: '' },
-    { id: 'achievements', icon: 'trophy', label: 'nav.achievements', key: '' },
-    { id: 'games', icon: 'game', label: 'nav.games', key: '' },
-    { id: 'studio', icon: 'image', label: 'nav.studio', key: '' },
-    { id: 'trash', icon: 'trash', label: 'nav.trash', key: '' },
-    { id: 'settings', icon: 'settings', label: 'nav.settings', key: '' },
-    { id: 'about', icon: 'info', label: 'nav.about', key: '' },
-  ] as const;
+    { id: 'map', icon: 'map', label: 'nav.map', bar: true },
+    { id: 'hologram', icon: 'holo', label: 'nav.hologram', bar: true },
+    { id: 'games', icon: 'game', label: 'nav.games', bar: true },
+    { id: 'places', icon: 'list', label: 'nav.places', bar: true, start: true },
+    { id: 'trips', icon: 'route', label: 'nav.trips', bar: true },
+    { id: 'treks', icon: 'mountain', label: 'nav.treks' },
+    { id: 'peaks', icon: 'flag', label: 'nav.peaks' },
+    { id: 'timeline', icon: 'clock', label: 'nav.timeline', start: true },
+    { id: 'countries', icon: 'globe', label: 'nav.countries' },
+    { id: 'stats', icon: 'stats', label: 'nav.stats' },
+    { id: 'insights', icon: 'bulb', label: 'nav.insights' },
+    { id: 'achievements', icon: 'trophy', label: 'nav.achievements' },
+    { id: 'studio', icon: 'image', label: 'nav.studio' },
+    { id: 'trash', icon: 'trash', label: 'nav.trash', end: true },
+    { id: 'settings', icon: 'settings', label: 'nav.settings' },
+    { id: 'about', icon: 'info', label: 'nav.about' },
+  ] as const satisfies readonly { id: Screen; icon: string; label: string; bar?: boolean; start?: boolean; end?: boolean }[];
+  const inBar = (id: Screen) => screens.some((x) => x.id === id && 'bar' in x);
+  let more = $state(false);
 
   onMount(() => {
     const mq = matchMedia('(prefers-color-scheme: dark)');
@@ -112,6 +118,7 @@
   });
 
   $effect(() => applyThemeTokens(theme));
+  $effect(() => void (store.ready && flagUrl(null))); // so that the first name under the pointer already has its flag
 
   // Create the map once data is loaded.
   $effect(() => {
@@ -386,7 +393,8 @@
     await tick();
     if (store.selection && panelEl && getComputedStyle(panelEl).visibility === 'hidden') store.selection = null;
   }
-  function goTo(id: (typeof screens)[number]['id']): void {
+  function goTo(id: Screen): void {
+    more = false;
     store.screen = id;
     void uncoverPanel();
   }
@@ -397,15 +405,10 @@
     void uncoverPanel();
   });
 
-  const flags = new Map<string, string>();
-  $effect(() => {
-    if (store.ready) void repo.flagFiles().then((f) => f.forEach((v, k) => flags.set(k, v)));
-  });
   function describe(a: { iso2: string; region: string | null }): { title: string; sub: string; flag: string | null } | null {
     const country = store.countryByIso.get(a.iso2);
     if (!country) return null;
-    const file = flags.get(a.iso2);
-    const flag = file ? `${assetBase()}/flags/${file}` : null;
+    const flag = flagUrl(a.iso2);
     const word = (s: string | undefined) => (s && s !== 'none' ? t(`status.${s}`) : '');
     if (a.region) return { title: store.regionByCode.get(a.region)?.name ?? '', sub: [country.name, word(store.status.regions.get(a.region)?.status)].filter(Boolean).join(' · '), flag };
     return { title: country.name, sub: word(store.status.countries.get(a.iso2)?.status), flag };
@@ -428,12 +431,6 @@
     }
   }
 
-  // On a phone the menu is a sideways-scrolling bar.
-  $effect(() => {
-    void store.screen;
-    void tick().then(() => document.querySelector('.rail-btn.active')?.scrollIntoView({ inline: 'center', block: 'nearest' }));
-  });
-
   function select(sel: Selection): void {
     store.selection = sel;
   }
@@ -448,7 +445,8 @@
     } else if (e.key === 'Escape') {
       // Leaving a field saves it; do that before anything closes.
       if (typing) (e.target as HTMLElement).blur();
-      if (store.poster) store.poster = false;
+      if (more) more = false;
+      else if (store.poster) store.poster = false;
       else if (store.sight) store.sight = null;
       else if (store.shortcutsOpen) store.shortcutsOpen = false;
       else if (store.paletteOpen) store.paletteOpen = false;
@@ -530,12 +528,14 @@
   <nav class="rail" aria-label={t('nav.label')}>
     <div class="brand" title="Atlas"><Icon name="pin" size={22} /></div>
     {#each screens as s}
-      <button class="rail-btn" data-screen={s.id} class:active={store.screen === s.id} onclick={() => goTo(s.id)} aria-label={t(s.label)} title={t(s.label)} aria-current={store.screen === s.id ? 'page' : undefined}>
+      <button class="rail-btn" class:spare={!inBar(s.id)} class:start={'start' in s} class:end={'end' in s} data-screen={s.id} class:active={store.screen === s.id} onclick={() => goTo(s.id)} aria-label={t(s.label)} title={t(s.label)} aria-current={store.screen === s.id ? 'page' : undefined}>
         <Icon name={s.icon} size={20} />
         <span class="cap">{t(s.label)}</span>
       </button>
     {/each}
+    <button class="rail-btn more" class:active={more || !inBar(store.screen)} onclick={() => (more = !more)} aria-expanded={more} aria-haspopup="dialog" data-testid="more"><Icon name="grid" size={20} /><span class="cap">{t('nav.more')}</span></button>
   </nav>
+  {#if more}<MoreSheet items={screens.filter((x) => !inBar(x.id))} onGo={goTo} onClose={() => (more = false)} />{/if}
 
   {#if store.screen === 'games' && store.ready}<GamesScreen {theme} />{/if}
   {#if store.screen === 'hologram' && store.ready}<HoloScreen onOpen={(s) => { store.screen = 'map'; openFromPanel(s); }} />{/if}
@@ -599,6 +599,7 @@
   {/if}
   {#if store.sight}<SightView onFly={(p) => { if (store.full) store.screen = 'map'; ctl?.flyTo(p.lon, p.lat, 8); }} />{/if}
   {#if store.shortcutsOpen}<ShortcutsDialog />{/if}
+  {#if store.ticksOpen}<TicksDialog onClose={() => (store.ticksOpen = false)} />{/if}
   {#if store.ready && !store.settings.onboarded && !store.full}
     <Onboarding />
   {/if}

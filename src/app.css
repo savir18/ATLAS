@@ -157,7 +157,7 @@ form.inline { display: flex; gap: 6px; margin: 4px 0; }
 .toolbar .seg { flex-wrap: nowrap; flex: none; }
 .toolbar .tool-btn { flex: none; }
 .toolbar > * { pointer-events: auto; box-shadow: var(--shadow); }
-.search-btn { flex: 0 1 380px; min-width: 44px; justify-content: flex-start; padding: 9px 12px; color: var(--muted); border-radius: 10px; overflow: hidden; }
+.search-btn { flex: 0 1 24rem; min-width: 44px; justify-content: flex-start; padding: 9px 12px; color: var(--muted); border-radius: 10px; overflow: hidden; }
 .search-btn span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .search-btn svg { flex: none; }
 .tool-btn { padding: 8px 12px; border-radius: 10px; }
@@ -466,7 +466,7 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
 }
 @container map (max-width: 62rem) {
   .toolbar .tool-btn .lbl:not(.keep) { display: none; }
-  .toolbar .search-btn { flex-basis: 220px; }
+  .toolbar .search-btn { flex-basis: 14rem; }
 }
 @container map (max-width: 56rem) {
   .toolbar { right: 12px; }
@@ -543,6 +543,9 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
   .app > .map-wrap { isolation: isolate; }
   .app > .panel { border: 0; }
   .app > .card { align-self: end; max-height: 64%; border: 0; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.28); }
+  /* An open trip or trek leaves its route in view. */
+  .app.route-open > .panel { align-self: end; height: 60%; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2); }
+  .app.route-open:not(.has-card) .toolbar, .app.route-open .legend { display: none; }
   .toasts { left: 12px; right: 12px; bottom: 84px; transform: none; }
   .replay { padding: 10px 12px; }
   .replay-controls { display: grid; grid-template-columns: auto auto auto 1fr auto auto; gap: 6px 8px; }

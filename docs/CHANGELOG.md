@@ -15,6 +15,8 @@
 - The best months for all stops together, from typical weather
 - What the weather is usually like at each stop in the month you are there
 - A shorter order for the stops, when there is one; one click to use it, one to undo
+- On a phone the route stays in view above the details, for trips and treks
+- The map goes to a trip or trek wherever you open it from, and the short way round over the date line
 
 **Fonts.** Fourteen typefaces in Settings, and a new house style: Onest for text, Unbounded for headings, Instrument Serif in the vintage theme, Chakra Petch in the hologram
 

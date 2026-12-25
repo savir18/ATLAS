@@ -360,13 +360,13 @@
   .stage { position: relative; flex: 1; min-height: 0; overflow: hidden; }
   .mapbox { position: absolute; inset: 0; }
   .gmap { position: absolute; inset: 0; }
-  .corner { inset: auto 16px 16px auto; width: min(26rem, 46cqi); height: min(17rem, 40vh); border-radius: 14px; overflow: hidden; border: 2px solid var(--panel); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45); z-index: 2; }
+  .corner { inset: auto 16px 16px auto; width: min(max(26rem, 27cqi), 46cqi); height: min(max(17rem, 32vh), 40vh); border-radius: 14px; overflow: hidden; border: 2px solid var(--panel); box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45); z-index: 2; }
   .corner.open { width: min(70rem, 82cqi); height: min(44rem, 72vh); }
-  .corner .gmap { bottom: 46px; }
+  .corner .gmap { bottom: 2.9rem; }
   /* The full credit line is one tap away, and shown on the large map. */
   .corner:not(.open) :global(.maplibregl-ctrl-attrib-inner), .corner:not(.open) :global(.maplibregl-ctrl-group) { display: none; }
   .corner:not(.open) :global(.maplibregl-ctrl-attrib) { background: transparent; }
-  .corner-bar { position: absolute; inset: auto 0 0 0; height: 46px; display: flex; gap: 6px; padding: 5px 6px; background: var(--panel); }
+  .corner-bar { position: absolute; inset: auto 0 0 0; height: 2.9rem; display: flex; gap: 6px; padding: 5px 6px; background: var(--panel); }
   .corner-bar button { justify-content: center; }
   /* On a phone the question fills the top; there one zooms with two fingers. */
   @container (max-width: 700px) { .gmap :global(.maplibregl-ctrl-group) { display: none; } }

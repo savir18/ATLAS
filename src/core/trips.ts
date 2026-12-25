@@ -193,3 +193,19 @@ export function shorterOrder(stops: { lat: number; lon: number }[]): { order: nu
   const savedKm = now - length(order);
   return savedKm > 50 && savedKm > now * 0.05 ? { order, savedKm } : null;
 }
+
+/** The smallest [west, south, east, north] around some points. West is greater than east when it crosses the date line. */
+export function tripBox(points: readonly { lat: number; lon: number }[]): [number, number, number, number] | null {
+  if (!points.length) return null;
+  const lats = points.map((p) => p.lat);
+  const lons = points.map((p) => p.lon).sort((a, b) => a - b);
+  // The widest stretch without a point is what the box leaves out; at first, the one over the date line.
+  let gap = lons[0] + 360 - lons[lons.length - 1];
+  let [west, east] = [lons[0], lons[lons.length - 1]];
+  for (let i = 1; i < lons.length; i++)
+    if (lons[i] - lons[i - 1] > gap) {
+      gap = lons[i] - lons[i - 1];
+      [west, east] = [lons[i], lons[i - 1]];
+    }
+  return [west, Math.min(...lats), east, Math.max(...lats)];
+}

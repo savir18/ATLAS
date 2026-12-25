@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
+  import { tripBox } from './core/trips';
   import { computeStatus } from './core/status';
   import { tallyDistricts } from './core/districts';
   import { assetBase, mapArchives } from './data/bridge';
@@ -50,6 +51,8 @@
   let mapEl: HTMLDivElement;
   let ctl = $state<MapController | null>(null);
   let mapReady = $state(false);
+  /** A trip or trek is open: on a phone its route stays in view above the details. */
+  const routeOpen = $derived((store.screen === 'trips' && !!store.focusTripId) || (store.screen === 'treks' && !!store.focusTrekId));
   let basemapMissing = $state(false);
   let systemDark = $state(typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -163,7 +166,13 @@
         textScale: store.screenScale,
         describe,
         // On a phone an open card hides the lower part of the map.
-        hiddenBelow: () => (innerWidth < 700 && store.selection ? innerHeight * 0.5 : 0),
+        // The shares match the sheets in app.css.
+        covered: () => {
+          const h = mapEl.clientHeight;
+          if (innerWidth >= 700) return { top: 0, bottom: 0 };
+          if (store.selection) return { top: 100, bottom: h * 0.64 };
+          return routeOpen ? { top: 0, bottom: h * 0.6 } : { top: 0, bottom: 0 };
+        },
         transformRequest,
         districts: districtTiles,
         camera: store.settings.camera,
@@ -514,10 +523,8 @@
 
   function fitTrip(tripId: string): void {
     const pts = (store.stopsByTrip.get(tripId) ?? []).map((s) => store.placeById.get(s.place_id)).filter((p) => p && p.lat != null && p.lon != null);
-    if (!ctl || !pts.length) return;
-    const lons = pts.map((p) => p!.lon!);
-    const lats = pts.map((p) => p!.lat!);
-    ctl.fitBounds([Math.min(...lons), Math.min(...lats), Math.max(...lons), Math.max(...lats)], 7);
+    const box = tripBox(pts.map((p) => ({ lat: p!.lat!, lon: p!.lon! })));
+    if (box) ctl?.fitBounds(box, 7);
   }
 
   function openFromPanel(sel: Selection): void {
@@ -526,7 +533,7 @@
   }
 </script>
 
-<div class="app" class:has-panel={store.screen !== 'map' && !store.full && !store.poster} class:has-card={!!store.selection && !store.full && !store.poster} class:in-games={store.full} class:poster={store.poster}>
+<div class="app" class:has-panel={store.screen !== 'map' && !store.full && !store.poster} class:has-card={!!store.selection && !store.full && !store.poster} class:route-open={routeOpen} class:in-games={store.full} class:poster={store.poster}>
   <nav class="rail" aria-label={t('nav.label')}>
     <div class="brand" title="Atlas"><Icon name="pin" size={22} /></div>
     {#each screens as s}

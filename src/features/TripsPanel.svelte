@@ -47,8 +47,14 @@
   function open(x: TripRow): void {
     store.focusTripId = x.id;
     confirmComplete = false;
-    setTimeout(() => onFit(x.id), 50);
   }
+  // Shows the trip on the map, wherever it was opened from: this list, search, a place or the wishlist.
+  $effect(() => {
+    const id = store.focusTripId;
+    if (!id) return;
+    const timer = setTimeout(() => onFit(id), 50);
+    return () => clearTimeout(timer);
+  });
 
   function dateRange(x: TripRow): string {
     if (!x.start_date) return t('trips.noDates');

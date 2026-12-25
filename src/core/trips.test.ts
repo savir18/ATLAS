@@ -1,11 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { arcGeometry, curvedLine, greatCirclePoints, splitAntimeridian } from './geo/arc';
 import { haversineKm } from './geo/distance';
-import { legDurationH, plannedPlaceIds, shorterOrder, summarize, visitsForCompletion, type LegRow, type StopRow, type TripRow } from './trips';
+import { legDurationH, plannedPlaceIds, shorterOrder, summarize, tripBox, visitsForCompletion, type LegRow, type StopRow, type TripRow } from './trips';
 
 const delhi = { stopId: 's1', placeId: 'p1', lat: 28.6139, lon: 77.209, country: 'IN', region: 'IN-DL' };
 const london = { stopId: 's2', placeId: 'p2', lat: 51.5074, lon: -0.1278, country: 'GB', region: 'GB-ENG' };
 const paris = { stopId: 's3', placeId: 'p3', lat: 48.8566, lon: 2.3522, country: 'FR', region: 'FR-IDF' };
+
+describe('tripBox', () => {
+  it('is the box around the stops', () => {
+    expect(tripBox([delhi, london, paris])).toEqual([-0.1278, 28.6139, 77.209, 51.5074]);
+    expect(tripBox([paris])).toEqual([2.3522, 48.8566, 2.3522, 48.8566]);
+    expect(tripBox([])).toBeNull();
+  });
+  it('goes the short way round over the date line', () => {
+    const tokyo = { lat: 35.69, lon: 139.69 }, la = { lat: 34.05, lon: -118.24 }, fiji = { lat: -18.14, lon: 178.44 };
+    expect(tripBox([tokyo, la])).toEqual([139.69, 34.05, -118.24, 35.69]);
+    expect(tripBox([la, fiji, tokyo])).toEqual([139.69, -18.14, -118.24, 35.69]);
+  });
+  it('keeps a trip round the world whole', () => {
+    const box = tripBox([{ lat: 0, lon: -120 }, { lat: 0, lon: 0 }, { lat: 0, lon: 120 }])!;
+    expect(box[0]).toBeLessThan(box[2]);
+  });
+});
 
 describe('arcs', () => {
   it('Tokyo to Los Angeles splits into two parts at the antimeridian', () => {

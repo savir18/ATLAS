@@ -72,6 +72,31 @@ await step('a trip shows weather per stop, the best months, and a shorter order 
   await st(async () => { const { store, tripsRepo } = window.__atlas; await tripsRepo.updateTrip(store.focusTripId, { start_date: '2027-07-01', date_precision: 'day' }); });
   await page.getByTestId('stop-weather').first().getByText('July:').waitFor();
 });
+await step('a trip opened from search is in view, also over the date line', async () => {
+  await st(async () => {
+    const { repo, tripsRepo, store } = window.__atlas;
+    const id = await tripsRepo.createTrip('Over the Pacific', 'planned');
+    const at = [['Tokyo', 35.69, 139.69, 'JP'], ['Honolulu', 21.31, -157.86, 'US'], ['Los Angeles', 34.05, -118.24, 'US']];
+    const ids = [];
+    for (const [name, lat, lon, country_iso2] of at) ids.push(await repo.createPlace({ type: 'town', name, lat, lon, country_iso2 }, store.locatedWith()));
+    await tripsRepo.addStops(id, ids);
+    store.screen = 'map';
+  });
+  await tap(page.getByTestId('open-search'));
+  await page.getByTestId('search-input').fill('over the pac');
+  await tap(page.locator('.palette').getByText('Over the Pacific').first());
+  await page.getByTestId('trip-detail').waitFor();
+  await page.waitForTimeout(2500);
+  await shot(`${tag}-pacific`);
+  const seen = await st(() => {
+    const m = window.__atlas.map(), box = m.getContainer().getBoundingClientRect(), mid = m.getCenter().lng;
+    return [[139.69, 35.69], [-157.86, 21.31], [-118.24, 34.05]].map(([lon, lat]) => {
+      const p = m.project([mid + ((((lon - mid) % 360) + 540) % 360) - 180, lat]);
+      return document.elementFromPoint(box.left + p.x, box.top + p.y)?.closest('.map') !== null;
+    });
+  });
+  assert.deepEqual(seen, [true, true, true], 'a stop is out of sight');
+});
 await step('from a country card to the hologram and back', async () => {
   await st(() => { const s = window.__atlas.store; s.screen = 'map'; s.selection = { kind: 'country', iso2: 'IN' }; });
   await page.getByText('Time there now').waitFor();

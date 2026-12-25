@@ -8,17 +8,18 @@ process.env.BASE = site.url;
 const { start, SHOTS } = await import('./harness.mjs');
 const h = await start();
 const { page } = h;
-const sent = [];
-page.on('response', (r) => sent.push([r.url(), Number(r.headers()['content-length'] ?? 0)]));
 const flush = () => page.evaluate(() => window.__atlas.bridge.flush());
 
-await h.step('opens with a progress screen, then the map', async () => {
+await page.addInitScript(() => addEventListener('atlas-drawn', () => (window.__drawn ??= performance.now())));
+await h.step('opens with a progress screen, then the map, then the rest', async () => {
   await h.ready();
   await page.getByTestId('onboard-skip').click();
   assert.ok(await page.evaluate(() => window.__atlas.store.ref.countries.length) > 200);
-  const parts = sent.filter(([u]) => /reference/.test(u));
-  const big = parts.reduce((n, [, b]) => n + b, 0);
-  assert.ok(big < 10e6, `the reference data needed to open is ${Math.round(big / 1e6)} MB: ${parts.map(([u, b]) => `${u.split('/').pop()} ${(b / 1e6).toFixed(1)}`).join(', ')}`);
+  await page.waitForFunction(() => window.__drawn);
+  const before = await page.evaluate(() => performance.getEntriesByType('resource').filter((e) => /reference/.test(e.name) && e.startTime < window.__drawn).map((e) => [e.name.split('/').pop(), e.encodedBodySize]));
+  const big = before.reduce((n, [, b]) => n + b, 0);
+  assert.ok(before.length && big < 10e6, `before the map is drawn: ${JSON.stringify(before)}`);
+  console.log(`  ${(big / 1e6).toFixed(1)} MB of reference data before the map is drawn`);
 });
 await h.step('draws the base map from byte ranges', async () => {
   await page.waitForFunction(() => { const m = window.__atlas.map(); return m.areTilesLoaded() && m.querySourceFeatures('protomaps', { sourceLayer: 'water' }).length > 0; });

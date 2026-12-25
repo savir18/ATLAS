@@ -146,7 +146,14 @@ async function routed(sql: string): Promise<string> {
 /** Soon after opening, quietly gets what adding a first place and misspelt searches need. */
 function warmUp(): void {
   if ((navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  setTimeout(() => void part('geom').then(() => part('search')).catch(() => {}), 4000);
+  const go = () => {
+    clearTimeout(latest);
+    removeEventListener('atlas-drawn', go);
+    void part('geom').then(() => part('search')).catch(() => {});
+  };
+  // After the map is drawn, so it never competes with the map for a slow connection.
+  addEventListener('atlas-drawn', go);
+  const latest = setTimeout(go, 60_000);
 }
 
 async function flush(): Promise<void> {

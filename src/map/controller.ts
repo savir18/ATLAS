@@ -128,6 +128,7 @@ export class MapController {
     });
     for (const ev of ['mousedown', 'wheel', 'touchstart', 'dragstart'] as const) this.map.on(ev, () => (this.lastInteraction = Date.now()));
     this.map.once('load', () => opts.onReady());
+    this.map.once('idle', () => dispatchEvent(new Event('atlas-drawn'))); // the web version loads the rest now
     this.map.on('moveend', () => {
       this.hideDoubledNames();
       const c = this.map.getCenter();

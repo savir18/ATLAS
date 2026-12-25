@@ -16,8 +16,9 @@ await h.step('opens with a progress screen, then the map', async () => {
   await h.ready();
   await page.getByTestId('onboard-skip').click();
   assert.ok(await page.evaluate(() => window.__atlas.store.ref.countries.length) > 200);
-  const big = sent.filter(([u]) => /reference/.test(u)).reduce((n, [, b]) => n + b, 0);
-  assert.ok(big < 10e6, `the reference data needed to open is ${Math.round(big / 1e6)} MB`);
+  const parts = sent.filter(([u]) => /reference/.test(u));
+  const big = parts.reduce((n, [, b]) => n + b, 0);
+  assert.ok(big < 10e6, `the reference data needed to open is ${Math.round(big / 1e6)} MB: ${parts.map(([u, b]) => `${u.split('/').pop()} ${(b / 1e6).toFixed(1)}`).join(', ')}`);
 });
 await h.step('draws the base map from byte ranges', async () => {
   await page.waitForFunction(() => { const m = window.__atlas.map(); return m.areTilesLoaded() && m.querySourceFeatures('protomaps', { sourceLayer: 'water' }).length > 0; });

@@ -79,7 +79,7 @@ try {
     await card.getByText('Portuguese').waitFor();
     await card.getByText('BR · BRA').waitFor();
     await card.getByRole('button', { name: 'Paraguay' }).waitFor();
-    await card.locator('img.flag').evaluate((img) => (img.complete && img.naturalWidth > 0) || new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('flag did not load')); }));
+    await card.locator('.flag img').evaluate((img) => (img.complete && img.naturalWidth > 0) || new Promise((r, j) => { img.onload = r; img.onerror = () => j(new Error('flag did not load')); }));
   });
   await page.waitForTimeout(1500);
   await shot('03-country');

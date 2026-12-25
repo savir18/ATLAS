@@ -381,7 +381,7 @@
   .type { display: block; text-align: left; }
   .type input { display: block; width: min(24rem, 70cqi); font-size: 1.15rem; margin-top: 4px; }
   .miss { color: var(--danger); font-weight: 600; margin: 10px 0 0 !important; }
-  .result { left: 16px; right: 16px; bottom: 34px; margin: 0 auto; max-width: 62rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 14px 20px; }
+  .result { left: 16px; right: 16px; bottom: calc(36px * max(1, var(--ui-scale))); margin: 0 auto; max-width: 62rem; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; padding: 14px 20px; }
   .result h1 { font-size: calc(1.6rem * var(--head-size)); margin: 0; }
   .result p { margin: 0; color: var(--muted); }
   .credit { font-size: 0.82rem; flex-basis: 100%; margin-top: -4px !important; }
@@ -411,7 +411,7 @@
     .options { grid-template-columns: 1fr; }
     .corner { inset: auto 8px 8px 8px; width: auto; height: calc(42% - 8px); }
     .corner.open { width: auto; height: 74%; }
-    .result { bottom: 42px; left: 8px; right: 8px; }
+    .result { bottom: calc(46px * max(1, var(--ui-scale))); left: 8px; right: 8px; }
     .result .primary { width: 100%; justify-content: center; }
   }
 </style>

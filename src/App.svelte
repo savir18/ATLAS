@@ -103,6 +103,8 @@
     const wanted = screens.find((s) => s.id === location.hash.slice(1));
     if (wanted) store.screen = wanted.id;
     void store.init();
+    if (import.meta.env.MODE === 'web')
+      void import('./web/back').then((b) => (watchBack = b.backCloses(b.browserTrail, () => anyOpen, goBack, (f) => addEventListener('popstate', f))));
     if (import.meta.env.MODE === 'web') void import('./web/install').then((w) => w.setUp(() => store.toast(t('web.updated'), { kind: 'error' })));
     const onSaveFailed = () => store.toast(t('web.saveFailed'), { kind: 'error' });
     window.addEventListener('atlas-save-failed', onSaveFailed);
@@ -444,6 +446,20 @@
 
   function select(sel: Selection): void {
     store.selection = sel;
+  }
+
+  /** Something lies over the bare map. On the website, Back closes it. */
+  const onTop = $derived(more || store.poster || !!store.sight || store.shortcutsOpen || store.paletteOpen || store.ticksOpen || !!store.movingPlaceId || store.replay.active || !!store.selection);
+  const anyOpen = $derived(onTop || store.playing || store.screen !== 'map');
+  let watchBack = $state.raw<(() => void) | null>(null);
+  $effect(() => {
+    if (anyOpen) watchBack?.();
+  });
+  /** One step back: what Esc does, and from a trip or trek to its list. */
+  function goBack(): void {
+    if (!onTop && store.screen === 'trips' && store.focusTripId) store.focusTripId = null;
+    else if (!onTop && store.screen === 'treks' && store.focusTrekId) store.focusTrekId = null;
+    else document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
   }
 
   function onKey(e: KeyboardEvent): void {

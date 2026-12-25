@@ -94,6 +94,25 @@ await h.step('the hologram opens from its own link', async () => {
   await page.getByTestId('good-list').getByRole('button').first().waitFor();
   await h.shot('web-hologram');
 });
+await h.step('Back closes one thing at a time and stays on the site', async () => {
+  const back = () => page.evaluate(() => new Promise((ok) => { addEventListener('popstate', () => setTimeout(ok, 150), { once: true }); history.back(); }));
+  const at = () => page.evaluate(() => { const s = window.__atlas.store; return [s.screen, !!s.focusTripId, !!s.selection, s.paletteOpen].join(); });
+  await page.goto('about:blank');
+  await page.goto(site.url);
+  await page.waitForSelector('[data-testid=map][data-ready=true]');
+  await page.evaluate(async () => { const { tripsRepo, store } = window.__atlas; const id = await tripsRepo.createTrip('There and back', 'planned'); store.screen = 'trips'; store.focusTripId = id; });
+  await page.getByTestId('trip-detail').waitFor();
+  await page.evaluate(() => { const s = window.__atlas.store; s.selection = { kind: 'country', iso2: 'IN' }; });
+  await page.getByTestId('area-card').waitFor();
+  await page.evaluate(() => (window.__atlas.store.paletteOpen = true));
+  await page.getByTestId('search-input').waitFor();
+  const seen = [];
+  for (let i = 0; i < 4; i++) { await back(); seen.push(await at()); }
+  assert.deepEqual(seen, ['trips,true,true,false', 'trips,true,false,false', 'trips,false,false,false', 'map,false,false,false']);
+  assert.equal(new URL(page.url()).pathname, new URL(site.url).pathname);
+  await page.goBack();
+  assert.equal(page.url(), 'about:blank');
+});
 await h.step('opens and works without a connection', async () => {
   await page.goto('about:blank');
   await page.goto(site.url);

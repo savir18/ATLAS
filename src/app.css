@@ -567,12 +567,13 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
   .app.route-open > .panel { align-self: end; height: 60%; border-top: 1px solid var(--border); border-radius: 16px 16px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2); }
   .app.route-open:not(.has-card) .toolbar, .app.route-open .legend { display: none; }
   .toasts { left: 12px; right: 12px; bottom: 84px; transform: none; }
+  .toasts .toast:nth-last-child(n + 3) { display: none; }
   .replay { padding: 10px 12px; }
   .replay-controls { display: grid; grid-template-columns: auto auto auto 1fr auto auto; gap: 6px 8px; }
   .replay-controls .scrub { grid-column: 1 / -1; grid-row: 2; }
   .replay-controls select { grid-row: 3; width: 100%; }
-  .replay-controls select:first-of-type { grid-column: 1 / 5; }
-  .replay-controls select:last-of-type { grid-column: 5 / 7; }
+  .replay-controls select:first-of-type { grid-column: 1 / 4; min-width: max-content; }
+  .replay-controls select:last-of-type { grid-column: 4 / 7; min-width: max-content; }
   .replay-controls > .icon-btn:last-child { grid-column: 6; grid-row: 1; }
   .app > .card { transition: transform 0.24s cubic-bezier(0.32, 0.72, 0, 1); }
   @starting-style { .app > .card { transform: translateY(40%); } }

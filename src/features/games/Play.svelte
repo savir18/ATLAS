@@ -411,7 +411,7 @@
     .options { grid-template-columns: 1fr; }
     .corner { inset: auto 8px 8px 8px; width: auto; height: calc(42% - 8px); }
     .corner.open { width: auto; height: 74%; }
-    .result { bottom: calc(46px * max(1, var(--ui-scale))); left: 8px; right: 8px; }
+    .result { bottom: calc(42px + 72px * (max(1, var(--ui-scale)) - 1)); left: 8px; right: 8px; }
     .result .primary { width: 100%; justify-content: center; }
   }
 </style>

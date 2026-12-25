@@ -305,7 +305,7 @@ button.wide { width: 100%; justify-content: center; padding: 9px; margin: 10px 0
 .replay-controls select { width: auto; padding: 4px 6px; font-size: 0.82rem; }
 .replay .round { border-radius: 50%; width: 38px; height: 38px; padding: 0; justify-content: center; }
 .replay .date { font-weight: 700; min-width: 76px; font-variant-numeric: tabular-nums; }
-.scrub { flex: 1; accent-color: var(--accent); }
+.scrub { flex: 1; min-width: 60px; accent-color: var(--accent); }
 .replay-counters { display: flex; gap: 16px; margin-top: 6px; font-size: 0.86rem; color: var(--muted); flex-wrap: wrap; }
 .replay-counters b { color: var(--text); font-variant-numeric: tabular-nums; }
 
@@ -481,6 +481,8 @@ input[type='file']::file-selector-button { font: inherit; color: var(--text); ba
   .toolbar { right: 12px; }
   .toolbar .search-btn kbd, .toolbar .search-btn span { display: none; }
   .toolbar .search-btn { flex: none; }
+  .replay { width: calc(100% - 24px); }
+  .map-wrap:has(.replay) .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
   .legend { bottom: calc(42px * max(1, var(--ui-scale))); }
 }
 @container map (max-width: 43rem) {

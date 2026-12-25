@@ -7,7 +7,7 @@ const N = Number(process.env.ACTIONS ?? 1500);
 let seed = Number(process.env.SEED ?? 1);
 const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
 const pick = (a) => a[Math.floor(rnd() * a.length)];
-const { page, step, ready, finish } = await start();
+const { page, step, ready, finish } = await start(process.env.SIZE ? { width: +process.env.SIZE.split('x')[0], height: +process.env.SIZE.split('x')[1] } : {});
 page.on('download', (d) => void d.cancel().catch(() => {}));
 page.on('filechooser', () => {});
 await ready();
@@ -17,7 +17,7 @@ await page.evaluate(async () => {
   await store.setSetting('onboarded', true);
   await store.setSetting('home', { name: 'Delhi', lat: 28.61, lon: 77.21 });
 });
-await page.getByRole('button', { name: 'Treks', exact: true }).click();
+await page.evaluate(() => (window.__atlas.store.screen = 'treks'));
 await page.getByTestId('gpx-input').setInputFiles(fixture('kilimanjaro.gpx'));
 await page.getByTestId('trek-detail').waitFor();
 

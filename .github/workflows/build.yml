@@ -59,7 +59,7 @@ jobs:
       - uses: actions/checkout@v4
       - id: key
         name: Data cache key (inputs + ISO week, so the basemap refreshes weekly)
-        run: echo "key=assets-v1-${{ hashFiles('data-build/**', 'package-lock.json') }}-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
+        run: echo "key=assets-v1-${{ hashFiles('data-build/**', '!data-build/web/**', '!data-build/web_assets.py', 'package-lock.json') }}-$(date -u +%G-%V)" >> "$GITHUB_OUTPUT"
       - id: cache
         uses: actions/cache@v4
         with:

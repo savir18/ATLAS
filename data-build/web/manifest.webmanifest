@@ -1,0 +1,19 @@
+{
+  "name": "Atlas",
+  "short_name": "Atlas",
+  "description": "Your travels on a map, a 3D hologram of the world, and geography games.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1116",
+  "theme_color": "#0b1116",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Games", "url": "./#games" },
+    { "name": "Hologram", "url": "./#hologram" }
+  ]
+}

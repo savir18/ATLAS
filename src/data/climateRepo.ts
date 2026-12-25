@@ -5,8 +5,12 @@ import { assetBase, bridge } from './bridge';
 
 let grid: Promise<ClimateGrid | null> | null = null;
 export function climateGrid(): Promise<ClimateGrid | null> {
-  grid ??= fetch(`${assetBase()}/data/climate.bin`)
-    .then(async (r) => (r.ok ? parseClimate(await r.arrayBuffer()) : null))
+  grid ??= fetch(`${assetBase()}/data/climate.bin${bridge.isWeb ? '.gz' : ''}`)
+    .then(async (r) => {
+      if (!r.ok) return null;
+      const body = bridge.isWeb ? new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))) : r;
+      return parseClimate(await body.arrayBuffer());
+    })
     .catch(() => null);
   return grid;
 }

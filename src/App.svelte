@@ -93,6 +93,7 @@
     const wanted = screens.find((s) => s.id === location.hash.slice(1));
     if (wanted) store.screen = wanted.id;
     void store.init();
+    if (import.meta.env.MODE === 'web') void import('./web/install').then((w) => w.setUp(() => store.toast(t('web.updated'), { kind: 'error' })));
     const onSaveFailed = () => store.toast(t('web.saveFailed'), { kind: 'error' });
     window.addEventListener('atlas-save-failed', onSaveFailed);
     window.addEventListener('keydown', onKey);

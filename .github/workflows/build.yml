@@ -169,6 +169,7 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - run: npm run build:web
+        env: { SITE_URL: "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/" }
       - name: Test it as a static site
         run: SHOTS=test-results CHROME_PATH=$(which google-chrome) node tests/e2e/web.mjs
       - name: Attach to the release

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { assetBase } from '../data/bridge';
+  import { assetBase, bridge } from '../data/bridge';
   import { store } from '../data/store.svelte';
   import { t } from '../i18n';
   import { photos, type GamePhoto } from '../data/gamesRepo';
@@ -28,7 +28,7 @@
   <p>{t('about.lead')}</p>
   <p class="muted small">{t('about.version', { v: String((store.info as { version?: string }).version ?? '') })}</p>
   <h2>{t('about.privacy')}</h2>
-  <p>{t('about.privacyText')}</p>
+  <p>{t(bridge.isWeb ? 'about.privacyWeb' : 'about.privacyText')}</p>
   <h2>{t('about.shortcuts')}</h2>
   <ShortcutList />
   <h2>{t('about.data')}</h2>
